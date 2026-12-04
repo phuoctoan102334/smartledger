@@ -1,0 +1,99 @@
+import 'package:smartledger/core/result.dart';
+
+import 'transaction.dart';
+
+/// Đầu vào tạo/sửa giao dịch (FR-TXN-01, FR-TXN-03) — validate tập trung ở
+/// [validate] để mọi đường vào (form, CSV, xác nhận bản nháp) tuân một luật.
+class TransactionInput {
+  const TransactionInput({
+    required this.walletId,
+    required this.type,
+    required this.amount,
+    required this.occurredAt,
+    this.categoryId,
+    this.transferWalletId,
+    this.merchant,
+    this.note,
+  });
+
+  final String walletId;
+  final String? categoryId;
+  final TxnType type;
+  final String? transferWalletId;
+
+  /// Số nguyên đồng, luôn dương (BR-02).
+  final int amount;
+
+  /// Thời gian giao dịch — nơi gọi quy về UTC (BR-03).
+  final DateTime occurredAt;
+  final String? merchant;
+  final String? note;
+
+  /// Trả về thông báo lỗi đầu tiên, hoặc null nếu hợp lệ.
+  String? validate() {
+    if (amount <= 0) {
+      return 'Số tiền phải lớn hơn 0 (số nguyên đồng, BR-02).';
+    }
+    if (type == TxnType.transfer) {
+      if (transferWalletId == null || transferWalletId!.isEmpty) {
+        return 'Chuyển tiền cần ví đích (FR-TXN-05).';
+      }
+      if (transferWalletId == walletId) {
+        return 'Ví đích phải khác ví nguồn.';
+      }
+    } else if (transferWalletId != null) {
+      return 'Chỉ giao dịch chuyển tiền mới có ví đích.';
+    }
+    return null;
+  }
+}
+
+/// Bộ lọc tìm kiếm/khai báo (FR-TXN-04) — mọi tham số tuỳ chọn, kết hợp AND.
+class TransactionQuery {
+  const TransactionQuery({
+    this.type,
+    this.categoryId,
+    this.walletId,
+    this.from,
+    this.to,
+    this.search,
+    this.limit,
+    this.offset,
+  });
+
+  final TxnType? type;
+  final String? categoryId;
+
+  /// Khớp cả giao dịch chuyển tiền mà [walletId] là ví nguồn hoặc ví đích.
+  final String? walletId;
+
+  /// Biên ngày giờ — inclusive, UTC.
+  final DateTime? from;
+  final DateTime? to;
+
+  /// Từ khoá FTS trên `merchant`/`note`, hoặc số tiền nếu là chuỗi thuần số
+  /// ("45.000", "45k").
+  final String? search;
+  final int? limit;
+  final int? offset;
+}
+
+/// Kho dữ liệu giao dịch — data layer hiện thực, trả `Result` (§6.4 luật 2).
+abstract interface class TransactionRepository {
+  /// Tạo giao dịch thủ công, sinh UUID v7 (FR-TXN-01).
+  Future<Result<Transaction>> create(TransactionInput input);
+
+  /// Sửa toàn bộ trường nhập liệu của giao dịch (FR-TXN-03).
+  Future<Result<Transaction>> update(String id, TransactionInput input);
+
+  /// Xoá mềm: đặt `deleted_at`, dòng vẫn còn để đồng bộ (BR-06).
+  Future<Result<void>> softDelete(String id);
+
+  /// Tra theo id — `Success(null)` khi không có hoặc đã xoá mềm.
+  Future<Result<Transaction?>> byId(String id);
+
+  /// Danh sách không xoá mềm, sắp xếp `occurred_at` giảm dần (FR-TXN-04).
+  Future<Result<List<Transaction>>> list([
+    TransactionQuery query = const TransactionQuery(),
+  ]);
+}

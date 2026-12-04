@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
+import 'package:smartledger/core/default_categories.dart';
+
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -38,11 +40,34 @@ class AppDatabase extends _$AppDatabase {
       for (final statement in _schemaStatements) {
         await customStatement(statement);
       }
+      await _seedDefaultCategories();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Seed 11 danh mục mặc định (FR-CAT-01) — chỉ khi tạo CSDL mới.
+  /// Thời gian cố định (2026-12-04 UTC) để kết quả seed xác định được.
+  Future<void> _seedDefaultCategories() async {
+    final seedMs = DateTime.utc(2026, 12, 4).millisecondsSinceEpoch;
+    await batch((b) {
+      for (final d in kDefaultCategories) {
+        b.insert(
+          categories,
+          CategoriesCompanion.insert(
+            id: d.id,
+            name: d.name,
+            kind: d.kind,
+            isDefault: const Value(true),
+            sortOrder: Value(d.sortOrder),
+            createdAt: seedMs,
+            updatedAt: seedMs,
+          ),
+        );
+      }
+    });
+  }
 }
 
 /// Chỉ mục §8.4 + FTS5 (§7 tìm kiếm `merchant`/`note`) + trigger đồng bộ FTS.
