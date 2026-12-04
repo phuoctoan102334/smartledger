@@ -1,0 +1,75 @@
+{"id":"dev-001","input":"ăn phở 45k","type":"chi","amount":45000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-002","input":"mua giày 1tr2","type":"chi","amount":1200000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-003","input":"2 triệu rưỡi tiền nhà","type":"chi","amount":2500000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-004","input":"grab 85.000đ","type":"chi","amount":85000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-005","input":"lương 15 triệu","type":"thu","amount":15000000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-006","input":"hai trăm nghìn tiền điện","type":"chi","amount":200000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-007","input":"50 ngàn gửi xe","type":"chi","amount":50000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-008","input":"ăn trưa 45","type":"chi","amount":45000,"date":null,"items":null,"flags":["ambiguous_unit"],"note":"Appendix B: mơ hồ đơn vị"}
+{"id":"dev-009","input":"2 ly cà phê 30k","type":"chi","amount":30000,"date":null,"items":null,"flags":["ambiguous_total"],"note":"Appendix B: đơn giá hay tổng"}
+{"id":"dev-010","input":"hôm qua ăn bún 40k","type":"chi","amount":40000,"date":"2026-12-03","items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-011","input":"thứ 2 tuần trước đổ xăng 100k","type":"chi","amount":100000,"date":"2026-11-23","items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-012","input":"1.500.000 đóng học phí","type":"chi","amount":1500000,"date":null,"items":null,"flags":[],"note":"Appendix B"}
+{"id":"dev-013","input":"cà phê 30k, trưa cơm 50k","type":"chi","amount":null,"date":null,"items":[30000,50000],"flags":[],"note":"Appendix B: hai khoản"}
+{"id":"dev-014","input":"nop tien nha 3tr5","type":"chi","amount":3500000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-015","input":"mua sam sieu thi 420k","type":"chi","amount":420000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-016","input":"di xang het 100k","type":"chi","amount":100000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-017","input":"trả tiền điện tháng 11","type":"chi","amount":null,"date":null,"items":null,"flags":["no_amount"],"note":"không có số"}
+{"id":"dev-018","input":"thuong tet 5 trieu","type":"thu","amount":5000000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-019","input":"nhan luong 18.5 trieu","type":"thu","amount":18500000,"date":null,"items":null,"flags":[],"note":"không dấu, số thập phân"}
+{"id":"dev-020","input":"mua nha 2 ty","type":"chi","amount":2000000000,"date":null,"items":null,"flags":["large_amount"],"note":"> 50tr, BR-04"}
+{"id":"dev-021","input":"dien thoai 65 trieu","type":"chi","amount":65000000,"date":null,"items":null,"flags":["large_amount"],"note":"> 50tr, BR-04"}
+{"id":"dev-022","input":"ăn sáng 25k, cà phê 30k, gửi xe 10k","type":"chi","amount":null,"date":null,"items":[25000,30000,10000],"flags":[],"note":"ba khoản"}
+{"id":"dev-023","input":"grab 85k thanh toán bằng thẻ","type":"chi","amount":85000,"date":null,"items":null,"flags":[],"note":"kèm ngữ cảnh"}
+{"id":"dev-024","input":"75k","type":null,"amount":75000,"date":null,"items":null,"flags":[],"note":"thiếu ngữ cảnh, type null"}
+{"id":"dev-025","input":"mua 2 cuốn sách 180k","type":"chi","amount":180000,"date":null,"items":null,"flags":[],"note":"số lượng kẹp giữa"}
+{"id":"dev-026","input":"cà phê 15k và bánh mì 10k","type":"chi","amount":null,"date":null,"items":[15000,10000],"flags":[],"note":"hai khoản, liên từ «và»"}
+{"id":"dev-027","input":"hôm nay đi khám bệnh 300k","type":"chi","amount":300000,"date":"2026-12-04","items":null,"flags":[],"note":"hôm nay = ngày tham chiếu"}
+{"id":"dev-028","input":"15/8 mua quà 500k","type":"chi","amount":500000,"date":"2026-08-15","items":null,"flags":[],"note":"ngày dd/MM"}
+{"id":"dev-029","input":"03/12 gửi xe 50k","type":"chi","amount":50000,"date":"2026-12-03","items":null,"flags":[],"note":"ngày dd/MM"}
+{"id":"dev-030","input":"chuyển khoản 2 triệu cho mẹ","type":"chi","amount":2000000,"date":null,"items":null,"flags":[],"note":"chuyển đi = chi"}
+{"id":"dev-031","input":"bán máy tính cũ 8 triệu","type":"thu","amount":8000000,"date":null,"items":null,"flags":[],"note":"bán = thu"}
+{"id":"dev-032","input":"hoàn tiền momo 50k","type":"thu","amount":50000,"date":null,"items":null,"flags":[],"note":"hoàn = thu"}
+{"id":"dev-033","input":"phụ cấp ăn trưa 500k","type":"thu","amount":500000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-034","input":"nạp tiền điện thoại 100k","type":"chi","amount":100000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-035","input":"trả góp xe máy 2.500.000đ","type":"chi","amount":2500000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-036","input":"mua rau 35k, thịt 150k, cá 80k","type":"chi","amount":null,"date":null,"items":[35000,150000,80000],"flags":[],"note":"ba khoản"}
+{"id":"dev-037","input":"cà phê sữa đá 25k","type":"chi","amount":25000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-038","input":"Đổ xăng full bình 200k","type":"chi","amount":200000,"date":null,"items":null,"flags":[],"note":"chữ hoa đầu"}
+{"id":"dev-039","input":"học phí học kỳ 2 = 12 triệu","type":"chi","amount":12000000,"date":null,"items":null,"flags":[],"note":"dấu ="}
+{"id":"dev-040","input":"tien nha 3.500.000","type":"chi","amount":3500000,"date":null,"items":null,"flags":[],"note":"không dấu, dấu chấm"}
+{"id":"dev-041","input":"ăn tối 180k","type":"chi","amount":180000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-042","input":"mua áo khoác 450k","type":"chi","amount":450000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-043","input":"1tr2 cho 2 vé phim","type":"chi","amount":1200000,"date":null,"items":null,"flags":[],"note":"số lên đầu"}
+{"id":"dev-044","input":"gửi tiền mặt 500k cho bà","type":"chi","amount":500000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-045","input":"điện thoại + sim 150k","type":"chi","amount":150000,"date":null,"items":null,"flags":[],"note":"dấu +"}
+{"id":"dev-046","input":"30k bún đậu","type":"chi","amount":30000,"date":null,"items":null,"flags":[],"note":"số lên đầu"}
+{"id":"dev-047","input":"hôm qua lương thưởng 2 triệu","type":"thu","amount":2000000,"date":"2026-12-03","items":null,"flags":[],"note":""}
+{"id":"dev-048","input":"xe ôm 35k","type":"chi","amount":35000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-049","input":"mua quà sinh nhật 500k","type":"chi","amount":500000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-050","input":"ăn pho 45k","type":"chi","amount":45000,"date":null,"items":null,"flags":[],"note":"phở không dấu"}
+{"id":"dev-051","input":"mua giày thể thao 850k","type":"chi","amount":850000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-052","input":"tiền gas tháng 12","type":"chi","amount":null,"date":null,"items":null,"flags":["no_amount"],"note":"không có số"}
+{"id":"dev-053","input":"12k nước","type":"chi","amount":12000,"date":null,"items":null,"flags":[],"note":"số nhỏ"}
+{"id":"dev-054","input":"hai triệu rưỡi","type":"chi","amount":2500000,"date":null,"items":null,"flags":[],"note":"không có danh từ, vẫn chi mặc định? type chi do ngữ cảnh tối thiểu"}
+{"id":"dev-055","input":"đóng tiền học 1tr","type":"chi","amount":1000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-056","input":"bán dép 150k","type":"thu","amount":150000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-057","input":"hôm qua mua thuốc 120k","type":"chi","amount":120000,"date":"2026-12-03","items":null,"flags":[],"note":""}
+{"id":"dev-058","input":"thứ 5 tuần trước đi xem phim 240k","type":"chi","amount":240000,"date":"2026-11-26","items":null,"flags":[],"note":"thứ 5 tuần trước"}
+{"id":"dev-059","input":"combo gà rán 250k","type":"chi","amount":250000,"date":null,"items":null,"flags":[],"note":"tiếng lóng combo"}
+{"id":"dev-060","input":"xăng xe 50k","type":"chi","amount":50000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-061","input":"trả tiền nước 90k","type":"chi","amount":90000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-062","input":"lương tăng ca 800k","type":"thu","amount":800000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-063","input":"mua laptop 28 triệu","type":"chi","amount":28000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-064","input":"khám nha 500k","type":"chi","amount":500000,"date":null,"items":null,"flags":[],"note":"tiếng lóng khám nha"}
+{"id":"dev-065","input":"cắt tóc 70k","type":"chi","amount":70000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-066","input":"Gửi xe tháng 120k","type":"chi","amount":120000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-067","input":"mua cây cảnh 350k","type":"chi","amount":350000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-068","input":"10k ăn vặt","type":"chi","amount":10000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-069","input":"trợ cấp 1 triệu","type":"thu","amount":1000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"dev-070","input":"ăn phe 45k","type":"chi","amount":45000,"date":null,"items":null,"flags":["typo"],"note":"lỗi gõ phe/phê"}
+{"id":"dev-071","input":"mua giay 1tr2","type":"chi","amount":1200000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-072","input":"ca phe 30k","type":"chi","amount":30000,"date":null,"items":null,"flags":[],"note":"không dấu"}
+{"id":"dev-073","input":"tiền net 100k","type":"chi","amount":100000,"date":null,"items":null,"flags":[],"note":"tiếng lóng net"}
+{"id":"dev-074","input":"mua bỉm 320k","type":"chi","amount":320000,"date":null,"items":null,"flags":[],"note":"tiếng lóng bỉm"}
+{"id":"dev-075","input":"đi Đà Nẵng 3 triệu","type":"chi","amount":3000000,"date":null,"items":null,"flags":[],"note":"địa danh không làm nhầm ngày/tiền"}

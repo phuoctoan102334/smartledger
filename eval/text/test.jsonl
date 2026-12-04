@@ -1,0 +1,50 @@
+{"id":"test-001","input":"bún chả 55k","type":"chi","amount":55000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-002","input":"mua bánh mì 10k","type":"chi","amount":10000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-003","input":"1tr8 tiền phòng","type":"chi","amount":1800000,"date":null,"items":null,"flags":[],"note":"số lên đầu"}
+{"id":"test-004","input":"lương cơ bản 12 triệu","type":"thu","amount":12000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-005","input":"hôm qua cafe 40k","type":"chi","amount":40000,"date":"2026-12-03","items":null,"flags":[],"note":"cafe không dấu, hôm qua"}
+{"id":"test-006","input":"thứ 2 tuần trước nạp game 200k","type":"chi","amount":200000,"date":"2026-11-23","items":null,"flags":[],"note":""}
+{"id":"test-007","input":"đổ xăng 90k","type":"chi","amount":90000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-008","input":"ăn trưa 60","type":"chi","amount":60000,"date":null,"items":null,"flags":["ambiguous_unit"],"note":"mơ hồ đơn vị"}
+{"id":"test-009","input":"1 ly trà 15k","type":"chi","amount":15000,"date":null,"items":null,"flags":["ambiguous_total"],"note":"đơn giá hay tổng"}
+{"id":"test-010","input":"cơm tấm 45k, nước mía 20k","type":"chi","amount":null,"date":null,"items":[45000,20000],"flags":[],"note":"hai khoản"}
+{"id":"test-011","input":"mua sim 50k","type":"chi","amount":50000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-012","input":"thưởng quý 3 triệu","type":"thu","amount":3000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-013","input":"tiền điện 150k","type":"chi","amount":150000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-014","input":"nua trieu sua","type":"chi","amount":500000,"date":null,"items":null,"flags":[],"note":"không dấu, số viết lời"}
+{"id":"test-015","input":"mua 2 bộ quần áo 600k","type":"chi","amount":600000,"date":null,"items":null,"flags":[],"note":"số lượng kẹp giữa"}
+{"id":"test-016","input":"Grab 45k","type":"chi","amount":45000,"date":null,"items":null,"flags":[],"note":"chữ hoa thương hiệu"}
+{"id":"test-017","input":"hôm nay đóng bảo hiểm 2 triệu","type":"chi","amount":2000000,"date":"2026-12-04","items":null,"flags":[],"note":"hôm nay"}
+{"id":"test-018","input":"01/12 mua cá 95k","type":"chi","amount":95000,"date":"2026-12-01","items":null,"flags":[],"note":"ngày dd/MM"}
+{"id":"test-019","input":"mua tivi 18 triệu","type":"chi","amount":18000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-020","input":"xe buýt 7k","type":"chi","amount":7000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-021","input":"bán điện thoại cũ 3 triệu","type":"thu","amount":3000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-022","input":"trả nợ 5 triệu","type":"chi","amount":5000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-023","input":"tiền nước tháng 11 85k","type":"chi","amount":85000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-024","input":"ăn sáng 20k + cafe 25k","type":"chi","amount":null,"date":null,"items":[20000,25000],"flags":[],"note":"hai khoản, dấu +"}
+{"id":"test-025","input":"khám mắt 400k","type":"chi","amount":400000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-026","input":"phí thẻ 100k","type":"chi","amount":100000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-027","input":"mua dép 250k","type":"chi","amount":250000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-028","input":"hôm qua bán sách 300k","type":"thu","amount":300000,"date":"2026-12-03","items":null,"flags":[],"note":"bán = thu, hôm qua"}
+{"id":"test-029","input":"tiền xăng 120k","type":"chi","amount":120000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-030","input":"mua nhẫn 51 triệu","type":"chi","amount":51000000,"date":null,"items":null,"flags":["large_amount"],"note":"> 50tr, BR-04"}
+{"id":"test-031","input":"ô tô 1 tỷ rưỡi","type":"chi","amount":1500000000,"date":null,"items":null,"flags":["large_amount"],"note":"> 50tr, tỷ"}
+{"id":"test-032","input":"ăn 3 suất 150k","type":"chi","amount":150000,"date":null,"items":null,"flags":["ambiguous_total"],"note":"tổng hay mỗi suất"}
+{"id":"test-033","input":"thứ 7 tuần trước khám bệnh 600k","type":"chi","amount":600000,"date":"2026-11-28","items":null,"flags":[],"note":"thứ 7 = 2026-11-28"}
+{"id":"test-034","input":"gửi tiền về quê 2 triệu","type":"chi","amount":2000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-035","input":"mua quà 850k","type":"chi","amount":850000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-036","input":"lương tháng 12 = 17 triệu","type":"thu","amount":17000000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-037","input":"trà sữa 35k","type":"chi","amount":35000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-038","input":"mua gạo 5kg 180k","type":"chi","amount":180000,"date":null,"items":null,"flags":[],"note":"kg kẹp giữa"}
+{"id":"test-039","input":"đậu phộng 30k","type":"chi","amount":30000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-040","input":"hóa đơn internet 220k","type":"chi","amount":220000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-041","input":"mua đồ ăn","type":"chi","amount":null,"date":null,"items":null,"flags":["no_amount"],"note":"không có số"}
+{"id":"test-042","input":"nạp gas bếp","type":"chi","amount":null,"date":null,"items":null,"flags":["no_amount"],"note":"không có số"}
+{"id":"test-043","input":"45k","type":null,"amount":45000,"date":null,"items":null,"flags":[],"note":"chỉ số, type null"}
+{"id":"test-044","input":"chuyển 500k cho em","type":"chi","amount":500000,"date":null,"items":null,"flags":[],"note":"chuyển đi = chi"}
+{"id":"test-045","input":"hoàn tiền shopee 80k","type":"thu","amount":80000,"date":null,"items":null,"flags":[],"note":"hoàn = thu"}
+{"id":"test-046","input":"mua bỉm cho bé 280k","type":"chi","amount":280000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-047","input":"cắt tóc gội đầu 90k","type":"chi","amount":90000,"date":null,"items":null,"flags":[],"note":""}
+{"id":"test-048","input":"thứ 3 tuần trước mua giày 650k","type":"chi","amount":650000,"date":"2026-11-24","items":null,"flags":[],"note":"thứ 3 = 2026-11-24"}
+{"id":"test-049","input":"mua 3 ổ gà 1tr5","type":"chi","amount":1500000,"date":null,"items":null,"flags":[],"note":"tiếng lóng ổ gà"}
+{"id":"test-050","input":"luong 20 trieu","type":"thu","amount":20000000,"date":null,"items":null,"flags":[],"note":"không dấu"}
