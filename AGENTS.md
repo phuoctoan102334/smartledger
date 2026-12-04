@@ -52,7 +52,7 @@ cd app
 flutter pub get
 flutter analyze
 flutter test
-dart run build_runner build --delete-conflicting-outputs   # sinh *.g.dart, *.freezed.dart
+dart run build_runner build   # sinh *.g.dart, *.freezed.dart — KHÔNG dùng --delete-conflicting-outputs (bị gỡ ở build_runner 2.15)
 ```
 
 ```bash
@@ -94,6 +94,7 @@ CI (`.github/workflows/`): `app-quality` mỗi PR · `ai-quality` khi chạm `ai
 - **UUID v7** cho mọi id; `updated_at` lưu UTC, hiển thị theo múi giờ local; sync last-write-wins theo `updated_at` (BR-11).
 - Không `DateTime.now()` trực tiếp trong domain — tiêm clock để test fake được.
 - Code sinh (`*.g.dart`, `*.freezed.dart`) **được commit**; CI kiểm tra build_runner không để lại diff.
+- Bẫy drift/Dart: class **không được `extends` một `mixin`** (`extends_non_class`) → dùng `extends Table with SyncColumns`; cột bool là `BoolColumn` (typedef của drift), **không có** `BooleanColumn`; thiếu `@DriftDatabase(tables: [...])` ⇒ drift không sinh gì, không báo lỗi.
 - Bảng cục bộ, không đồng bộ: `transaction_drafts`, `ai_events`, `chat_*`, ảnh gốc (trừ khi người dùng bật).
 - Mọi kết quả AI là bản nháp; ghi `transactions` chỉ xảy ra khi người dùng xác nhận (FR-DRF-01).
 - Chuỗi giao diện nằm trong file ARB, không viết cứng trong widget (§6.4 l10n).

@@ -1,5 +1,4 @@
-# Job app-quality (§13.3): định dạng, analyze, test trên mỗi PR.
-# Bước build_runner sẽ thêm vào khi pubspec có dependency sinh code (M1+).
+# Job app-quality (§13.3): định dạng, sinh code, analyze, test trên mỗi PR.
 name: app-quality
 
 on:
@@ -24,6 +23,12 @@ jobs:
 
       - name: Pub get
         run: flutter pub get
+
+      - name: Build runner
+        run: dart run build_runner build
+
+      - name: Generated code is committed
+        run: git diff --exit-code
 
       - name: Format
         run: dart format --output=none --set-exit-if-changed .
