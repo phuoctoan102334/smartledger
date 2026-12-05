@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:smartledger/l10n/app_localizations.dart';
+
+class _Destination {
+  const _Destination(this.path, this.icon, this.labelOf);
+
+  final String path;
+  final IconData icon;
+  final String Function(AppLocalizations l10n) labelOf;
+}
+
+/// Khung điều hướng §10.1: mobile (<600dp) thanh dưới, desktop (≥600dp) rail
+/// bên trái; FAB thêm giao dịch chỉ ở tab Giao dịch; Ctrl+N mở form ở mọi
+/// tab (phím tắt desktop §10.1). Tab Bảng/Hộp/Cài đặt mở ở milestone sau.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static final List<_Destination> _destinations = [
+    _Destination('/transactions', Icons.receipt_long, (l) => l.navTransactions),
+    _Destination('/wallets', Icons.account_balance_wallet, (l) => l.navWallets),
+    _Destination('/categories', Icons.sell, (l) => l.navCategories),
+  ];
+
+  int get _index => switch (location) {
+    '/wallets' => 1,
+    '/categories' => 2,
+    _ => 0,
+  };
+
+  void _go(BuildContext context, int index) =>
+      context.go(_destinations[index].path);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final labels = [for (final d in _destinations) d.labelOf(l10n)];
+    final navigationBarDestinations = [
+      for (var i = 0; i < _destinations.length; i++)
+        NavigationDestination(
+          icon: Icon(_destinations[i].icon),
+          selectedIcon: Icon(_destinations[i].icon),
+          label: labels[i],
+        ),
+    ];
+    final railDestinations = [
+      for (var i = 0; i < _destinations.length; i++)
+        NavigationRailDestination(
+          icon: Icon(_destinations[i].icon),
+          label: Text(labels[i]),
+        ),
+    ];
+    final fab = _index == 0
+        ? FloatingActionButton.extended(
+            key: const Key('fab-add-transaction'),
+            onPressed: () => context.push('/transactions/new'),
+            icon: const Icon(Icons.add),
+            label: Text(l10n.addTransaction),
+          )
+        : null;
+
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+            context.push('/transactions/new'),
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 600) {
+            return Scaffold(
+              bottomNavigationBar: NavigationBar(
+                selectedIndex: _index,
+                onDestinationSelected: (i) => _go(context, i),
+                destinations: navigationBarDestinations,
+              ),
+              floatingActionButton: fab,
+              body: child,
+            );
+          }
+          return Scaffold(
+            floatingActionButton: fab,
+            body: Row(
+              children: [
+                NavigationRail(
+                  selectedIndex: _index,
+                  onDestinationSelected: (i) => _go(context, i),
+                  labelType: constraints.maxWidth >= 840
+                      ? NavigationRailLabelType.all
+                      : NavigationRailLabelType.none,
+                  destinations: railDestinations,
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: child),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

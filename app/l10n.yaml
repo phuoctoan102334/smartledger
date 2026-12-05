@@ -1,0 +1,7 @@
+# Sinh lib/l10n/app_localizations.dart — v1 chỉ tiếng Việt (ĐÃ CHỐT).
+arb-dir: lib/l10n
+template-arb-file: app_vi.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/l10n
+output-class: AppLocalizations
+nullable-getter: false

@@ -50,6 +50,7 @@ Xác minh lại khi `app/pubspec.yaml` tồn tại — chỉ chạy lệnh thậ
 # app (Flutter)
 cd app
 flutter pub get
+flutter gen-l10n            # sinh lib/l10n/app_localizations*.dart từ ARB (v1: tiếng Việt)
 flutter analyze
 flutter test
 dart run build_runner build   # sinh *.g.dart, *.freezed.dart — KHÔNG dùng --delete-conflicting-outputs (bị gỡ ở build_runner 2.15)

@@ -115,6 +115,34 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
+  Future<Result<void>> restore(String id) async {
+    try {
+      final nowMs = _clock.now().toUtc().millisecondsSinceEpoch;
+      // Chỉ đánh thức dòng đang bị xoá; `updated_at` mới để BR-11 phân định
+      // đúng thứ tự với thao tác đồng bộ đã phát sinh.
+      final affected =
+          await (_db.update(
+            _db.transactions,
+          )..where((t) => t.id.equals(id) & t.deletedAt.isNotNull())).write(
+            sql.TransactionsCompanion(
+              deletedAt: const Value(null),
+              updatedAt: Value(nowMs),
+              syncStatus: const Value(0),
+            ),
+          );
+      if (affected == 0) {
+        return Failure(
+          FailureCode.notFound,
+          'Không tìm thấy giao dịch $id để hoàn tác.',
+        );
+      }
+      return const Success(null);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không hoàn tác được giao dịch.', e);
+    }
+  }
+
+  @override
   Future<Result<Transaction?>> byId(String id) async {
     try {
       final row =

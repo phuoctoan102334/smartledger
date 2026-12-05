@@ -24,6 +24,9 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
+      - name: Generate localizations
+        run: flutter gen-l10n
+
       - name: Build runner
         run: dart run build_runner build
 

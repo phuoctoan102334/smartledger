@@ -89,6 +89,10 @@ abstract interface class TransactionRepository {
   /// Xoá mềm: đặt `deleted_at`, dòng vẫn còn để đồng bộ (BR-06).
   Future<Result<void>> softDelete(String id);
 
+  /// Hoàn tác xoá mềm trong 5 giây (FR-TXN-03): bỏ `deleted_at`, đánh dấu
+  /// chờ đồng bộ lại (BR-11).
+  Future<Result<void>> restore(String id);
+
   /// Tra theo id — `Success(null)` khi không có hoặc đã xoá mềm.
   Future<Result<Transaction?>> byId(String id);
 
