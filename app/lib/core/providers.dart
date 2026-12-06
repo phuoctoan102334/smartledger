@@ -5,6 +5,9 @@ import 'package:smartledger/features/category/data/category_repository_impl.dart
 import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
+import 'package:smartledger/features/draft/data/draft_repository_impl.dart';
+import 'package:smartledger/features/draft/domain/confirm_draft.dart';
+import 'package:smartledger/features/draft/domain/draft_repository.dart';
 import 'package:smartledger/features/transaction/data/transaction_repository_impl.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
@@ -52,6 +55,21 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   return CategoryRepositoryImpl(
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
+  );
+});
+
+final draftRepositoryProvider = Provider<DraftRepository>((ref) {
+  return DraftRepositoryImpl(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// BR-01: đây là provider duy nhất được phép tạo giao dịch từ bản nháp AI.
+final confirmDraftProvider = Provider<ConfirmDraft>((ref) {
+  return ConfirmDraft(
+    ref.watch(draftRepositoryProvider),
+    ref.watch(transactionRepositoryProvider),
   );
 });
 

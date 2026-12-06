@@ -39,6 +39,10 @@ class TransactionRepositoryImpl implements TransactionRepository {
               transferWalletId: Value(input.transferWalletId),
               merchant: Value(input.merchant),
               note: Value(input.note),
+              source: Value(input.source),
+              draftId: Value(input.draftId),
+              aiConfidence: Value(input.aiConfidence),
+              editedAfterAi: Value(input.editedAfterAi),
             ),
           );
       final row = await (_db.select(
@@ -71,6 +75,8 @@ class TransactionRepositoryImpl implements TransactionRepository {
               ),
               merchant: Value(input.merchant),
               note: Value(input.note),
+              aiConfidence: Value(input.aiConfidence),
+              editedAfterAi: Value(input.editedAfterAi),
               updatedAt: Value(nowMs),
             ),
           );

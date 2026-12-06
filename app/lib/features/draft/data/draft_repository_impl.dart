@@ -1,0 +1,218 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:smartledger/core/clock.dart';
+import 'package:smartledger/core/database/app_database.dart';
+import 'package:smartledger/core/database/app_database.dart' as sql;
+import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/draft/domain/draft.dart';
+import 'package:smartledger/features/draft/domain/draft_repository.dart';
+import 'package:uuid/uuid.dart';
+
+class DraftRepositoryImpl implements DraftRepository {
+  DraftRepositoryImpl(this._db, {Clock? clock})
+    : _clock = clock ?? const SystemClock();
+
+  final AppDatabase _db;
+  final Clock _clock;
+
+  int get _nowMs => _clock.now().toUtc().millisecondsSinceEpoch;
+
+  @override
+  Future<Result<DraftView>> createFromCapture(
+    List<DraftItem> items,
+    String rawText,
+    String pipelineVersion, {
+    String? errorCode,
+  }) async {
+    try {
+      final id = const Uuid().v7();
+      final now = _nowMs;
+      final failed = items.isEmpty || errorCode != null;
+      final flags = <String>{};
+      for (final item in items) {
+        flags.addAll(item.flags);
+      }
+      await _db
+          .into(_db.transactionDrafts)
+          .insert(
+            sql.TransactionDraftsCompanion.insert(
+              id: id,
+              inputType: 'text',
+              rawText: rawText,
+              extractedJson: Value(DraftItem.encodeList(items)),
+              fieldConfidenceJson: Value(
+                jsonEncode({
+                  for (final item in items)
+                    'amount': item.confidence['amount'] ?? 0.0,
+                }),
+              ),
+              flags: Value(jsonEncode(flags.toList()..sort())),
+              status: Value(
+                failed ? DraftStatus.failed.dbValue : DraftStatus.ready.dbValue,
+              ),
+              errorCode: Value(
+                errorCode ?? (items.isEmpty ? 'no_items' : null),
+              ),
+              pipelineVersion: Value(pipelineVersion),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      await _event(id, 'extracted');
+      final row =
+          await (_db.transactionDrafts.select()..where((t) => t.id.equals(id)))
+              .getSingle();
+      return Success(_map(row));
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không lưu được bản nháp.', e);
+    }
+  }
+
+  @override
+  Future<Result<List<DraftView>>> list() async {
+    try {
+      final rows =
+          await (_db.transactionDrafts.select()
+                ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+              .get();
+      return Success(rows.map(_map).toList());
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không đọc được danh sách bản nháp.', e);
+    }
+  }
+
+  @override
+  Future<Result<DraftView>> byId(String id) async {
+    try {
+      final row =
+          await (_db.transactionDrafts.select()..where((t) => t.id.equals(id)))
+              .getSingleOrNull();
+      if (row == null) {
+        return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
+      }
+      return Success(_map(row));
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không đọc được bản nháp.', e);
+    }
+  }
+
+  @override
+  Future<Result<void>> discard(String id) async {
+    return _setStatus(id, DraftStatus.discarded, event: 'discarded');
+  }
+
+  @override
+  Future<Result<void>> markConfirmed(String id, String transactionId) async {
+    try {
+      final now = _nowMs;
+      final changed =
+          await (_db.transactionDrafts.update()..where((t) => t.id.equals(id)))
+              .write(
+                sql.TransactionDraftsCompanion(
+                  status: Value(DraftStatus.confirmed.dbValue),
+                  resultingTransactionId: Value(transactionId),
+                  updatedAt: Value(now),
+                ),
+              );
+      if (changed == 0) {
+        return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
+      }
+      await _event(id, 'confirmed', after: transactionId);
+      return const Success(null);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không cập nhật được bản nháp.', e);
+    }
+  }
+
+  @override
+  Future<Result<void>> recordEdit(
+    String draftId,
+    String field,
+    String? before,
+    String? after,
+  ) async {
+    try {
+      await _event(
+        draftId,
+        'edited_field',
+        field: field,
+        before: before,
+        after: after,
+      );
+      return const Success(null);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không ghi được sự kiện sửa bản nháp.', e);
+    }
+  }
+
+  Future<Result<void>> _setStatus(
+    String id,
+    DraftStatus status, {
+    required String event,
+  }) async {
+    try {
+      final now = _nowMs;
+      final changed =
+          await (_db.transactionDrafts.update()..where((t) => t.id.equals(id)))
+              .write(
+                sql.TransactionDraftsCompanion(
+                  status: Value(status.dbValue),
+                  updatedAt: Value(now),
+                ),
+              );
+      if (changed == 0) {
+        return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
+      }
+      await _event(id, event);
+      return const Success(null);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không cập nhật được bản nháp.', e);
+    }
+  }
+
+  Future<void> _event(
+    String draftId,
+    String eventType, {
+    String? field,
+    String? before,
+    String? after,
+  }) async {
+    await _db
+        .into(_db.aiEvents)
+        .insert(
+          sql.AiEventsCompanion.insert(
+            id: const Uuid().v7(),
+            draftId: draftId,
+            eventType: eventType,
+            at: _nowMs,
+            field: Value(field),
+            before: Value(before),
+            after: Value(after),
+          ),
+        );
+  }
+
+  DraftView _map(sql.TransactionDraft row) {
+    final flags = <String>{};
+    try {
+      final decoded = jsonDecode(row.flags);
+      if (decoded is List) {
+        for (final flag in decoded) {
+          flags.add('$flag');
+        }
+      }
+    } catch (_) {
+      // flags hỏng chỉ làm mất cảnh báo, không được làm sập màn hình.
+    }
+    return DraftView(
+      id: row.id,
+      rawText: row.rawText,
+      status: draftStatusFromDb(row.status),
+      items: DraftItem.decodeList(row.extractedJson),
+      pipelineVersion: row.pipelineVersion,
+      errorCode: row.errorCode,
+      flags: flags,
+    );
+  }
+}

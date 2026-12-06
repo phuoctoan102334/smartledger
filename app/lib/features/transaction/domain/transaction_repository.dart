@@ -14,6 +14,10 @@ class TransactionInput {
     this.transferWalletId,
     this.merchant,
     this.note,
+    this.source = 'manual',
+    this.draftId,
+    this.aiConfidence,
+    this.editedAfterAi = false,
   });
 
   final String walletId;
@@ -28,6 +32,10 @@ class TransactionInput {
   final DateTime occurredAt;
   final String? merchant;
   final String? note;
+  final String source;
+  final String? draftId;
+  final double? aiConfidence;
+  final bool editedAfterAi;
 
   /// Trả về thông báo lỗi đầu tiên, hoặc null nếu hợp lệ.
   String? validate() {
