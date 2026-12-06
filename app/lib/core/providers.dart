@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/features/category/data/category_repository_impl.dart';
+import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
+import 'package:smartledger/features/category/domain/category_resolver.dart';
 import 'package:smartledger/features/transaction/data/transaction_repository_impl.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
@@ -51,4 +53,9 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
   );
+});
+
+/// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng.
+final categoryResolverProvider = Provider<CategoryResolver>((ref) {
+  return CategoryResolverImpl(ref.watch(appDatabaseProvider));
 });
