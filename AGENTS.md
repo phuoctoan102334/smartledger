@@ -54,6 +54,7 @@ flutter gen-l10n            # sinh lib/l10n/app_localizations*.dart từ ARB (v1
 flutter analyze
 flutter test
 dart run build_runner build   # sinh *.g.dart, *.freezed.dart — KHÔNG dùng --delete-conflicting-outputs (bị gỡ ở build_runner 2.15)
+dart run tool/score_text.dart        # eval parser text: gate dev amount/date_exact >= 95%
 ```
 
 ```bash

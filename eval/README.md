@@ -31,7 +31,7 @@ eval/
 | `flags` | `ambiguous_unit`, `ambiguous_total`, `large_amount` (> 50.000.000đ, BR-04), `no_amount`, `typo` |
 | `note` | ghi chú cho người đọc, script bỏ qua |
 
-**Ngày tham chiếu:** `2026-1204` (thứ Sáu). Script eval phải tiêm ngày này vào parser
+**Ngày tham chiếu:** `2026-12-04` (thứ Sáu). Script eval phải tiêm ngày này vào parser
 (thay vì `DateTime.now()` — NFR-04) để câu «hôm qua», «thứ 2 tuần trước» có đáp án cố định.
 
 ## Chỉ số (§7.7)
@@ -58,9 +58,10 @@ eval/
 5. Cổng CI: PR chạm `ai-service/` hoặc parser chạy eval nhanh; giảm > 1 điểm ở chỉ số
    nào thì chặn (NFR-15).
 
-## Chạy (script sẽ có ở M1–M2)
+## Chạy
 
 ```bash
-# chưa có script ở M0 — parser chưa tồn tại
-python eval/scripts/score_text.py --dev eval/text/dev.jsonl --test eval/text/test.jsonl
+dart run tool/score_text.dart --dev ../eval/text/dev.jsonl --test ../eval/text/test.jsonl
 ```
+
+Script in `amount_exact`, `date_exact`, `type_acc`, `flags_match` và `amount_exact` cho test; chấm gate dev (exit 2 nếu `amount_exact < 95%` hoặc `date_exact < 95%`) — NFR-09/NFR-15.

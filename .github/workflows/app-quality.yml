@@ -41,3 +41,6 @@ jobs:
 
       - name: Test
         run: flutter test --coverage
+
+      - name: Evaluate text parser (dev)
+        run: dart run tool/score_text.dart --dev ../eval/text/dev.jsonl --test ../eval/text/test.jsonl
