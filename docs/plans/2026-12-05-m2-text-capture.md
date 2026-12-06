@@ -232,10 +232,17 @@ Cases: «lương 15 triệu», «nhận hoàn tiền 200k», «cà phê 30k, tr�
 
 ## Kết quả verify (điền lúc chốt)
 
-- format / analyze / test: (chưa chạy)
-- eval dev amount_exact / date_exact / type_acc: (chưa chạy)
-- G1 đo được: (chưa đo)
-- Commit M2: (chưa tạo)
+- format / analyze / test: `dart format .` 0 changed · `flutter analyze` No issues · `flutter test` **107/107 pass** (gồm 105 test app sau Task 7 + 2 test `score_text_test`).
+- eval dev amount_exact / date_exact / type_acc: `amount_exact` **95.89%** (70/73, gate ≥95 OK) · `date_exact` **100%** (8/8) · `type_acc` 90.54% (67/74) · `flags_match` 90.67%; test `amount_exact` 91.67% (44/48).
+- G1 đo được: widget test UC-01 `capture_flow_test` (save <5s, source=text_ai) pass.
+- Commit M2: chain `1c49e34 → 7484782 → 37a69ea → f89cf4a → 0acdd00 → 02d8be0 → 8dade8e → 534023d` (Task 8: `feat(NFR-09): eval text parser, gate CI va ADR-0003 (M2.8)`).
+
+## Kết quả verify (Task 9 — M2)
+
+- `dart format .` = 0 changed · `flutter analyze` = No issues · `flutter test` = **107/107 pass**.
+- `flutter gen-l10n` + `dart run build_runner build` OK; `git diff --exit-code` clean.
+- Scorer: dev gate `amount_exact ≥ 95%` và `date_exact ≥ 95%` đạt (`amount_exact` 95.89%, `date_exact` 100%); gate fail khi <95 (exit 2).
+- CI `app-quality` đã có step `Evaluate text parser (dev)`.
 
 ## Lựa chọn thực thi
 
