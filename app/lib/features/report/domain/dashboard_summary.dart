@@ -1,0 +1,106 @@
+import 'package:smartledger/features/category/domain/category.dart';
+import 'package:smartledger/features/transaction/domain/transaction.dart';
+
+/// Một nhóm chi tiêu theo danh mục (FR-RPT-01): mã danh mục, tên hiển thị và
+/// tổng tiền theo nhóm — tất cả ở đơn vị đồng (BR-02, `int`, không qua số thực).
+class CategorySpending {
+  const CategorySpending({
+    required this.categoryId,
+    required this.categoryName,
+    required this.total,
+  });
+
+  final String categoryId;
+  final String categoryName;
+
+  final int total;
+}
+
+/// Tổng hợp Bảng điều khiển (FR-RPT-01): số dư tích lũy, chi theo danh mục,
+/// giao dịch gần đây.
+///
+/// Use case thuần — nhận danh sách giao dịch + danh mục **đã lọc ở ranh giới
+/// data** (repository trả về) thay vì gọi repository trực tiếp, để test có thể
+/// nạp dữ liệu in-memory. Không import Flutter/Drift/Provider.
+class DashboardSummary {
+  const DashboardSummary({this.recentLimit = 10});
+
+  /// Số giao dịch gần nhất hiển thị trên dashboard (FR-RPT-01: mặc định 10).
+  final int recentLimit;
+
+  /// Tổng hợp dashboard từ tập giao dịch (FR-RPT-01).
+  ///
+  /// Chỉ tính giao dịch chưa xoá mềm (BR-06); chuyển tiền (FR-TXN-05) chỉ di
+  /// chuyển tiền giữa các ví nên không vào dư/chi. Tiền luôn `int` đồng (BR-02).
+  DashboardSummaryResult call({
+    required List<Transaction> transactions,
+    List<Category> categories = const <Category>[],
+  }) {
+    final active = transactions
+        .where((t) => t.deletedAt == null)
+        .toList(growable: false);
+
+    var netBalance = 0;
+    final totalsByCategory = <String, int>{};
+    final namesByCategoryId = <String, String>{};
+    for (final category in categories) {
+      namesByCategoryId[category.id] = category.name;
+    }
+    for (final txn in active) {
+      if (txn.type == TxnType.income) {
+        netBalance += txn.amount;
+      } else if (txn.type == TxnType.expense) {
+        netBalance -= txn.amount;
+        final categoryId = txn.categoryId;
+        if (categoryId != null) {
+          totalsByCategory[categoryId] =
+              (totalsByCategory[categoryId] ?? 0) + txn.amount;
+        }
+      }
+    }
+
+    final spendingByCategory =
+        totalsByCategory.entries
+            .map(
+              (e) => CategorySpending(
+                categoryId: e.key,
+                categoryName: namesByCategoryId[e.key] ?? 'Không phân loại',
+                total: e.value,
+              ),
+            )
+            .toList(growable: false)
+          ..sort((a, b) => b.total.compareTo(a.total));
+
+    final sortedTransactions = [...active]
+      ..sort((a, b) {
+        final byOccurredAt = b.occurredAt.compareTo(a.occurredAt);
+        if (byOccurredAt != 0) return byOccurredAt;
+        return b.createdAt.compareTo(a.createdAt);
+      });
+    final recentTransactions = sortedTransactions
+        .take(recentLimit)
+        .toList(growable: false);
+
+    return DashboardSummaryResult(
+      netBalance: netBalance,
+      spendingByCategory: spendingByCategory,
+      recentTransactions: recentTransactions,
+    );
+  }
+}
+
+/// Kết quả tổng hợp dashboard (FR-RPT-01).
+class DashboardSummaryResult {
+  const DashboardSummaryResult({
+    required this.netBalance,
+    required this.spendingByCategory,
+    required this.recentTransactions,
+  });
+
+  /// Số dư tích lũy trong phạm vi giao dịch đã cho: thu − chi (BR-02 — `int`).
+  final int netBalance;
+
+  final List<CategorySpending> spendingByCategory;
+
+  final List<Transaction> recentTransactions;
+}
