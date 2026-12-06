@@ -22,7 +22,7 @@
 {"id":"dev-022","input":"ăn sáng 25k, cà phê 30k, gửi xe 10k","type":"chi","amount":null,"date":null,"items":[25000,30000,10000],"flags":[],"note":"ba khoản"}
 {"id":"dev-023","input":"grab 85k thanh toán bằng thẻ","type":"chi","amount":85000,"date":null,"items":null,"flags":[],"note":"kèm ngữ cảnh"}
 {"id":"dev-024","input":"75k","type":null,"amount":75000,"date":null,"items":null,"flags":[],"note":"thiếu ngữ cảnh, type null"}
-{"id":"dev-025","input":"mua 2 cuốn sách 180k","type":"chi","amount":180000,"date":null,"items":null,"flags":[],"note":"số lượng kẹp giữa"}
+{"id":"dev-025","input":"mua 2 cuốn sách 180k","type":"chi","amount":180000,"date":null,"items":null,"flags":["ambiguousTotal"],"note":"số lượng kẹp giữa — cờ mơ hồ tổng, không chặn"}
 {"id":"dev-026","input":"cà phê 15k và bánh mì 10k","type":"chi","amount":null,"date":null,"items":[15000,10000],"flags":[],"note":"hai khoản, liên từ «và»"}
 {"id":"dev-027","input":"hôm nay đi khám bệnh 300k","type":"chi","amount":300000,"date":"2026-12-04","items":null,"flags":[],"note":"hôm nay = ngày tham chiếu"}
 {"id":"dev-028","input":"15/8 mua quà 500k","type":"chi","amount":500000,"date":"2026-08-15","items":null,"flags":[],"note":"ngày dd/MM"}

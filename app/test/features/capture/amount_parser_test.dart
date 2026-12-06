@@ -132,5 +132,40 @@ void main() {
       expect(matches.map((m) => m.amount), [30000, 50000]);
       expect(matches.every((m) => m.flags.isEmpty), isTrue);
     });
+
+    // Review M2.1 — không đọc số chữ nằm trong từ khác / ngữ cảnh thời gian.
+    test('năm 2026:không đọc "năm" thành 5 đồng', () {
+      expect(parser.parse('năm 2026').matches, isEmpty);
+    });
+
+    test('bao bì 45k: không đọc "bì" thành 3 đồng', () {
+      final matches = parser.parse('mua bao bì 45k').matches;
+      expect(matches, hasLength(1));
+      expect(matches.single.amount, 45000);
+    });
+
+    test('sau khi ăn 30k: không đọc "khi" thành 6 đồng', () {
+      final matches = parser.parse('sau khi ăn 30k').matches;
+      expect(matches, hasLength(1));
+      expect(matches.single.amount, 30000);
+    });
+
+    test('hai mươi lăm nghìn: 25.000, không phải 5.000', () {
+      final match = only(parser.parse('hai mươi lăm nghìn'));
+      expect(match.amount, 25000);
+    });
+
+    test('cờ mơ hồ không lan sang khoản khác', () {
+      final matches = parser.parse('2 ly cà phê 30k, cơm 50k').matches;
+      expect(matches.map((m) => m.amount), [30000, 50000]);
+      expect(matches[0].flags, {AmountFlag.ambiguousTotal});
+      expect(matches[1].flags, isEmpty);
+    });
+
+    test('mua 2 cuốn sách 180k: cờ mơ hồ tổng (dev-025)', () {
+      final match = only(parser.parse('mua 2 cuốn sách 180k'));
+      expect(match.amount, 180000);
+      expect(match.flags, {AmountFlag.ambiguousTotal});
+    });
   });
 }

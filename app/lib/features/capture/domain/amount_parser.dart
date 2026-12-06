@@ -65,10 +65,25 @@ class AmountParser {
   );
 
   static final RegExp _wordPattern = RegExp(
-    '($_words)(?:\\s+($_words|mươi|trăm|tram|nghìn|nghin|ngàn|ngan|'
-    'triệu|trieu|củ|cu|ty|tỷ|rưỡi|ruoi))*',
+    '(?<!\\p{L})($_words)(?:\\s+($_words|mươi|trăm|tram|nghìn|nghin|'
+    'ngàn|ngan|triệu|trieu|củ|cu|ty|tỷ|rưỡi|ruoi))*(?!\\p{L})',
     caseSensitive: false,
     unicode: true,
+  );
+
+  /// Đuôi ngữ cảnh thời gian: `năm 2026`, `tháng 11`, `sau khi`… không phải tiền.
+  static final RegExp _temporalTail = RegExp(
+    '^\\s*(?:(?:19|20)\\d{2}|tháng|thang|tuần|tuan|ngày|ngay|năm|nam|'
+    'giờ|gio|phút|phut|giây|giay|khi|nay|qua|kia|trước|truoc)',
+    caseSensitive: false,
+    unicode: true,
+  );
+
+  /// Từ đơn lẻ không có cấp số nhân (`năm`, `ba`, `sau`) được coi là số chữ
+  /// chỉ khi đi cùng `mươi/trăm/nghìn/triệu/…`; nếu không thì là từ thường.
+  static final RegExp _wordScale = RegExp(
+    'mươi|trăm|tram|nghìn|nghin|ngàn|ngan|triệu|trieu|củ|cu|ty|tỷ|rưỡi|ruoi',
+    caseSensitive: false,
   );
 
   static final RegExp _classifierAfter = RegExp(
@@ -157,7 +172,10 @@ class AmountParser {
       if (digitEnds.any((end) => end <= match.end && end > match.start)) {
         continue;
       }
-      final amount = _parseWords(match.group(0)!);
+      final raw = match.group(0)!;
+      if (_temporalTail.hasMatch(text.substring(match.end))) continue;
+      if (!raw.contains(RegExp(r'\s')) && !_wordScale.hasMatch(raw)) continue;
+      final amount = _parseWords(raw);
       if (amount <= 0) continue;
       final flags = <AmountFlag>{};
       if (amount > _largeAmountThreshold) {
@@ -260,7 +278,11 @@ class AmountParser {
   }
 
   static bool _hasQuantityBefore(String text, int start) {
-    return _quantityBefore.hasMatch(text.substring(0, start));
+    // Chỉ xét câu hiện tại — cờ mơ hồ không lan sang khoản sau dấu phẩy.
+    final clauses = text
+        .substring(0, start)
+        .split(RegExp(r'[,;+]|\s+(?:va|and)\s+', caseSensitive: false));
+    return _quantityBefore.hasMatch(clauses.last);
   }
 
   static int _parseWords(String phrase) {
@@ -273,7 +295,7 @@ class AmountParser {
     for (final token in tokens) {
       final digit = _wordDigits[token];
       if (digit != null) {
-        current = (current == 10 && lastFactor == 1) ? 10 + digit : digit;
+        current = (lastFactor == 1 && current >= 10) ? current + digit : digit;
         continue;
       }
       switch (token) {
