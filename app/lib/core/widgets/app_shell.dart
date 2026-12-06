@@ -12,8 +12,8 @@ class _Destination {
 }
 
 /// Khung điều hướng §10.1: mobile (<600dp) thanh dưới, desktop (≥600dp) rail
-/// bên trái; FAB thêm giao dịch chỉ ở tab Giao dịch; Ctrl+N mở form ở mọi
-/// tab (phím tắt desktop §10.1). Tab Bảng/Hộp/Cài đặt mở ở milestone sau.
+/// bên trái; M2 thêm tab Hộp bản nháp và FAB nhập thông minh cạnh FAB thêm
+/// thủ công. Ctrl+N mở nhập thông minh ở mọi tab.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.location, required this.child});
 
@@ -22,13 +22,15 @@ class AppShell extends StatelessWidget {
 
   static final List<_Destination> _destinations = [
     _Destination('/transactions', Icons.receipt_long, (l) => l.navTransactions),
+    _Destination('/drafts', Icons.inbox, (l) => l.navDrafts),
     _Destination('/wallets', Icons.account_balance_wallet, (l) => l.navWallets),
     _Destination('/categories', Icons.sell, (l) => l.navCategories),
   ];
 
   int get _index => switch (location) {
-    '/wallets' => 1,
-    '/categories' => 2,
+    '/drafts' => 1,
+    '/wallets' => 2,
+    '/categories' => 3,
     _ => 0,
   };
 
@@ -55,18 +57,33 @@ class AppShell extends StatelessWidget {
         ),
     ];
     final fab = _index == 0
-        ? FloatingActionButton.extended(
-            key: const Key('fab-add-transaction'),
-            onPressed: () => context.push('/transactions/new'),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.addTransaction),
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              FloatingActionButton.extended(
+                key: const Key('fab-smart-capture'),
+                heroTag: 'fab-smart-capture',
+                onPressed: () => context.push('/capture'),
+                icon: const Icon(Icons.auto_awesome),
+                label: Text(l10n.captureSend),
+              ),
+              const SizedBox(height: 8),
+              FloatingActionButton.extended(
+                key: const Key('fab-add-transaction'),
+                heroTag: 'fab-add-transaction',
+                onPressed: () => context.push('/transactions/new'),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addTransaction),
+              ),
+            ],
           )
         : null;
 
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
-            context.push('/transactions/new'),
+            context.push('/capture'),
       },
       child: LayoutBuilder(
         builder: (context, constraints) {

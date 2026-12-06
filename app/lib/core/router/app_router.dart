@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/widgets/app_shell.dart';
+import 'package:smartledger/features/capture/presentation/capture_screen.dart';
 import 'package:smartledger/features/category/presentation/category_list_screen.dart';
+import 'package:smartledger/features/draft/presentation/draft_list_screen.dart';
+import 'package:smartledger/features/draft/presentation/draft_review_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_form_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_list_screen.dart';
 import 'package:smartledger/features/wallet/presentation/wallet_list_screen.dart';
@@ -30,6 +33,19 @@ GoRouter buildRouter() {
           GoRoute(
             path: '/transactions',
             builder: (context, state) => const TransactionListScreen(),
+          ),
+          GoRoute(
+            path: '/capture/review/:draftId',
+            builder: (context, state) =>
+                DraftReviewScreen(draftId: state.pathParameters['draftId']!),
+          ),
+          GoRoute(
+            path: '/capture',
+            builder: (context, state) => const CaptureScreen(),
+          ),
+          GoRoute(
+            path: '/drafts',
+            builder: (context, state) => const DraftListScreen(),
           ),
           GoRoute(
             path: '/wallets',

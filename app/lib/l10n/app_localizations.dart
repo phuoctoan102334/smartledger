@@ -435,6 +435,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không tìm thấy giao dịch'**
   String get transactionNotFound;
+
+  /// No description provided for @captureTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập thông minh'**
+  String get captureTitle;
+
+  /// No description provided for @captureHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví dụ: ăn phở 45k hôm qua'**
+  String get captureHint;
+
+  /// No description provided for @captureSend.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập'**
+  String get captureSend;
+
+  /// No description provided for @captureSuggestCoffee.
+  ///
+  /// In vi, this message translates to:
+  /// **'cà phê 30k'**
+  String get captureSuggestCoffee;
+
+  /// No description provided for @captureSuggestFuel.
+  ///
+  /// In vi, this message translates to:
+  /// **'đổ xăng 100k'**
+  String get captureSuggestFuel;
+
+  /// No description provided for @captureModeA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ cơ bản'**
+  String get captureModeA;
+
+  /// No description provided for @captureParsing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạo bản nháp…'**
+  String get captureParsing;
+
+  /// No description provided for @captureError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tạo được bản nháp. Mở form thủ công.'**
+  String get captureError;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận bản nháp'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số tiền'**
+  String get reviewAmount;
+
+  /// No description provided for @reviewType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại'**
+  String get reviewType;
+
+  /// No description provided for @reviewMerchant.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cửa hàng'**
+  String get reviewMerchant;
+
+  /// No description provided for @reviewNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get reviewNote;
+
+  /// No description provided for @reviewDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày'**
+  String get reviewDate;
+
+  /// No description provided for @reviewCategoryAuto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục (tự chọn)'**
+  String get reviewCategoryAuto;
+
+  /// No description provided for @reviewWallet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ví'**
+  String get reviewWallet;
+
+  /// No description provided for @reviewConfidence.
+  ///
+  /// In vi, this message translates to:
+  /// **'Độ tin cậy'**
+  String get reviewConfidence;
+
+  /// No description provided for @reviewDuplicateWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch tương tự trong 10 phút'**
+  String get reviewDuplicateWarning;
+
+  /// No description provided for @reviewLargeWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản lớn — kiểm tra lại đơn vị'**
+  String get reviewLargeWarning;
+
+  /// No description provided for @reviewSave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu'**
+  String get reviewSave;
+
+  /// No description provided for @reviewSaveAndNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu và nhập tiếp'**
+  String get reviewSaveAndNext;
+
+  /// No description provided for @reviewDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ'**
+  String get reviewDiscard;
+
+  /// No description provided for @draftSaveError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được bản nháp'**
+  String get draftSaveError;
+
+  /// No description provided for @draftNotFound.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy bản nháp'**
+  String get draftNotFound;
+
+  /// No description provided for @navDrafts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp'**
+  String get navDrafts;
+
+  /// No description provided for @draftsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp bản nháp'**
+  String get draftsTitle;
+
+  /// No description provided for @draftsEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có bản nháp'**
+  String get draftsEmpty;
+
+  /// No description provided for @draftsDiscard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ bản nháp'**
+  String get draftsDiscard;
+
+  /// No description provided for @draftUnknownAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ số tiền'**
+  String get draftUnknownAmount;
+
+  /// No description provided for @draftStatusExtracting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang trích xuất'**
+  String get draftStatusExtracting;
+
+  /// No description provided for @draftStatusReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sẵn sàng'**
+  String get draftStatusReady;
+
+  /// No description provided for @draftStatusCreated.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới tạo'**
+  String get draftStatusCreated;
+
+  /// No description provided for @draftStatusFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi'**
+  String get draftStatusFailed;
+
+  /// No description provided for @draftStatusConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu'**
+  String get draftStatusConfirmed;
+
+  /// No description provided for @draftStatusDiscarded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ'**
+  String get draftStatusDiscarded;
 }
 
 class _AppLocalizationsDelegate

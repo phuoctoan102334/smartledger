@@ -12,6 +12,10 @@ import 'package:smartledger/features/transaction/data/transaction_repository_imp
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
 import 'package:smartledger/features/wallet/domain/wallet_repository.dart';
+import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/capture/application/parse_capture.dart';
+import 'package:smartledger/features/capture/domain/text_parser.dart';
+import 'package:smartledger/features/draft/domain/draft.dart';
 
 /// CSDL của app — `main()` mở bản file rồi override; test override bằng
 /// [AppDatabase.memory]. Mặc định ném lỗi để không ai vô tình chạy app mà
@@ -76,4 +80,31 @@ final confirmDraftProvider = Provider<ConfirmDraft>((ref) {
 /// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng.
 final categoryResolverProvider = Provider<CategoryResolver>((ref) {
   return CategoryResolverImpl(ref.watch(appDatabaseProvider));
+});
+
+/// UC-01: chuẩn hoá văn bản → bản nháp. Không ghi `transactions` (BR-01).
+final parseCaptureProvider = Provider<ParseCapture>((ref) {
+  return ParseCapture(
+    TextParser(clock: ref.watch(clockProvider)),
+    ref.watch(draftRepositoryProvider),
+    ref.watch(categoryResolverProvider),
+    ref.watch(walletRepositoryProvider),
+    ref.watch(transactionRepositoryProvider),
+  );
+});
+
+/// Huy hiệu số bản nháp chờ xác nhận trên tab Hộp bản nháp.
+final draftCountProvider = FutureProvider<int>((ref) async {
+  final list = await ref.watch(draftRepositoryProvider).list();
+  return switch (list) {
+    Success(:final value) =>
+      value
+          .where(
+            (d) =>
+                d.status == DraftStatus.ready ||
+                d.status == DraftStatus.created,
+          )
+          .length,
+    _ => 0,
+  };
 });

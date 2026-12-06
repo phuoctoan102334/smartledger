@@ -181,4 +181,109 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get transactionNotFound => 'Không tìm thấy giao dịch';
+
+  @override
+  String get captureTitle => 'Nhập thông minh';
+
+  @override
+  String get captureHint => 'Ví dụ: ăn phở 45k hôm qua';
+
+  @override
+  String get captureSend => 'Nhập';
+
+  @override
+  String get captureSuggestCoffee => 'cà phê 30k';
+
+  @override
+  String get captureSuggestFuel => 'đổ xăng 100k';
+
+  @override
+  String get captureModeA => 'Chế độ cơ bản';
+
+  @override
+  String get captureParsing => 'Đang tạo bản nháp…';
+
+  @override
+  String get captureError => 'Không tạo được bản nháp. Mở form thủ công.';
+
+  @override
+  String get reviewTitle => 'Xác nhận bản nháp';
+
+  @override
+  String get reviewAmount => 'Số tiền';
+
+  @override
+  String get reviewType => 'Loại';
+
+  @override
+  String get reviewMerchant => 'Cửa hàng';
+
+  @override
+  String get reviewNote => 'Ghi chú';
+
+  @override
+  String get reviewDate => 'Ngày';
+
+  @override
+  String get reviewCategoryAuto => 'Danh mục (tự chọn)';
+
+  @override
+  String get reviewWallet => 'Ví';
+
+  @override
+  String get reviewConfidence => 'Độ tin cậy';
+
+  @override
+  String get reviewDuplicateWarning => 'Giao dịch tương tự trong 10 phút';
+
+  @override
+  String get reviewLargeWarning => 'Khoản lớn — kiểm tra lại đơn vị';
+
+  @override
+  String get reviewSave => 'Lưu';
+
+  @override
+  String get reviewSaveAndNext => 'Lưu và nhập tiếp';
+
+  @override
+  String get reviewDiscard => 'Bỏ';
+
+  @override
+  String get draftSaveError => 'Không lưu được bản nháp';
+
+  @override
+  String get draftNotFound => 'Không tìm thấy bản nháp';
+
+  @override
+  String get navDrafts => 'Bản nháp';
+
+  @override
+  String get draftsTitle => 'Hộp bản nháp';
+
+  @override
+  String get draftsEmpty => 'Không có bản nháp';
+
+  @override
+  String get draftsDiscard => 'Bỏ bản nháp';
+
+  @override
+  String get draftUnknownAmount => 'Chưa rõ số tiền';
+
+  @override
+  String get draftStatusExtracting => 'Đang trích xuất';
+
+  @override
+  String get draftStatusReady => 'Sẵn sàng';
+
+  @override
+  String get draftStatusCreated => 'Mới tạo';
+
+  @override
+  String get draftStatusFailed => 'Lỗi';
+
+  @override
+  String get draftStatusConfirmed => 'Đã lưu';
+
+  @override
+  String get draftStatusDiscarded => 'Đã bỏ';
 }

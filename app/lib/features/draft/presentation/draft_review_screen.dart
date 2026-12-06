@@ -1,0 +1,289 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import 'package:smartledger/core/providers.dart';
+import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/category/domain/category.dart';
+import 'package:smartledger/features/draft/domain/draft.dart';
+import 'package:smartledger/features/transaction/domain/transaction.dart';
+import 'package:smartledger/features/transaction/presentation/widgets/amount_field.dart';
+import 'package:smartledger/features/wallet/domain/wallet.dart';
+import 'package:smartledger/l10n/app_localizations.dart';
+
+/// Màn Xác nhận bản nháp §10.4 — form điền sẵn, có thể sửa từng trường,
+/// Lưu / Lưu và nhập tiếp / Bỏ. Ghi DB chỉ qua ConfirmDraft (BR-01).
+class DraftReviewScreen extends ConsumerStatefulWidget {
+  const DraftReviewScreen({super.key, required this.draftId});
+
+  final String draftId;
+
+  @override
+  ConsumerState<DraftReviewScreen> createState() => _DraftReviewScreenState();
+}
+
+class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
+  late Future<Result<DraftView>> _draftFuture;
+
+  int _amount = 0;
+  String _merchant = '';
+  String _note = '';
+  String? _categoryId;
+  String? _walletId;
+  DateTime _date = DateTime.now();
+  TxnType _type = TxnType.expense;
+  DraftView? _draft;
+
+  @override
+  void initState() {
+    super.initState();
+    _draftFuture = ref.read(draftRepositoryProvider).byId(widget.draftId);
+  }
+
+  void _fill(DraftView draft) {
+    final item = draft.items.firstOrNull;
+    if (item == null) return;
+    _amount = item.amount;
+    _merchant = item.merchant ?? '';
+    _note = item.note ?? '';
+    _categoryId = item.categoryId;
+    _walletId = item.walletId;
+    _date = item.occurredAt.toLocal();
+    _type = item.type;
+  }
+
+  DraftItem _editedItem() => DraftItem(
+    type: _type,
+    amount: _amount,
+    occurredAt: _date.toUtc(),
+    walletId: _walletId,
+    categoryId: _categoryId,
+    merchant: _merchant.trim().isEmpty ? null : _merchant.trim(),
+    note: _note.trim().isEmpty ? null : _note.trim(),
+    confidence: _draft?.items.firstOrNull?.confidence ?? const {},
+    flags: _draft?.items.firstOrNull?.flags ?? const {},
+  );
+
+  Future<void> _save({bool again = false}) async {
+    final draft = _draft;
+    if (draft == null) return;
+    final result = await ref
+        .read(confirmDraftProvider)
+        .call(draft, editedItem: _editedItem());
+    if (!mounted) return;
+    if (result case Failure(:final message)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message ?? AppLocalizations.of(context).draftSaveError),
+        ),
+      );
+      return;
+    }
+    ref.read(transactionRevisionProvider.notifier).bump();
+    if (again) {
+      context.go('/capture');
+    } else {
+      context.go('/transactions');
+    }
+  }
+
+  Future<void> _discard() async {
+    await ref.read(draftRepositoryProvider).discard(widget.draftId);
+    if (mounted) context.go('/drafts');
+  }
+
+  Widget _confidence(AppLocalizations l10n, String? value) {
+    final score = value == null ? 0.0 : (double.tryParse(value) ?? 0.0);
+    final low = score < 0.9;
+    return Wrap(
+      spacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Icon(
+          low ? Icons.warning_amber : Icons.verified,
+          size: 16,
+          color: low ? Colors.orange : Colors.green,
+        ),
+        Text(l10n.reviewConfidence),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.reviewTitle)),
+      body: FutureBuilder<Result<DraftView>>(
+        future: _draftFuture,
+        builder: (context, snapshot) {
+          final data = snapshot.data;
+          if (data == null ||
+              snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return switch (data) {
+            Failure(:final message) => Center(
+              child: Text(message ?? l10n.draftNotFound),
+            ),
+            Success(:final value) => _form(context, l10n, value),
+          };
+        },
+      ),
+    );
+  }
+
+  Widget _form(BuildContext context, AppLocalizations l10n, DraftView draft) {
+    if (_draft != draft) {
+      _draft = draft;
+      _fill(draft);
+    }
+    final flags = draft.items.firstOrNull?.flags ?? const <String>{};
+    final duplicate = flags.contains('duplicateSuspect');
+    final large = flags.contains('largeAmount');
+
+    return FutureBuilder<List<Result<dynamic>>>(
+      future: Future.wait<Result<dynamic>>([
+        ref.read(categoryRepositoryProvider).list(includeHidden: true),
+        ref.read(walletRepositoryProvider).list(includeArchived: true),
+      ]),
+      builder: (context, snap) {
+        final results = snap.data;
+        final categories = <Category>[];
+        final wallets = <Wallet>[];
+        if (results != null) {
+          if (results[0] case Success(:final value)) {
+            categories.addAll(value as List<Category>);
+          }
+          if (results[1] case Success(:final value)) {
+            wallets.addAll(value as List<Wallet>);
+          }
+        }
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(draft.rawText, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 12),
+            SegmentedButton<TxnType>(
+              segments: [
+                ButtonSegment(
+                  value: TxnType.expense,
+                  label: Text(l10n.typeExpense),
+                ),
+                ButtonSegment(
+                  value: TxnType.income,
+                  label: Text(l10n.typeIncome),
+                ),
+              ],
+              selected: {_type},
+              onSelectionChanged: (v) => setState(() => _type = v.first),
+            ),
+            const SizedBox(height: 12),
+            AmountField(
+              initialAmount: _amount,
+              onChanged: (v) => setState(() => _amount = v),
+            ),
+            const SizedBox(height: 8),
+            _confidence(
+              l10n,
+              draft.items.firstOrNull?.confidence['amount']?.toString(),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('draft-merchant'),
+              controller: TextEditingController(text: _merchant),
+              decoration: InputDecoration(
+                labelText: l10n.reviewMerchant,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (v) => setState(() => _merchant = v),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('draft-note'),
+              controller: TextEditingController(text: _note),
+              decoration: InputDecoration(
+                labelText: l10n.reviewNote,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (v) => setState(() => _note = v),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              title: Text(l10n.reviewDate),
+              subtitle: Text(DateFormat('dd/MM/yyyy', 'vi').format(_date)),
+              trailing: IconButton(
+                icon: const Icon(Icons.calendar_today),
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _date,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2100),
+                  );
+                  if (picked != null) setState(() => _date = picked);
+                },
+              ),
+            ),
+            DropdownButtonFormField<String?>(
+              initialValue: _categoryId,
+              decoration: InputDecoration(labelText: l10n.reviewCategoryAuto),
+              items: [
+                DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(l10n.reviewCategoryAuto),
+                ),
+                for (final c in categories)
+                  DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+              ],
+              onChanged: (v) => setState(() => _categoryId = v),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              initialValue: _walletId,
+              decoration: InputDecoration(labelText: l10n.reviewWallet),
+              items: [
+                for (final w in wallets)
+                  DropdownMenuItem<String?>(value: w.id, child: Text(w.name)),
+              ],
+              onChanged: (v) => setState(() => _walletId = v),
+            ),
+            if (duplicate)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  l10n.reviewDuplicateWarning,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (large)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.reviewLargeWarning,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('draft-save'),
+              onPressed: () => _save(),
+              child: Text(l10n.reviewSave),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('draft-save-next'),
+              onPressed: () => _save(again: true),
+              child: Text(l10n.reviewSaveAndNext),
+            ),
+            TextButton(
+              key: const Key('draft-discard'),
+              onPressed: _discard,
+              child: Text(l10n.reviewDiscard),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
