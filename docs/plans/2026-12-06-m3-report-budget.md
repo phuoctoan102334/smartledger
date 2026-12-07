@@ -89,3 +89,14 @@
 ## Lựa chọn thực thi
 
 Sau khi plan xong: **(1) Subagent-Driven** hoặc **(2) Parallel Session**.
+
+---
+
+## Kết quả verify (M3)
+
+- `dart format .`: 77 files, 0 changed.
+- `flutter analyze`: No issues found.
+- `flutter test`: **150/150 passed**.
+- Eval parser text (không đổi parser từ M2): `amount_exact dev 95.89%`, `date_exact 100%`, `type_acc 90.54%`, `flags_match 90.67%`, `amount_exact test 91.67%`.
+- Chuỗi commit M3: `1b4cf00` plan → `0e69e62` Task 1 → `a7a67ed` Task 1 review fix → `9d468f5` Task 2 → `b2368ba` Task 3 → `666053a` Task 2 review fix → `7b6b476` Task 4 → `508f4d3` Task 4 review fix → `434be33` Task 5 → `43211c6` Task 5 review fix.
+
