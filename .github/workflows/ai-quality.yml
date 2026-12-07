@@ -1,0 +1,46 @@
+# Job ai-quality (§13.3): lint, type-check và test ai-service.
+# Chạy trên Ubuntu, không cần model/GPU (health probe được fake trong test).
+name: ai-quality
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ai-service/**"
+      - "docs/api/**"
+      - ".github/workflows/ai-quality.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ai-service/**"
+      - "docs/api/**"
+      - ".github/workflows/ai-quality.yml"
+
+jobs:
+  ai-quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai-service/pyproject.toml
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff
+        run: python -m ruff check .
+
+      - name: Mypy
+        run: python -m mypy app
+
+      - name: Pytest
+        run: python -m pytest

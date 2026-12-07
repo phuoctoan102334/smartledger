@@ -1,0 +1,77 @@
+"""``GET /v1/health`` — liveness, loaded models and capabilities."""
+
+from __future__ import annotations
+
+import logging
+from typing import Annotated, Any
+
+import httpx
+from fastapi import APIRouter, Depends
+
+from app.config import Settings, get_settings
+from app.schemas import Capabilities, HealthResponse, ModelsInfo
+
+logger = logging.getLogger("ai_service.health")
+
+router = APIRouter(tags=["health"])
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
+
+
+async def probe_ollama(settings: SettingsDep) -> bool:
+    """Probe ``GET /api/tags`` (1 s) and check the configured model tag.
+
+    Never blocks startup: the endpoint reports ``degraded`` when Ollama is down
+    and the app falls back to mode A.
+    """
+    url = f"{settings.ollama_url.rstrip('/')}/api/tags"
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.5)) as client:
+            response = await client.get(url)
+            response.raise_for_status()
+            payload: Any = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.debug("ollama probe failed: %s", type(exc).__name__)
+        return False
+
+    models = payload.get("models") if isinstance(payload, dict) else None
+    if not isinstance(models, list):
+        return False
+    names = {item.get("name") for item in models if isinstance(item, dict)}
+    return settings.llm_model in names
+
+
+def _ocr_model(settings: Settings) -> str | None:
+    """OCR tag actually usable today.
+
+    ``fake`` works without extra dependencies. The Paddle engine lands in M4.4;
+    until then it must report as unavailable instead of pretending.
+    """
+    if settings.ocr_engine == "fake":
+        return "fake"
+    return None
+
+
+@router.get("/health", response_model=HealthResponse)
+async def health(
+    settings: SettingsDep,
+    ollama_available: Annotated[bool, Depends(probe_ollama)],
+) -> HealthResponse:
+    ocr_model = _ocr_model(settings)
+    image_available = ocr_model is not None
+    healthy = ollama_available and image_available
+    return HealthResponse(
+        status="ok" if healthy else "degraded",
+        pipeline_version=(
+            f"parser-{settings.pipeline_parser_version}+{settings.llm_model}+prompt-00000000"
+        ),
+        models=ModelsInfo(
+            llm=settings.llm_model if ollama_available else None,
+            ocr=ocr_model,
+        ),
+        capabilities=Capabilities(
+            text=True,
+            image=image_available,
+            voice=False,
+        ),
+    )

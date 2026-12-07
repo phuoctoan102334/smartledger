@@ -1,0 +1,60 @@
+"""Health contract tests (M4.2): shape matches the shared fixture."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+FIXTURES = Path(__file__).resolve().parents[2] / "docs" / "api" / "fixtures"
+PIPELINE_VERSION_RE = re.compile(r"^parser-\d+\.\d+\+.+\+prompt-[0-9a-f]{8}$")
+
+
+def test_health_contract_shape(client: TestClient) -> None:
+    response = client.get("/v1/health")
+    assert response.status_code == 200
+    body = response.json()
+    fixture = json.loads((FIXTURES / "health_response.json").read_text(encoding="utf-8"))
+
+    assert set(body) == set(fixture)
+    assert body["schema_version"] == fixture["schema_version"] == 1
+    assert body["status"] in {"ok", "degraded"}
+    assert set(body["models"]) == {"llm", "ocr"}
+    assert set(body["capabilities"]) >= {"text", "image", "voice"}
+    assert PIPELINE_VERSION_RE.match(body["pipeline_version"])
+    assert body["capabilities"]["text"] is True
+    assert body["capabilities"]["voice"] is False
+    assert response.headers["X-Request-Id"]
+
+
+def test_health_ok_when_model_and_ocr_available(client: TestClient) -> None:
+    body = client.get("/v1/health").json()
+
+    assert body["status"] == "ok"
+    assert body["models"]["llm"] == "qwen2.5:3b-instruct-q4_K_M"
+    assert body["models"]["ocr"] == "fake"
+    assert body["capabilities"]["image"] is True
+    assert body["pipeline_version"] == (
+        "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-00000000"
+    )
+
+
+def test_health_degraded_when_model_missing(
+    client_factory,
+    settings,
+) -> None:
+    client = client_factory(settings, ollama_available=False)
+    body = client.get("/v1/health").json()
+
+    assert body["status"] == "degraded"
+    assert body["models"]["llm"] is None
+    assert body["models"]["ocr"] == "fake"
+
+
+def test_request_id_header_is_echoed(client: TestClient) -> None:
+    response = client.get("/v1/health", headers={"X-Request-Id": "req_test_echo"})
+
+    assert response.status_code == 200
+    assert response.headers["X-Request-Id"] == "req_test_echo"

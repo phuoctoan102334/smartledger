@@ -25,6 +25,13 @@ venv/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+*.egg-info/
+
+# Model weights / OCR artifacts — không commit
+*.gguf
+*.onnx
+*.pdmodel
+*.pdiparams
 
 # OS / editor
 .DS_Store
