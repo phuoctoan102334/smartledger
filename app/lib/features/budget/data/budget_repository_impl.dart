@@ -19,11 +19,43 @@ class BudgetRepositoryImpl implements BudgetRepository {
 
   int get _nowMs => _clock.now().toUtc().millisecondsSinceEpoch;
 
+  String? _normalizeCategoryId(String? raw) {
+    final trimmed = raw?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  Future<bool> _hasDuplicate({
+    required String month,
+    required String? categoryId,
+    String? excludeId,
+  }) async {
+    final query = _db.select(_db.budgets)
+      ..where((b) {
+        var expr = b.month.equals(month) & b.deletedAt.isNull();
+        expr = categoryId == null
+            ? expr & b.categoryId.isNull()
+            : expr & b.categoryId.equals(categoryId);
+        if (excludeId != null) {
+          expr = expr & b.id.equals(excludeId).not();
+        }
+        return expr;
+      });
+    return (await query.get()).isNotEmpty;
+  }
+
   @override
   Future<Result<BudgetView>> create(BudgetInput input) async {
     final error = input.validate();
     if (error != null) return Failure(FailureCode.validation, error);
     try {
+      final categoryId = _normalizeCategoryId(input.categoryId);
+      if (await _hasDuplicate(month: input.month, categoryId: categoryId)) {
+        return Failure(
+          FailureCode.validation,
+          'Đã có ngân sách cho tháng ${input.month}'
+          '${categoryId == null ? ' (tổng)' : ''}.',
+        );
+      }
       final nowMs = _nowMs;
       final id = const Uuid().v7();
       await _db
@@ -35,7 +67,7 @@ class BudgetRepositoryImpl implements BudgetRepository {
               updatedAt: nowMs,
               month: input.month,
               limitAmount: input.limitAmount,
-              categoryId: Value(input.categoryId),
+              categoryId: Value(categoryId),
               alertThresholds: Value(input.alertThresholds),
             ),
           );
@@ -53,6 +85,18 @@ class BudgetRepositoryImpl implements BudgetRepository {
     final error = input.validate();
     if (error != null) return Failure(FailureCode.validation, error);
     try {
+      final categoryId = _normalizeCategoryId(input.categoryId);
+      if (await _hasDuplicate(
+        month: input.month,
+        categoryId: categoryId,
+        excludeId: id,
+      )) {
+        return Failure(
+          FailureCode.validation,
+          'Đã có ngân sách cho tháng ${input.month}'
+          '${categoryId == null ? ' (tổng)' : ''}.',
+        );
+      }
       final affected =
           await (_db.update(
             _db.budgets,
@@ -60,8 +104,9 @@ class BudgetRepositoryImpl implements BudgetRepository {
             sql.BudgetsCompanion(
               month: Value(input.month),
               limitAmount: Value(input.limitAmount),
-              categoryId: Value(input.categoryId),
+              categoryId: Value(categoryId),
               alertThresholds: Value(input.alertThresholds),
+              syncStatus: const Value(0),
               updatedAt: Value(_nowMs),
             ),
           );

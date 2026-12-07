@@ -182,4 +182,95 @@ void main() {
       expect(unwrapFailure(res).code, FailureCode.db);
     },
   );
+
+  test('FR-BUD-01 từ chối trùng tháng + tổng/danh mục', () async {
+    await repo.create(
+      const BudgetInput(month: '2026-12', limitAmount: 5000000),
+    );
+    final duplicateTotal = await repo.create(
+      const BudgetInput(month: '2026-12', limitAmount: 1000),
+    );
+    expect(unwrapFailure(duplicateTotal).code, FailureCode.validation);
+
+    await repo.create(
+      const BudgetInput(
+        month: '2026-12',
+        limitAmount: 1500000,
+        categoryId: 'cat-a',
+      ),
+    );
+    final duplicateCategory = await repo.create(
+      const BudgetInput(
+        month: '2026-12',
+        limitAmount: 2000,
+        categoryId: 'cat-a',
+      ),
+    );
+    expect(unwrapFailure(duplicateCategory).code, FailureCode.validation);
+
+    expect(
+      await repo.create(
+        const BudgetInput(
+          month: '2026-12',
+          limitAmount: 3000,
+          categoryId: 'cat-b',
+        ),
+      ),
+      isA<Success<BudgetView>>(),
+    );
+  });
+
+  test('FR-BUD-01 chuẩn hoá categoryId rỗng thành ngân sách tổng', () async {
+    final created = unwrap(
+      await repo.create(
+        const BudgetInput(
+          month: '2026-12',
+          limitAmount: 5000000,
+          categoryId: '   ',
+        ),
+      ),
+    );
+
+    expect(created.categoryId, isNull);
+  });
+
+  test('FR-BUD-01 update chặn trùng và đặt sync_status = 0', () async {
+    await repo.create(
+      const BudgetInput(month: '2026-12', limitAmount: 5000000),
+    );
+    final category = unwrap(
+      await repo.create(
+        const BudgetInput(
+          month: '2026-12',
+          limitAmount: 1500000,
+          categoryId: 'cat-a',
+        ),
+      ),
+    );
+
+    final duplicate = await repo.update(
+      category.id,
+      const BudgetInput(month: '2026-12', limitAmount: 2000, categoryId: ''),
+    );
+    expect(unwrapFailure(duplicate).code, FailureCode.validation);
+
+    await db.customStatement(
+      'UPDATE budgets SET sync_status = 1 WHERE id = ?',
+      [category.id],
+    );
+    final updated = unwrap(
+      await repo.update(
+        category.id,
+        const BudgetInput(
+          month: '2027-01',
+          limitAmount: 2000,
+          categoryId: 'cat-a',
+        ),
+      ),
+    );
+    final row = await (db.select(
+      db.budgets,
+    )..where((b) => b.id.equals(updated.id))).getSingle();
+    expect(row.syncStatus, 0);
+  });
 }
