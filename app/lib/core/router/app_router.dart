@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/widgets/app_shell.dart';
+import 'package:smartledger/features/budget/presentation/budget_screen.dart';
 import 'package:smartledger/features/capture/presentation/capture_screen.dart';
 import 'package:smartledger/features/category/presentation/category_list_screen.dart';
 import 'package:smartledger/features/draft/presentation/draft_list_screen.dart';
@@ -61,6 +62,10 @@ GoRouter buildRouter() {
           GoRoute(
             path: '/dashboard',
             builder: (context, state) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: '/budgets',
+            builder: (context, state) => const BudgetScreen(),
           ),
           GoRoute(
             path: '/reports/category/:id',

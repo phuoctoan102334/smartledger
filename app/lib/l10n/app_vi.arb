@@ -99,6 +99,44 @@
   "dashboardRecentTransactions": "Giao dịch gần đây",
   "dashboardEmptySpending": "Chưa có chi tiêu trong tháng này",
   "dashboardEmptyRecent": "Chưa có giao dịch",
+  "navBudgets": "Ngân sách",
+  "budgetPeriod": "Tháng {month}/{year}",
+  "@budgetPeriod": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetTotal": "Ngân sách tổng",
+  "budgetLimit": "Hạn mức",
+  "budgetSpent": "Đã chi",
+  "budgetRemaining": "Còn lại",
+  "budgetPercent": "{percent}%",
+  "@budgetPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetAlertNone": "Trong hạn mức",
+  "budgetAlertWarning": "Sắp chạm hạn mức",
+  "budgetAlertExceeded": "Đã vượt hạn mức",
+  "budgetEmpty": "Chưa có ngân sách cho tháng này",
+  "budgetAdd": "Thêm ngân sách",
+  "budgetEdit": "Sửa ngân sách",
+  "budgetMonth": "Tháng (YYYY-MM)",
+  "budgetMonthHint": "YYYY-MM",
+  "budgetCategoryTotal": "Tổng (tất cả danh mục)",
+  "budgetCategoryDeleted": "Danh mục đã xoá",
+  "budgetDeleteTitle": "Xoá ngân sách này?",
+  "budgetDeleteMessage": "Ngân sách sẽ rời khỏi danh sách tháng này.",
+  "budgetDeleted": "Đã xoá ngân sách",
+  "currencySuffix": "đ",
   "reportCategoryTitle": "Chi theo danh mục",
   "reportCategoryTotal": "Tổng chi trong tháng",
   "reportCategoryEmpty": "Không có giao dịch trong tháng này",

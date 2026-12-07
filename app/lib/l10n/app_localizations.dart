@@ -694,6 +694,132 @@ abstract class AppLocalizations {
   /// **'Chưa có giao dịch'**
   String get dashboardEmptyRecent;
 
+  /// No description provided for @navBudgets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách'**
+  String get navBudgets;
+
+  /// No description provided for @budgetPeriod.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng {month}/{year}'**
+  String budgetPeriod(int month, int year);
+
+  /// No description provided for @budgetTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách tổng'**
+  String get budgetTotal;
+
+  /// No description provided for @budgetLimit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hạn mức'**
+  String get budgetLimit;
+
+  /// No description provided for @budgetSpent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chi'**
+  String get budgetSpent;
+
+  /// No description provided for @budgetRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn lại'**
+  String get budgetRemaining;
+
+  /// No description provided for @budgetPercent.
+  ///
+  /// In vi, this message translates to:
+  /// **'{percent}%'**
+  String budgetPercent(int percent);
+
+  /// No description provided for @budgetAlertNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong hạn mức'**
+  String get budgetAlertNone;
+
+  /// No description provided for @budgetAlertWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sắp chạm hạn mức'**
+  String get budgetAlertWarning;
+
+  /// No description provided for @budgetAlertExceeded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã vượt hạn mức'**
+  String get budgetAlertExceeded;
+
+  /// No description provided for @budgetEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngân sách cho tháng này'**
+  String get budgetEmpty;
+
+  /// No description provided for @budgetAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ngân sách'**
+  String get budgetAdd;
+
+  /// No description provided for @budgetEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa ngân sách'**
+  String get budgetEdit;
+
+  /// No description provided for @budgetMonth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng (YYYY-MM)'**
+  String get budgetMonth;
+
+  /// No description provided for @budgetMonthHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'YYYY-MM'**
+  String get budgetMonthHint;
+
+  /// No description provided for @budgetCategoryTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng (tất cả danh mục)'**
+  String get budgetCategoryTotal;
+
+  /// No description provided for @budgetCategoryDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục đã xoá'**
+  String get budgetCategoryDeleted;
+
+  /// No description provided for @budgetDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xoá ngân sách này?'**
+  String get budgetDeleteTitle;
+
+  /// No description provided for @budgetDeleteMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngân sách sẽ rời khỏi danh sách tháng này.'**
+  String get budgetDeleteMessage;
+
+  /// No description provided for @budgetDeleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xoá ngân sách'**
+  String get budgetDeleted;
+
+  /// No description provided for @currencySuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **'đ'**
+  String get currencySuffix;
+
   /// No description provided for @reportCategoryTitle.
   ///
   /// In vi, this message translates to:

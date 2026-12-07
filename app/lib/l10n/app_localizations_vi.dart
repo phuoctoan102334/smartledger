@@ -313,6 +313,74 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dashboardEmptyRecent => 'Chưa có giao dịch';
 
   @override
+  String get navBudgets => 'Ngân sách';
+
+  @override
+  String budgetPeriod(int month, int year) {
+    return 'Tháng $month/$year';
+  }
+
+  @override
+  String get budgetTotal => 'Ngân sách tổng';
+
+  @override
+  String get budgetLimit => 'Hạn mức';
+
+  @override
+  String get budgetSpent => 'Đã chi';
+
+  @override
+  String get budgetRemaining => 'Còn lại';
+
+  @override
+  String budgetPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get budgetAlertNone => 'Trong hạn mức';
+
+  @override
+  String get budgetAlertWarning => 'Sắp chạm hạn mức';
+
+  @override
+  String get budgetAlertExceeded => 'Đã vượt hạn mức';
+
+  @override
+  String get budgetEmpty => 'Chưa có ngân sách cho tháng này';
+
+  @override
+  String get budgetAdd => 'Thêm ngân sách';
+
+  @override
+  String get budgetEdit => 'Sửa ngân sách';
+
+  @override
+  String get budgetMonth => 'Tháng (YYYY-MM)';
+
+  @override
+  String get budgetMonthHint => 'YYYY-MM';
+
+  @override
+  String get budgetCategoryTotal => 'Tổng (tất cả danh mục)';
+
+  @override
+  String get budgetCategoryDeleted => 'Danh mục đã xoá';
+
+  @override
+  String get budgetDeleteTitle => 'Xoá ngân sách này?';
+
+  @override
+  String get budgetDeleteMessage =>
+      'Ngân sách sẽ rời khỏi danh sách tháng này.';
+
+  @override
+  String get budgetDeleted => 'Đã xoá ngân sách';
+
+  @override
+  String get currencySuffix => 'đ';
+
+  @override
   String get reportCategoryTitle => 'Chi theo danh mục';
 
   @override

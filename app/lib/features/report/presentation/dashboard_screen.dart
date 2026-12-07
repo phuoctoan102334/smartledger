@@ -104,7 +104,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.dashboardTitle)),
+      appBar: AppBar(
+        title: Text(l10n.dashboardTitle),
+        actions: [
+          IconButton(
+            key: const Key('dashboard-budgets'),
+            tooltip: l10n.navBudgets,
+            icon: const Icon(Icons.savings_outlined),
+            onPressed: () => context.push('/budgets'),
+          ),
+        ],
+      ),
       body: FutureBuilder<Result<_DashboardData>>(
         future: _future,
         builder: (context, snapshot) {

@@ -30,6 +30,7 @@ class AppShell extends StatelessWidget {
 
   int get _index => switch (location) {
     '/dashboard' => 4,
+    '/budgets' => 4,
     '/drafts' => 1,
     '/wallets' => 2,
     '/categories' => 3,
