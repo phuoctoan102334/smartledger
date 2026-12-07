@@ -94,6 +94,30 @@ void main() {
       },
     );
 
+    test('FR-RPT-01: cộng số dư ban đầu của ví vào số dư tích lũy (BR-12)', () {
+      final result = summary.call(
+        transactions: [
+          txn(
+            id: 'txn-income',
+            type: TxnType.income,
+            amount: 100000,
+            occurredAt: DateTime.utc(2026, 12, 2, 9),
+          ),
+          txn(
+            id: 'txn-food',
+            type: TxnType.expense,
+            amount: 30000,
+            occurredAt: DateTime.utc(2026, 12, 5, 21),
+            categoryId: 'cat-food',
+          ),
+        ],
+        categories: categories,
+        initialBalance: 500000,
+      );
+
+      expect(result.netBalance, 570000);
+    });
+
     test(
       'FR-RPT-01: chi qua danh mục được gom (id + ten + tong) sap xep giam dan',
       () {

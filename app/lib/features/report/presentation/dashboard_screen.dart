@@ -9,9 +9,28 @@ import 'package:smartledger/features/category/domain/category.dart';
 import 'package:smartledger/features/report/domain/dashboard_summary.dart';
 import 'package:smartledger/features/report/domain/monthly_category_stats.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
+import 'package:smartledger/features/wallet/domain/wallet.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
 
 import 'report_formatters.dart';
+
+/// Dữ liệu dashboard đã tải đủ — tải một lần để lỗi danh mục/ví không bị nuốt
+/// và không hiển thị nhầm "Không phân loại" (review M3.4).
+class _DashboardData {
+  const _DashboardData({
+    required this.transactions,
+    required this.categories,
+    required this.wallets,
+  });
+
+  final List<Transaction> transactions;
+  final List<Category> categories;
+  final List<Wallet> wallets;
+
+  /// Số dư ban đầu của các ví đang hoạt động (BR-12) — cộng vào số dư tích lũy.
+  int get initialBalance =>
+      wallets.fold<int>(0, (sum, wallet) => sum + wallet.initialBalance);
+}
 
 /// Bảng điều khiển FR-RPT-01: số dư tích lũy, chi theo danh mục tháng này và
 /// giao dịch gần đây. Bấm một danh mục mở drill-down FR-RPT-02.
@@ -26,23 +45,55 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  late Future<Result<List<Transaction>>> _txnFuture;
-  late Future<Result<List<Category>>> _categoryFuture;
+  late Future<Result<_DashboardData>> _future;
 
   @override
   void initState() {
     super.initState();
-    _txnFuture = ref.read(transactionRepositoryProvider).list();
-    _categoryFuture = ref
+    _future = _load();
+  }
+
+  Future<Result<_DashboardData>> _load() async {
+    final txnResult = await ref.read(transactionRepositoryProvider).list();
+    final List<Transaction> transactions;
+    switch (txnResult) {
+      case Success(:final value):
+        transactions = value;
+      case Failure(:final code, :final message, :final cause):
+        return Failure(code, message, cause);
+    }
+
+    final categoryResult = await ref
         .read(categoryRepositoryProvider)
         .list(includeHidden: true);
+    final List<Category> categories;
+    switch (categoryResult) {
+      case Success(:final value):
+        categories = value;
+      case Failure(:final code, :final message, :final cause):
+        return Failure(code, message, cause);
+    }
+
+    final walletResult = await ref.read(walletRepositoryProvider).list();
+    final List<Wallet> wallets;
+    switch (walletResult) {
+      case Success(:final value):
+        wallets = value;
+      case Failure(:final code, :final message, :final cause):
+        return Failure(code, message, cause);
+    }
+
+    return Success(
+      _DashboardData(
+        transactions: transactions,
+        categories: categories,
+        wallets: wallets,
+      ),
+    );
   }
 
   void _reload() {
-    _txnFuture = ref.read(transactionRepositoryProvider).list();
-    _categoryFuture = ref
-        .read(categoryRepositoryProvider)
-        .list(includeHidden: true);
+    _future = _load();
     setState(() {});
   }
 
@@ -54,8 +105,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.dashboardTitle)),
-      body: FutureBuilder<Result<List<Transaction>>>(
-        future: _txnFuture,
+      body: FutureBuilder<Result<_DashboardData>>(
+        future: _future,
         builder: (context, snapshot) {
           final data = snapshot.data;
           if (data == null ||
@@ -65,16 +116,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             );
           }
           return switch (data) {
-            Success(:final value) => FutureBuilder<Result<List<Category>>>(
-              future: _categoryFuture,
-              builder: (context, categorySnapshot) {
-                final categories = switch (categorySnapshot.data) {
-                  Success(:final value) => value,
-                  _ => const <Category>[],
-                };
-                return _buildDashboard(context, l10n, value, categories);
-              },
-            ),
+            Success(:final value) => _buildDashboard(context, l10n, value),
             Failure(:final message) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -98,21 +140,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _buildDashboard(
     BuildContext context,
     AppLocalizations l10n,
-    List<Transaction> transactions,
-    List<Category> categories,
+    _DashboardData data,
   ) {
     final now = ref.read(clockProvider).now().toLocal();
     final summary = const DashboardSummary().call(
-      transactions: transactions,
-      categories: categories,
+      transactions: data.transactions,
+      categories: data.categories,
+      initialBalance: data.initialBalance,
     );
     final monthly = const MonthlyCategoryStats().expensesByCategory(
-      transactions: transactions,
-      categories: categories,
+      transactions: data.transactions,
+      categories: data.categories,
       year: now.year,
       month: now.month,
     );
-    final categoryNames = {for (final c in categories) c.id: c.name};
+    final categoryNames = {for (final c in data.categories) c.id: c.name};
     final month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
 
     return ListView(
@@ -126,8 +168,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             const Key('dashboard-empty-spending'),
           )
         else
-          for (final item in monthly)
-            _categoryTile(context, item, month, categoryNames),
+          for (final item in monthly) _categoryTile(context, item, month),
         _sectionHeader(context, l10n.dashboardRecentTransactions),
         if (summary.recentTransactions.isEmpty)
           _emptyNote(
@@ -188,7 +229,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     BuildContext context,
     CategorySpending item,
     String month,
-    Map<String, String> categoryNames,
   ) {
     final name = item.categoryName;
     return ListTile(

@@ -97,10 +97,13 @@ class _CategoryReportScreenState extends ConsumerState<CategoryReportScreen> {
     final categoryResult = await ref
         .read(categoryRepositoryProvider)
         .list(includeHidden: true);
-    final categories = switch (categoryResult) {
-      Success(:final value) => value,
-      Failure() => const <Category>[],
-    };
+    final List<Category> categories;
+    switch (categoryResult) {
+      case Success(:final value):
+        categories = value;
+      case Failure(:final code, :final message, :final cause):
+        return Failure(code, message, cause);
+    }
 
     return Success(
       _CategoryReportData(

@@ -43,12 +43,13 @@ class DashboardSummary {
   DashboardSummaryResult call({
     required List<Transaction> transactions,
     List<Category> categories = const <Category>[],
+    int initialBalance = 0,
   }) {
     final active = transactions
         .where((t) => t.deletedAt == null)
         .toList(growable: false);
 
-    var netBalance = 0;
+    var netBalance = initialBalance;
     final totalsByCategory = <String, int>{};
     final namesByCategoryId = <String, String>{};
     for (final category in categories) {

@@ -10,6 +10,8 @@ import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
 import 'package:smartledger/features/wallet/domain/wallet.dart';
+import 'package:smartledger/features/report/presentation/category_report_screen.dart';
+import 'package:smartledger/l10n/app_localizations.dart';
 
 import '../../helpers/fake_clock.dart';
 
@@ -49,6 +51,32 @@ void main() {
           ),
         ],
         child: const SmartLedgerApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pumpCategoryReport(
+    WidgetTester tester, {
+    required String month,
+  }) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          clockProvider.overrideWithValue(
+            FakeClock(DateTime.utc(2026, 12, 4, 5)),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CategoryReportScreen(categoryId: foodCategoryId, month: month),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -187,5 +215,34 @@ void main() {
     expect(find.text('0đ'), findsOneWidget);
     expect(find.byKey(const Key('dashboard-empty-spending')), findsOneWidget);
     expect(find.byKey(const Key('dashboard-empty-recent')), findsOneWidget);
+  });
+
+  testWidgets('FR-RPT-02: drill-down đọc đúng tháng từ query ?month', (
+    tester,
+  ) async {
+    final wallet = await createWallet();
+    await seedTransactions(wallet.id);
+    await pumpCategoryReport(tester, month: '2026-11');
+
+    expect(find.text('hóa đơn cũ'), findsOneWidget);
+    expect(find.text('cơm trưa'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('category-report-total')),
+        matching: find.text('30.000đ'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('FR-RPT-02: ?month sai định dạng rơi về tháng hiện tại', (
+    tester,
+  ) async {
+    final wallet = await createWallet();
+    await seedTransactions(wallet.id);
+    await pumpCategoryReport(tester, month: '2026-13');
+
+    expect(find.text('cơm trưa'), findsOneWidget);
+    expect(find.text('hóa đơn cũ'), findsNothing);
   });
 }
