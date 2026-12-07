@@ -7,6 +7,7 @@ import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/budget/domain/budget.dart';
 import 'package:smartledger/features/budget/domain/budget_alert.dart';
 import 'package:smartledger/features/category/domain/category.dart';
+import 'package:smartledger/features/report/domain/monthly_category_stats.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
@@ -73,6 +74,14 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       '${local.year}-${local.month.toString().padLeft(2, '0')}';
 
   Future<Result<_BudgetData>> _load() async {
+    try {
+      return await _loadInner();
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không tải được ngân sách.', e);
+    }
+  }
+
+  Future<Result<_BudgetData>> _loadInner() async {
     final now = ref.read(clockProvider).now().toLocal();
     final monthKey = _monthKey(now);
 
@@ -114,20 +123,23 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
         return Failure(code, message, cause);
     }
 
+    final monthlyStats = const MonthlyCategoryStats().expensesByCategory(
+      transactions: transactions,
+      categories: categories,
+      year: start.year,
+      month: start.month,
+    );
     var totalSpent = 0;
     final spentByCategory = <String, int>{};
-    for (final txn in transactions) {
-      totalSpent += txn.amount;
-      final categoryId = txn.categoryId;
-      if (categoryId != null) {
-        spentByCategory[categoryId] =
-            (spentByCategory[categoryId] ?? 0) + txn.amount;
-      }
+    for (final item in monthlyStats) {
+      totalSpent += item.total;
+      spentByCategory[item.categoryId] = item.total;
     }
 
     final categoriesById = {for (final c in categories) c.id: c};
     final rows = <_BudgetRow>[];
     for (final budget in budgets) {
+      if (budget.limitAmount <= 0) continue;
       final spent = budget.categoryId == null
           ? totalSpent
           : spentByCategory[budget.categoryId] ?? 0;
@@ -172,9 +184,19 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       text: existing == null ? '' : existing.limitAmount.toString(),
     );
     var selectedCategoryId = existing?.categoryId ?? '';
-    final categories = await _loadCategoriesForForm();
-    String? errorText;
+    final categoriesResult = await _loadCategoriesForForm();
     if (!mounted) return;
+    final List<Category> categories;
+    switch (categoriesResult) {
+      case Success(:final value):
+        categories = value;
+      case Failure(:final message):
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message ?? l10n.loadError)));
+        return;
+    }
+    String? errorText;
 
     final saved = await showDialog<BudgetInput>(
       context: context,
@@ -302,17 +324,20 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
     _reload();
   }
 
-  Future<List<Category>> _loadCategoriesForForm() async {
+  Future<Result<List<Category>>> _loadCategoriesForForm() async {
     final result = await ref
         .read(categoryRepositoryProvider)
         .list(includeHidden: true);
-    return switch (result) {
-      Success(:final value) =>
-        value
-            .where((c) => c.kind != CategoryKind.income)
-            .toList(growable: false),
-      Failure() => const <Category>[],
-    };
+    switch (result) {
+      case Success(:final value):
+        return Success(
+          value
+              .where((c) => c.kind != CategoryKind.income)
+              .toList(growable: false),
+        );
+      case Failure(:final code, :final message, :final cause):
+        return Failure(code, message, cause);
+    }
   }
 
   Future<void> _confirmDelete(BudgetView budget) async {
@@ -371,6 +396,22 @@ class _BudgetScreenState extends ConsumerState<BudgetScreen> {
       body: FutureBuilder<Result<_BudgetData>>(
         future: _future,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.loadError, key: const Key('budget-error')),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    key: const Key('budget-retry'),
+                    onPressed: _reload,
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              ),
+            );
+          }
           final data = snapshot.data;
           if (data == null ||
               snapshot.connectionState != ConnectionState.done) {

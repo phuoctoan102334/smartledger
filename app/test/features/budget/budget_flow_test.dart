@@ -6,6 +6,7 @@ import 'package:smartledger/core/database/app_database.dart' show AppDatabase;
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/budget/data/budget_repository_impl.dart';
+import 'package:smartledger/features/category/data/category_repository_impl.dart';
 import 'package:smartledger/features/budget/domain/budget.dart';
 import 'package:smartledger/features/budget/presentation/budget_screen.dart';
 import 'package:smartledger/features/transaction/data/transaction_repository_impl.dart';
@@ -32,6 +33,7 @@ void main() {
   late WalletRepositoryImpl walletRepo;
   late TransactionRepositoryImpl txnRepo;
   late BudgetRepositoryImpl budgetRepo;
+  late CategoryRepositoryImpl categoryRepo;
 
   setUp(() {
     db = AppDatabase.memory();
@@ -39,6 +41,7 @@ void main() {
     walletRepo = WalletRepositoryImpl(db, clock: clock);
     txnRepo = TransactionRepositoryImpl(db, clock: clock);
     budgetRepo = BudgetRepositoryImpl(db, clock: clock);
+    categoryRepo = CategoryRepositoryImpl(db, clock: clock);
   });
 
   tearDown(() => db.close());
@@ -371,4 +374,100 @@ void main() {
     expect(find.byKey(const Key('add-budget')), findsOneWidget);
     expect(find.byKey(const Key('budget-empty')), findsOneWidget);
   });
+
+  testWidgets(
+    'FR-BUD-01/02: cửa sổ tháng chỉ gồm tháng hiện tại (BR-03/BR-10)',
+    (tester) async {
+      final wallet = await createWallet();
+      Future<void> addExpense(DateTime at, int amount) async {
+        final result = await txnRepo.create(
+          TransactionInput(
+            walletId: wallet.id,
+            type: TxnType.expense,
+            amount: amount,
+            occurredAt: at,
+          ),
+        );
+        if (result case Failure(:final message)) {
+          throw StateError(message ?? 'tạo giao dịch lỗi');
+        }
+      }
+
+      // Biên tháng theo giờ địa phương: tháng 11 và tháng 1 bị loại.
+      await addExpense(DateTime(2026, 11, 30, 23, 59), 30000);
+      await addExpense(DateTime(2026, 12, 1, 0, 0), 10000);
+      await addExpense(DateTime(2026, 12, 31, 23, 59), 20000);
+      await addExpense(DateTime(2027, 1, 1, 0, 0), 40000);
+
+      final budget = unwrap(
+        await budgetRepo.create(
+          const BudgetInput(month: '2026-12', limitAmount: 100000),
+        ),
+      );
+      await pumpBudget(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('budget-spent-${budget.id}')),
+          matching: find.text('30.000đ'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(ValueKey('budget-percent-${budget.id}')))
+            .data,
+        '30%',
+      );
+    },
+  );
+
+  testWidgets(
+    'FR-BUD-01: thêm ngân sách theo danh mục từ form và tính đúng chi',
+    (tester) async {
+      final wallet = await createWallet();
+      final categories = unwrap(await categoryRepo.list());
+      final food = categories.firstWhere((c) => c.name == 'Ăn uống');
+      final txn = await txnRepo.create(
+        TransactionInput(
+          walletId: wallet.id,
+          type: TxnType.expense,
+          amount: 45000,
+          occurredAt: DateTime(2026, 12, 3, 12),
+          categoryId: food.id,
+        ),
+      );
+      expect(txn, isA<Success<Transaction>>());
+
+      await pumpBudget(tester);
+      await tester.tap(find.byKey(const Key('add-budget')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('budget-limit-field')),
+        '100000',
+      );
+      await tester.tap(find.byKey(const Key('budget-category-field')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ăn uống').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('budget-save')));
+      await tester.pumpAndSettle();
+
+      final created = unwrap(await budgetRepo.list()).single;
+      expect(created.categoryId, food.id);
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('budget-spent-${created.id}')),
+          matching: find.text('45.000đ'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(ValueKey('budget-percent-${created.id}')))
+            .data,
+        '45%',
+      );
+    },
+  );
 }
