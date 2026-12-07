@@ -1,0 +1,26 @@
+{
+  "text": "ăn phở 45k hôm qua",
+  "now": "2026-12-04T09:30:00+07:00",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "input_type": "text",
+  "context": {
+    "categories": [
+      {
+        "id": "c1",
+        "name": "Ăn uống"
+      },
+      {
+        "id": "c2",
+        "name": "Di chuyển"
+      }
+    ],
+    "recent_merchants": [
+      "Phở 24"
+    ]
+  },
+  "client": {
+    "app_version": "0.4.0",
+    "platform": "android",
+    "locale": "vi"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "type": "expense",
+      "amount": 185000,
+      "occurred_at": "2026-11-30T00:00:00+07:00",
+      "merchant": "NHÀ HÀNG PHỞ 24",
+      "note": "Tổng cộng 185.000",
+      "category_id": "c1",
+      "confidence": {
+        "amount": 0.95,
+        "date": 0.9,
+        "type": 0.95,
+        "category": 0.7
+      },
+      "flags": [
+        "needs_review"
+      ],
+      "evidence": {
+        "amount_text": "185.000",
+        "date_text": "30/11/2026",
+        "source": "ocr+llm"
+      }
+    }
+  ],
+  "pipeline_version": "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-a1b2c3d4",
+  "mode": "llm",
+  "latency_ms": 2140,
+  "warnings": [],
+  "diagnostics": {
+    "llm_attempts": 1,
+    "json_valid_first_try": true,
+    "ocr_engine": "paddle"
+  },
+  "ocr_text": "NHÀ HÀNG PHỞ 24\nNgày 30/11/2026\nTổng cộng 185.000"
+}

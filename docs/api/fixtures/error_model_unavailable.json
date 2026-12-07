@@ -1,0 +1,6 @@
+{
+  "code": "model_unavailable",
+  "message": "Mô hình LLM chưa sẵn sàng. Vui lòng thử lại.",
+  "retryable": true,
+  "request_id": "req_01JQ8Z3K4M5N6P7Q8R9S0T1V2W"
+}

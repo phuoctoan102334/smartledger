@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "type": "expense",
+      "amount": 45000,
+      "occurred_at": "2026-12-03T12:00:00+07:00",
+      "merchant": null,
+      "note": "ăn phở",
+      "category_id": "c1",
+      "confidence": {
+        "amount": 0.98,
+        "date": 0.95,
+        "type": 0.9,
+        "category": 0.9
+      },
+      "flags": [
+        "needs_review"
+      ],
+      "evidence": {
+        "amount_text": "45k",
+        "date_text": "hôm qua",
+        "source": "llm"
+      }
+    }
+  ],
+  "pipeline_version": "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-a1b2c3d4",
+  "mode": "llm",
+  "latency_ms": 1840,
+  "warnings": [],
+  "diagnostics": {
+    "llm_attempts": 1,
+    "json_valid_first_try": true,
+    "ocr_engine": null
+  },
+  "ocr_text": null
+}
