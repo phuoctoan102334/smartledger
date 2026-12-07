@@ -10,11 +10,21 @@ abstract interface class DraftRepository {
     String rawText,
     String pipelineVersion, {
     String? errorCode,
+    DraftInputType inputType = DraftInputType.text,
+    String? attachmentId,
+    DateTime? expiresAt,
   });
 
   Future<Result<List<DraftView>>> list();
 
   Future<Result<DraftView>> byId(String id);
+
+  /// FR-DRF-04: bỏ các bản nháp `created|ready` đã hết hạn (`expiresAt` đã
+  /// qua, hoặc không có `expiresAt` nhưng cũ hơn [maxAge]) và ghi
+  /// `ai_event` `discarded`. Trả số bản nháp đã bỏ.
+  Future<Result<int>> purgeExpired({
+    Duration maxAge = const Duration(days: 30),
+  });
 
   Future<Result<void>> discard(String id);
 

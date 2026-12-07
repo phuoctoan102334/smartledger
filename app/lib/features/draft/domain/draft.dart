@@ -14,6 +14,28 @@ DraftStatus draftStatusFromDb(String value) => DraftStatus.values.firstWhere(
   orElse: () => DraftStatus.created,
 );
 
+/// Nguồn nhập của bản nháp — khớp cột `input_type` của `transaction_drafts`.
+/// Quyết định `source` của giao dịch khi người dùng xác nhận (BR-13).
+enum DraftInputType {
+  text,
+  voice,
+  image;
+
+  /// Giá trị lưu trong DB.
+  String get dbValue => name;
+
+  /// Đọc từ DB — giá trị lạ/hỏng rơi về [text] để inbox vẫn mở được.
+  static DraftInputType fromDb(String? value) => DraftInputType.values
+      .firstWhere((t) => t.dbValue == value, orElse: () => DraftInputType.text);
+
+  /// Cột `transactions.source` tương ứng khi bản nháp được xác nhận.
+  String get draftSource => switch (this) {
+    DraftInputType.text => 'text_ai',
+    DraftInputType.voice => 'voice_ai',
+    DraftInputType.image => 'receipt_ocr',
+  };
+}
+
 /// Một khoản trong bản nháp. Đây là kiểu trung lập ở `features/draft` để
 /// `capture` không phải import ngược và `draft` không import `capture`.
 class DraftItem {
@@ -109,6 +131,9 @@ class DraftView {
     this.pipelineVersion,
     this.errorCode,
     this.flags = const <String>{},
+    this.inputType = DraftInputType.text,
+    this.attachmentId,
+    this.expiresAt,
   });
 
   final String id;
@@ -118,6 +143,16 @@ class DraftView {
   final String? pipelineVersion;
   final String? errorCode;
   final Set<String> flags;
+
+  /// Nguồn nhập (text/voice/image) — mặc định `text` để không vỡ constructor
+  /// cũ. Quyết định `source` của giao dịch khi xác nhận.
+  final DraftInputType inputType;
+
+  /// Ảnh nguồn (bảng `attachments`) — chỉ có với bản nháp từ ảnh.
+  final String? attachmentId;
+
+  /// Hạn dùng của bản nháp (UTC); hết hạn thì `purgeExpired` bỏ nó.
+  final DateTime? expiresAt;
 
   /// BR-01: chỉ bản nháp hợp lệ mới được phép xác nhận; và chỉ xác nhận
   /// do người dùng gọi mới được ghi vào `transactions`.

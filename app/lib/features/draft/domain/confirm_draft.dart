@@ -53,7 +53,7 @@ class ConfirmDraft {
       occurredAt: item.occurredAt,
       merchant: item.merchant,
       note: item.note,
-      source: 'text_ai',
+      source: fresh.inputType.draftSource,
       draftId: draft.id,
       aiConfidence: item.confidence['amount'],
       editedAfterAi: editedItem != null,

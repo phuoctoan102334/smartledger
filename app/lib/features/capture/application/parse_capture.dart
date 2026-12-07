@@ -100,6 +100,11 @@ class ParseCapture {
         ),
       );
     }
-    return _drafts.createFromCapture(items, text, pipelineVersion);
+    return _drafts.createFromCapture(
+      items,
+      text,
+      pipelineVersion,
+      inputType: DraftInputType.text,
+    );
   }
 }

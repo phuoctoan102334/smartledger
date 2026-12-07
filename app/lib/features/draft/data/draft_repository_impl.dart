@@ -16,6 +16,9 @@ class DraftRepositoryImpl implements DraftRepository {
   final AppDatabase _db;
   final Clock _clock;
 
+  /// FR-DRF-04: bản nháp sống 30 ngày kể từ lúc tạo.
+  static const defaultExpiry = Duration(days: 30);
+
   int get _nowMs => _clock.now().toUtc().millisecondsSinceEpoch;
 
   @override
@@ -24,10 +27,18 @@ class DraftRepositoryImpl implements DraftRepository {
     String rawText,
     String pipelineVersion, {
     String? errorCode,
+    DraftInputType inputType = DraftInputType.text,
+    String? attachmentId,
+    DateTime? expiresAt,
   }) async {
     try {
       final id = const Uuid().v7();
-      final now = _nowMs;
+      final nowUtc = _clock.now().toUtc();
+      final now = nowUtc.millisecondsSinceEpoch;
+      // BR-03: mốc thời gian lưu dạng mili giây UTC.
+      final expiryMs =
+          expiresAt?.toUtc().millisecondsSinceEpoch ??
+          nowUtc.add(defaultExpiry).millisecondsSinceEpoch;
       final failed = items.isEmpty || errorCode != null;
       final flags = <String>{};
       for (final item in items) {
@@ -38,8 +49,9 @@ class DraftRepositoryImpl implements DraftRepository {
           .insert(
             sql.TransactionDraftsCompanion.insert(
               id: id,
-              inputType: 'text',
+              inputType: inputType.dbValue,
               rawText: rawText,
+              attachmentId: Value(attachmentId),
               extractedJson: Value(DraftItem.encodeList(items)),
               fieldConfidenceJson: Value(
                 jsonEncode({
@@ -55,6 +67,7 @@ class DraftRepositoryImpl implements DraftRepository {
                 errorCode ?? (items.isEmpty ? 'no_items' : null),
               ),
               pipelineVersion: Value(pipelineVersion),
+              expiresAt: Value(expiryMs),
               createdAt: now,
               updatedAt: now,
             ),
@@ -94,6 +107,47 @@ class DraftRepositoryImpl implements DraftRepository {
       return Success(_map(row));
     } catch (e) {
       return Failure(FailureCode.db, 'Không đọc được bản nháp.', e);
+    }
+  }
+
+  @override
+  Future<Result<int>> purgeExpired({Duration maxAge = defaultExpiry}) async {
+    try {
+      final nowUtc = _clock.now().toUtc();
+      final now = nowUtc.millisecondsSinceEpoch;
+      final cutoff = nowUtc.subtract(maxAge).millisecondsSinceEpoch;
+      final candidates =
+          await (_db.transactionDrafts.select()..where(
+                (t) => t.status.isIn([
+                  DraftStatus.created.dbValue,
+                  DraftStatus.ready.dbValue,
+                ]),
+              ))
+              .get();
+      final expired = [
+        for (final row in candidates)
+          if (row.expiresAt != null
+              ? row.expiresAt! < now
+              : row.createdAt < cutoff)
+            row,
+      ];
+      if (expired.isEmpty) return const Success<int>(0);
+      await _db.transaction(() async {
+        for (final row in expired) {
+          await (_db.transactionDrafts.update()
+                ..where((t) => t.id.equals(row.id)))
+              .write(
+                sql.TransactionDraftsCompanion(
+                  status: Value(DraftStatus.discarded.dbValue),
+                  updatedAt: Value(now),
+                ),
+              );
+          await _event(row.id, 'discarded');
+        }
+      });
+      return Success(expired.length);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không dọn được bản nháp hết hạn.', e);
     }
   }
 
@@ -153,6 +207,8 @@ class DraftRepositoryImpl implements DraftRepository {
     DraftStatus status, {
     required String event,
   }) async {
+    final guard = await _guardNotTerminal(id);
+    if (guard != null) return guard;
     try {
       final now = _nowMs;
       final changed =
@@ -210,6 +266,25 @@ class DraftRepositoryImpl implements DraftRepository {
     return null;
   }
 
+  /// Chặn đổi trạng thái khi bản nháp đã ở trạng thái cuối. Lỏng hơn
+  /// [_guardMutable] đúng một chỗ: draft `failed` vẫn bỏ được (người dùng phải
+  /// dọn được bản nháp lỗi), chỉ `confirmed`/`discarded` là bất khả xâm phạm.
+  Future<Result<void>?> _guardNotTerminal(String id) async {
+    final current = await byId(id);
+    if (current case Failure(:final code, :final message)) {
+      return Failure<void>(code, message);
+    }
+    final draft = (current as Success<DraftView>).value;
+    if (draft.status == DraftStatus.confirmed ||
+        draft.status == DraftStatus.discarded) {
+      return const Failure<void>(
+        FailureCode.validation,
+        'Bản nháp đã được xác nhận hoặc đã bỏ.',
+      );
+    }
+    return null;
+  }
+
   DraftView _map(sql.TransactionDraft row) {
     final flags = <String>{};
     try {
@@ -222,6 +297,7 @@ class DraftRepositoryImpl implements DraftRepository {
     } catch (_) {
       // flags hỏng chỉ làm mất cảnh báo, không được làm sập màn hình.
     }
+    final expiresAt = row.expiresAt;
     return DraftView(
       id: row.id,
       rawText: row.rawText,
@@ -230,6 +306,11 @@ class DraftRepositoryImpl implements DraftRepository {
       pipelineVersion: row.pipelineVersion,
       errorCode: row.errorCode,
       flags: flags,
+      inputType: DraftInputType.fromDb(row.inputType),
+      attachmentId: row.attachmentId,
+      expiresAt: expiresAt == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(expiresAt, isUtc: true),
     );
   }
 }
