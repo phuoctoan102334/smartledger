@@ -20,7 +20,10 @@ from app.errors import ApiError, error_response, new_request_id
 logger = logging.getLogger("ai_service.access")
 
 _WINDOW_SECONDS = 60.0
-_MAX_REQUEST_ID_LENGTH = 128
+_MAX_REQUEST_ID_LENGTH = 64
+_REQUEST_ID_CHARS = frozenset(
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.:-"
+)
 
 
 def is_loopback(host: str | None) -> bool:
@@ -68,7 +71,7 @@ def _request_id_from_header(request: Request) -> str | None:
     raw = request.headers.get("x-request-id", "").strip()
     if not raw or len(raw) > _MAX_REQUEST_ID_LENGTH:
         return None
-    if not all(32 <= ord(char) <= 126 for char in raw):
+    if any(char not in _REQUEST_ID_CHARS for char in raw):
         return None
     return raw
 
@@ -101,6 +104,16 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
                 status_code = limited.status_code
                 return limited
 
+            # Authenticate before Starlette reads the request body: otherwise a
+            # large unauthenticated upload would be buffered before the 401.
+            if request.url.path.startswith("/v1"):
+                try:
+                    check_auth(request)
+                except ApiError as exc:
+                    denied = error_response(request, exc.code, exc.message)
+                    status_code = denied.status_code
+                    return denied
+
             response = await call_next(request)
             status_code = response.status_code
             response.headers["X-Request-Id"] = request_id
@@ -117,11 +130,12 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             )
 
 
-def require_auth(request: Request) -> None:
-    """Bearer auth for LAN use; loopback-only when no token is configured.
+def check_auth(request: Request) -> None:
+    """Raise ``ApiError("unauthorized")`` unless the request may call ``/v1``.
 
-    Attached as a dependency on the ``/v1`` router so ``/v1/health`` follows
-    the same rule as every other route.
+    Bearer token is required when configured. With no token the service is
+    loopback-only (mode B local); a reverse proxy on loopback must therefore
+    set ``AI_SERVICE_TOKEN``.
     """
     settings: Settings = request.app.state.settings
     if settings.service_token:
@@ -136,3 +150,8 @@ def require_auth(request: Request) -> None:
     client_host = request.client.host if request.client else None
     if not is_loopback(client_host):
         raise ApiError("unauthorized")
+
+
+def require_auth(request: Request) -> None:
+    """Route dependency kept as defense-in-depth behind the middleware check."""
+    check_auth(request)

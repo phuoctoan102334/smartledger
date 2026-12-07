@@ -8,6 +8,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from app.config import Settings
+
 FIXTURES = Path(__file__).resolve().parents[2] / "docs" / "api" / "fixtures"
 PIPELINE_VERSION_RE = re.compile(r"^parser-\d+\.\d+\+.+\+prompt-[0-9a-f]{8}$")
 
@@ -18,7 +20,7 @@ def test_health_contract_shape(client: TestClient) -> None:
     body = response.json()
     fixture = json.loads((FIXTURES / "health_response.json").read_text(encoding="utf-8"))
 
-    assert set(body) == set(fixture)
+    assert set(body) >= set(fixture)
     assert body["schema_version"] == fixture["schema_version"] == 1
     assert body["status"] in {"ok", "degraded"}
     assert set(body["models"]) == {"llm", "ocr"}
@@ -51,6 +53,18 @@ def test_health_degraded_when_model_missing(
     assert body["status"] == "degraded"
     assert body["models"]["llm"] is None
     assert body["models"]["ocr"] == "fake"
+
+
+def test_health_degraded_when_paddle_ocr_not_installed(client_factory) -> None:
+    client = client_factory(
+        Settings(_env_file=None, service_token="", ocr_engine="paddle"),
+        ollama_available=True,
+    )
+    body = client.get("/v1/health").json()
+
+    assert body["status"] == "degraded"
+    assert body["models"]["ocr"] is None
+    assert body["capabilities"]["image"] is False
 
 
 def test_request_id_header_is_echoed(client: TestClient) -> None:

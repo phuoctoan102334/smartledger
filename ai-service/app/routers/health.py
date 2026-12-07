@@ -18,6 +18,11 @@ router = APIRouter(tags=["health"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
+def _client() -> httpx.AsyncClient:
+    """HTTP client for the Ollama probe; tests inject a MockTransport."""
+    return httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.5))
+
+
 async def probe_ollama(settings: SettingsDep) -> bool:
     """Probe ``GET /api/tags`` (1 s) and check the configured model tag.
 
@@ -26,7 +31,7 @@ async def probe_ollama(settings: SettingsDep) -> bool:
     """
     url = f"{settings.ollama_url.rstrip('/')}/api/tags"
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(1.0, connect=0.5)) as client:
+        async with _client() as client:
             response = await client.get(url)
             response.raise_for_status()
             payload: Any = response.json()

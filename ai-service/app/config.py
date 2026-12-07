@@ -23,10 +23,11 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        # `.env.example` lists every key with an empty value; treat "set but
+        # empty" as absent so copying the file keeps the defaults.
+        env_ignore_empty=True,
     )
 
-    service_host: str = "127.0.0.1"
-    service_port: int = Field(default=8000, ge=1, le=65535)
     service_token: str = ""
     ollama_url: str = "http://127.0.0.1:11434"
     llm_model: str = Field(default="qwen2.5:3b-instruct-q4_K_M", min_length=1)
@@ -36,9 +37,9 @@ class Settings(BaseSettings):
     ocr_lang: str = "vi"
     max_image_mb: int = Field(default=10, ge=1, le=100)
     cors_origins: str = ""
-    rate_limit_per_minute: int = Field(default=30, ge=0)
+    rate_limit_per_minute: int = Field(default=30, ge=0, le=10_000)
     pipeline_parser_version: str = Field(default="3.0", pattern=r"^\d+\.\d+$")
-    log_level: str = "INFO"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @property
     def cors_origin_list(self) -> list[str]:

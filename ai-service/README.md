@@ -29,8 +29,18 @@ cd ai-service
 .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Mặc định bind `127.0.0.1`. Muốn dùng qua LAN/Tailscale **bắt buộc** đặt
-`AI_SERVICE_TOKEN`; nếu token rỗng, dịch vụ chỉ nhận request từ loopback.
+Mặc định bind `127.0.0.1`. Địa chỉ/cổng do **cờ uvicorn** quyết định, không đọc
+từ `AI_SERVICE_HOST/PORT`. Muốn dùng qua LAN/Tailscale **bắt buộc** đặt
+`AI_SERVICE_TOKEN` và bind ra interface LAN:
+
+```powershell
+$env:AI_SERVICE_TOKEN = "<token-dai-ngau-nhien>"
+.\.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Nếu token rỗng, dịch vụ chỉ nhận request từ loopback. **Không** đặt dịch vụ sau
+reverse proxy trên loopback (`tailscale serve`, nginx) khi token rỗng: proxy sẽ
+trông như `127.0.0.1` và vô hiệu hoá lớp bảo vệ loopback.
 
 Kiểm tra:
 
@@ -56,13 +66,12 @@ hoặc Ollama tắt, `/v1/health` trả `status = "degraded"` và app rơi về 
 
 ## Biến môi trường
 
-Sao chép `.env.example` thành `.env` rồi điền giá trị. File `.env` nằm trong
+Sao chép `.env.example` thành `.env`. Giá trị để trống sẽ dùng mặc định trong
+`app/config.py`; chỉ điền token hoặc biến cần đổi. File `.env` nằm trong
 `.gitignore`; không commit token hay bí mật. Tên biến:
 
 | Biến | Ý nghĩa |
 | --- | --- |
-| `AI_SERVICE_HOST` | địa chỉ bind |
-| `AI_SERVICE_PORT` | cổng TCP |
 | `AI_SERVICE_TOKEN` | token Bearer cho LAN/Tailscale |
 | `AI_OLLAMA_URL` | URL Ollama local |
 | `AI_LLM_MODEL` | tag model LLM |
