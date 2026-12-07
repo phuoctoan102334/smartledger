@@ -6,9 +6,13 @@ and the LLM payload follow ``docs/api/ai-service.md`` §3.2 and §4.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+
+#: Upper bound for a draft amount (10^13 đồng) — keeps Dart's 64-bit JSON safe.
+MAX_AMOUNT = 10_000_000_000_000
 
 #: Flags the contract allows on an item (``docs/api/ai-service.md`` §4.2).
 #: Unknown flags are dropped before responding so a model cannot smuggle new
@@ -154,7 +158,7 @@ class ExtractItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     type: Literal["expense", "income"]
-    amount: int = Field(ge=0)
+    amount: int = Field(ge=0, le=MAX_AMOUNT)
     occurred_at: AwareDatetime | None = None
     merchant: str | None = None
     note: str | None = None
@@ -224,7 +228,9 @@ class PayloadItem(BaseModel):
                 raise ValueError("amount must be a whole number")
             return int(value)
         if isinstance(value, str):
-            cleaned = value.strip().replace(".", "").replace(",", "").replace(" ", "")
+            cleaned = value.strip().replace(" ", "")
+            if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", cleaned):
+                return int(cleaned.replace(".", "").replace(",", ""))
             if cleaned.isdigit():
                 return int(cleaned)
         raise ValueError("amount must be a whole number")

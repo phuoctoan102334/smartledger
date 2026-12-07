@@ -1,0 +1,2 @@
+# Prompt hashes feed pipeline_version (R-09); keep bytes identical across OSes.
+ai-service/prompts/* text eol=lf

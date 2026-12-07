@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     llm_model: str = Field(default="qwen2.5:3b-instruct-q4_K_M", min_length=1)
     llm_timeout_seconds: float = Field(default=8.0, gt=0, le=120)
-    llm_retry: int = Field(default=1, ge=0, le=5)
+    llm_retry: int = Field(default=1, ge=0, le=1)
     ocr_engine: Literal["fake", "paddle"] = "fake"
     ocr_lang: str = "vi"
     max_image_mb: int = Field(default=10, ge=1, le=100)

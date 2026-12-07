@@ -95,3 +95,18 @@ def test_missing_fields_return_invalid_request_envelope(client: TestClient) -> N
     assert body["code"] == "invalid_request"
     assert body["retryable"] is False
     assert body["request_id"]
+
+
+def test_health_and_extract_share_pipeline_version(
+    client: TestClient,
+    llm_client,
+    extract_text_request: dict[str, Any],
+    valid_llm_payload: dict[str, Any],
+) -> None:
+    """R-09: one process must advertise one prompt identity."""
+    health_version = client.get("/v1/health").json()["pipeline_version"]
+    extract_client, _ = llm_client([json.dumps(valid_llm_payload, ensure_ascii=False)])
+
+    body = extract_client.post(ENDPOINT, json=extract_text_request).json()
+
+    assert body["pipeline_version"] == health_version

@@ -9,6 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends
 
 from app.config import Settings, get_settings
+from app.pipelines.common import build_pipeline_version, prompt_fingerprint
 from app.schemas import Capabilities, HealthResponse, ModelsInfo
 
 logger = logging.getLogger("ai_service.health")
@@ -67,8 +68,10 @@ async def health(
     healthy = ollama_available and image_available
     return HealthResponse(
         status="ok" if healthy else "degraded",
-        pipeline_version=(
-            f"parser-{settings.pipeline_parser_version}+{settings.llm_model}+prompt-00000000"
+        pipeline_version=build_pipeline_version(
+            settings.pipeline_parser_version,
+            settings.llm_model,
+            prompt_fingerprint(),
         ),
         models=ModelsInfo(
             llm=settings.llm_model if ollama_available else None,

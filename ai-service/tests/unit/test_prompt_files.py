@@ -50,3 +50,18 @@ def test_prompt_hash_is_stable_and_content_sensitive() -> None:
 
 def test_prompt_hash_separates_file_boundaries() -> None:
     assert compute_prompt_hash("a", "b") != compute_prompt_hash("ab")
+
+
+def test_prompt_hash_ignores_crlf() -> None:
+    """Windows checkout (CRLF) and Linux CI (LF) must produce one version."""
+    assert compute_prompt_hash("a\r\nb") == compute_prompt_hash("a\nb")
+
+
+def test_load_prompt_normalises_crlf(tmp_path, monkeypatch) -> None:
+    import app.pipelines.common as common
+
+    prompt_file = tmp_path / "prompt.md"
+    prompt_file.write_bytes(b"line1\r\nline2\r\n")
+    monkeypatch.setattr(common, "PROMPTS_DIR", tmp_path)
+
+    assert common.load_prompt("prompt.md") == "line1\nline2\n"

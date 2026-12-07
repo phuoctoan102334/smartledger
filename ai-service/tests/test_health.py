@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.config import Settings
+from app.pipelines.common import prompt_fingerprint
 
 FIXTURES = Path(__file__).resolve().parents[2] / "docs" / "api" / "fixtures"
 PIPELINE_VERSION_RE = re.compile(r"^parser-\d+\.\d+\+.+\+prompt-[0-9a-f]{8}$")
@@ -39,7 +40,7 @@ def test_health_ok_when_model_and_ocr_available(client: TestClient) -> None:
     assert body["models"]["ocr"] == "fake"
     assert body["capabilities"]["image"] is True
     assert body["pipeline_version"] == (
-        "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-00000000"
+        f"parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-{prompt_fingerprint()}"
     )
 
 

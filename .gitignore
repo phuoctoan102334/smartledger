@@ -32,6 +32,11 @@ venv/
 *.onnx
 *.pdmodel
 *.pdiparams
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
 
 # OS / editor
 .DS_Store
