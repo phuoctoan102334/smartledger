@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     llm_retry: int = Field(default=1, ge=0, le=1)
     ocr_engine: Literal["fake", "paddle"] = "fake"
     ocr_lang: str = "vi"
+    # Development/test only: newline-separated lines returned by the fake OCR
+    # engine. Empty means "no text recognised". Never logged (NFR-14).
+    fake_ocr_text: str = ""
     max_image_mb: int = Field(default=10, ge=1, le=100)
     cors_origins: str = ""
     rate_limit_per_minute: int = Field(default=30, ge=0, le=10_000)

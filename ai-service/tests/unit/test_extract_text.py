@@ -14,12 +14,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.pipelines.common import (
-    EXTRACT_TEXT_PROMPT,
-    REPAIR_JSON_PROMPT,
-    compute_prompt_hash,
     extract_amount_candidates,
     find_amount_text,
-    load_prompt,
+    prompt_fingerprint,
 )
 
 ENDPOINT = "/v1/extract/text"
@@ -223,10 +220,7 @@ def test_pipeline_version_uses_real_prompt_hash(
     valid_llm_payload: dict[str, Any],
     settings,
 ) -> None:
-    expected_hash = compute_prompt_hash(
-        load_prompt(EXTRACT_TEXT_PROMPT),
-        load_prompt(REPAIR_JSON_PROMPT),
-    )
+    expected_hash = prompt_fingerprint()
     client, _ = llm_client([json.dumps(valid_llm_payload, ensure_ascii=False)])
 
     body = _post(client, extract_text_request).json()

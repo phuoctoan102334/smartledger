@@ -24,6 +24,7 @@ PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
 
 EXTRACT_TEXT_PROMPT = "extract_text.v1.md"
 REPAIR_JSON_PROMPT = "repair_json.v1.md"
+EXTRACT_RECEIPT_PROMPT = "extract_receipt.v1.md"
 
 # ISO datetimes (with optional time/offset) before day-first dates. Lookarounds
 # instead of ``\b`` because ``03T12`` has no word boundary after the day.
@@ -97,10 +98,11 @@ def compute_prompt_hash(*texts: str) -> str:
 
 
 def prompt_fingerprint() -> str:
-    """Hash of every prompt the text pipeline uses."""
+    """Hash of every prompt the service uses (health, text and image share it)."""
     return compute_prompt_hash(
         load_prompt(EXTRACT_TEXT_PROMPT),
         load_prompt(REPAIR_JSON_PROMPT),
+        load_prompt(EXTRACT_RECEIPT_PROMPT),
     )
 
 

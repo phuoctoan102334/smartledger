@@ -16,9 +16,18 @@ dependencies = [
     "httpx>=0.27,<1",
     # IANA tz database for zoneinfo on Windows (no system tzdata there).
     "tzdata>=2024.1,<2028",
+    # Image decode/normalise for /v1/extract/image (no image ever hits disk).
+    "pillow>=10.4,<13",
+    # Multipart parsing for the image endpoint.
+    "python-multipart>=0.0.9,<1",
 ]
 
 [project.optional-dependencies]
+# Real OCR is an opt-in extra: CI and the default install stay CPU-light and
+# never import Paddle. PaddleOCR pulls paddlepaddle (~hundreds of MB).
+paddle = [
+    "paddleocr>=2.7,<4",
+]
 dev = [
     "pytest>=8,<10",
     "pytest-asyncio>=0.23,<1",
@@ -48,3 +57,8 @@ no_implicit_optional = true
 warn_return_any = true
 warn_unused_configs = true
 exclude = ["tests"]
+
+[[tool.mypy.overrides]]
+# Optional OCR extra; mypy runs without Paddle/numpy installed.
+module = ["paddleocr", "numpy"]
+ignore_missing_imports = true

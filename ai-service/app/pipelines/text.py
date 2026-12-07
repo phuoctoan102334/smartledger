@@ -22,12 +22,12 @@ from app.pipelines.common import (
     REPAIR_JSON_PROMPT,
     build_pipeline_version,
     clamp_unit,
-    compute_prompt_hash,
     escape_prompt_data,
     find_amount_text,
     load_prompt,
     load_timezone,
     parse_model_datetime,
+    prompt_fingerprint,
 )
 from app.schemas import (
     ALLOWED_FLAGS,
@@ -143,7 +143,7 @@ class TextPipeline:
         self.pipeline_version = build_pipeline_version(
             settings.pipeline_parser_version,
             settings.llm_model,
-            compute_prompt_hash(self._system_prompt, self._repair_prompt),
+            prompt_fingerprint(),
         )
 
     async def run(self, request: ExtractTextRequest, *, request_id: str = "-") -> ExtractResponse:
