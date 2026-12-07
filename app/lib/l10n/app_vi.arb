@@ -141,5 +141,39 @@
   "reportCategoryTotal": "Tổng chi trong tháng",
   "reportCategoryEmpty": "Không có giao dịch trong tháng này",
   "uncategorized": "Không phân loại",
-  "back": "Quay lại"
+  "back": "Quay lại",
+  "aiSettingsTitle": "Cài đặt AI",
+  "aiModeLabel": "Chế độ AI",
+  "aiModeA": "Cơ bản (offline)",
+  "aiModeB": "Dịch vụ AI (máy tính)",
+  "aiModeAOfflineNote": "Chế độ A luôn hoạt động offline.",
+  "aiBaseUrlLabel": "Địa chỉ dịch vụ AI",
+  "aiTokenLabel": "Token truy cập",
+  "aiTokenShow": "Hiện token",
+  "aiTokenHide": "Ẩn token",
+  "aiCheckConnection": "Kiểm tra kết nối",
+  "aiChecking": "Đang kiểm tra…",
+  "aiSaveSettings": "Lưu cài đặt",
+  "aiSaving": "Đang lưu…",
+  "aiSaved": "Đã lưu cài đặt AI",
+  "aiHealthOk": "Kết nối OK — pipeline {pipeline}, model {model}",
+  "@aiHealthOk": {
+    "placeholders": {
+      "pipeline": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHealthUnavailable": "Dịch vụ AI chưa sẵn sàng — thử lại sau. Chế độ A vẫn dùng được.",
+  "aiHealthUnauthorized": "Token không hợp lệ — kiểm tra lại token.",
+  "aiHealthTimeout": "Dịch vụ AI không phản hồi kịp thời.",
+  "aiHealthError": "Không kết nối được tới dịch vụ AI.",
+  "aiUrlInvalid": "URL không hợp lệ — cần http/https và có máy chủ.",
+  "aiLanPlaintextWarning": "HTTP qua mạng LAN truyền dữ liệu dạng rõ (không mã hoá). Nên dùng HTTPS khi không phải máy local.",
+  "aiSaveFailed": "Không lưu được cài đặt AI.",
+  "aiLoadFailed": "Không tải được cài đặt AI.",
+  "aiModelUnknown": "không rõ"
 }

@@ -394,4 +394,80 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get back => 'Quay lại';
+
+  @override
+  String get aiSettingsTitle => 'Cài đặt AI';
+
+  @override
+  String get aiModeLabel => 'Chế độ AI';
+
+  @override
+  String get aiModeA => 'Cơ bản (offline)';
+
+  @override
+  String get aiModeB => 'Dịch vụ AI (máy tính)';
+
+  @override
+  String get aiModeAOfflineNote => 'Chế độ A luôn hoạt động offline.';
+
+  @override
+  String get aiBaseUrlLabel => 'Địa chỉ dịch vụ AI';
+
+  @override
+  String get aiTokenLabel => 'Token truy cập';
+
+  @override
+  String get aiTokenShow => 'Hiện token';
+
+  @override
+  String get aiTokenHide => 'Ẩn token';
+
+  @override
+  String get aiCheckConnection => 'Kiểm tra kết nối';
+
+  @override
+  String get aiChecking => 'Đang kiểm tra…';
+
+  @override
+  String get aiSaveSettings => 'Lưu cài đặt';
+
+  @override
+  String get aiSaving => 'Đang lưu…';
+
+  @override
+  String get aiSaved => 'Đã lưu cài đặt AI';
+
+  @override
+  String aiHealthOk(String pipeline, String model) {
+    return 'Kết nối OK — pipeline $pipeline, model $model';
+  }
+
+  @override
+  String get aiHealthUnavailable =>
+      'Dịch vụ AI chưa sẵn sàng — thử lại sau. Chế độ A vẫn dùng được.';
+
+  @override
+  String get aiHealthUnauthorized => 'Token không hợp lệ — kiểm tra lại token.';
+
+  @override
+  String get aiHealthTimeout => 'Dịch vụ AI không phản hồi kịp thời.';
+
+  @override
+  String get aiHealthError => 'Không kết nối được tới dịch vụ AI.';
+
+  @override
+  String get aiUrlInvalid => 'URL không hợp lệ — cần http/https và có máy chủ.';
+
+  @override
+  String get aiLanPlaintextWarning =>
+      'HTTP qua mạng LAN truyền dữ liệu dạng rõ (không mã hoá). Nên dùng HTTPS khi không phải máy local.';
+
+  @override
+  String get aiSaveFailed => 'Không lưu được cài đặt AI.';
+
+  @override
+  String get aiLoadFailed => 'Không tải được cài đặt AI.';
+
+  @override
+  String get aiModelUnknown => 'không rõ';
 }

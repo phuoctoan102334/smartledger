@@ -849,6 +849,150 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quay lại'**
   String get back;
+
+  /// No description provided for @aiSettingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt AI'**
+  String get aiSettingsTitle;
+
+  /// No description provided for @aiModeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ AI'**
+  String get aiModeLabel;
+
+  /// No description provided for @aiModeA.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ bản (offline)'**
+  String get aiModeA;
+
+  /// No description provided for @aiModeB.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ AI (máy tính)'**
+  String get aiModeB;
+
+  /// No description provided for @aiModeAOfflineNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ A luôn hoạt động offline.'**
+  String get aiModeAOfflineNote;
+
+  /// No description provided for @aiBaseUrlLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Địa chỉ dịch vụ AI'**
+  String get aiBaseUrlLabel;
+
+  /// No description provided for @aiTokenLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Token truy cập'**
+  String get aiTokenLabel;
+
+  /// No description provided for @aiTokenShow.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện token'**
+  String get aiTokenShow;
+
+  /// No description provided for @aiTokenHide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn token'**
+  String get aiTokenHide;
+
+  /// No description provided for @aiCheckConnection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra kết nối'**
+  String get aiCheckConnection;
+
+  /// No description provided for @aiChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra…'**
+  String get aiChecking;
+
+  /// No description provided for @aiSaveSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu cài đặt'**
+  String get aiSaveSettings;
+
+  /// No description provided for @aiSaving.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang lưu…'**
+  String get aiSaving;
+
+  /// No description provided for @aiSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu cài đặt AI'**
+  String get aiSaved;
+
+  /// No description provided for @aiHealthOk.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối OK — pipeline {pipeline}, model {model}'**
+  String aiHealthOk(String pipeline, String model);
+
+  /// No description provided for @aiHealthUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ AI chưa sẵn sàng — thử lại sau. Chế độ A vẫn dùng được.'**
+  String get aiHealthUnavailable;
+
+  /// No description provided for @aiHealthUnauthorized.
+  ///
+  /// In vi, this message translates to:
+  /// **'Token không hợp lệ — kiểm tra lại token.'**
+  String get aiHealthUnauthorized;
+
+  /// No description provided for @aiHealthTimeout.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dịch vụ AI không phản hồi kịp thời.'**
+  String get aiHealthTimeout;
+
+  /// No description provided for @aiHealthError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không kết nối được tới dịch vụ AI.'**
+  String get aiHealthError;
+
+  /// No description provided for @aiUrlInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'URL không hợp lệ — cần http/https và có máy chủ.'**
+  String get aiUrlInvalid;
+
+  /// No description provided for @aiLanPlaintextWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'HTTP qua mạng LAN truyền dữ liệu dạng rõ (không mã hoá). Nên dùng HTTPS khi không phải máy local.'**
+  String get aiLanPlaintextWarning;
+
+  /// No description provided for @aiSaveFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không lưu được cài đặt AI.'**
+  String get aiSaveFailed;
+
+  /// No description provided for @aiLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được cài đặt AI.'**
+  String get aiLoadFailed;
+
+  /// No description provided for @aiModelUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'không rõ'**
+  String get aiModelUnknown;
 }
 
 class _AppLocalizationsDelegate

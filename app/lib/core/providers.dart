@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
@@ -16,8 +17,17 @@ import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
 import 'package:smartledger/features/wallet/domain/wallet_repository.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/capture/application/parse_capture.dart';
+import 'package:smartledger/features/capture/data/ai_client.dart';
+import 'package:smartledger/features/capture/domain/ai_gateway.dart';
+import 'package:smartledger/features/capture/domain/ai_models.dart';
 import 'package:smartledger/features/capture/domain/text_parser.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
+import 'package:smartledger/features/settings/application/ai_settings_controller.dart';
+import 'package:smartledger/features/settings/data/ai_settings_repository_impl.dart';
+import 'package:smartledger/features/settings/data/secure_token_store.dart';
+import 'package:smartledger/features/settings/domain/ai_settings.dart';
+import 'package:smartledger/features/settings/domain/ai_settings_repository.dart';
+import 'package:smartledger/features/settings/domain/token_store.dart';
 
 /// CSDL của app — `main()` mở bản file rồi override; test override bằng
 /// [AppDatabase.memory]. Mặc định ném lỗi để không ai vô tình chạy app mà
@@ -117,4 +127,44 @@ final draftCountProvider = FutureProvider<int>((ref) async {
           .length,
     _ => 0,
   };
+});
+
+/// FR-SET-02: token ở secure storage, mode/URL ở CSDL — fake được trong test.
+final tokenStoreProvider = Provider<TokenStore>(
+  (ref) => const SecureTokenStore(),
+);
+
+final aiSettingsRepositoryProvider = Provider<AiSettingsRepository>((ref) {
+  return AiSettingsRepositoryImpl(
+    ref.watch(appDatabaseProvider),
+    ref.watch(tokenStoreProvider),
+  );
+});
+
+/// Trạng thái cài đặt — `AsyncNotifier` để save() cập nhật ngay không reload.
+final aiSettingsProvider =
+    AsyncNotifierProvider<AiSettingsController, AiSettings>(
+      AiSettingsController.new,
+    );
+
+/// Mode A không tạo `AiClient` (không có byte nào rời thiết bị, NFR-08).
+/// Mode B dùng đúng URL/token hiện tại; đổi cài đặt là provider tự rebuild.
+final aiGatewayProvider = Provider<AiGateway?>((ref) {
+  final settings = ref.watch(aiSettingsProvider).value;
+  if (settings == null || settings.mode != AiMode.b) return null;
+  final dio = Dio();
+  ref.onDispose(() => dio.close());
+  return AiClient(dio, settings.baseUrl, settings.token);
+});
+
+/// Health trung thực: mode A luôn báo `aiUnavailable` (không tự bật B).
+final aiHealthProvider = FutureProvider<Result<AiHealth>>((ref) async {
+  final gateway = ref.watch(aiGatewayProvider);
+  if (gateway == null) {
+    return const Failure<AiHealth>(
+      FailureCode.aiUnavailable,
+      'Mode A does not use the AI service.',
+    );
+  }
+  return gateway.health();
 });
