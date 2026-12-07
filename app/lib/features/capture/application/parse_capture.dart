@@ -8,8 +8,12 @@ import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/wallet/domain/wallet_repository.dart';
 
-/// Chạy parser chế độ A rồi lưu kết quả dưới dạng bản nháp (FR-DRF-01).
-/// Không ghi vào `transactions` — chỉ [ConfirmDraft] được phép làm điều đó.
+/// Chuẩn hoá tên cờ từ enum (camelCase) sang snake_case như tài liệu bảng
+/// `transaction_drafts.flags` (`needs_review`, `duplicate_suspect`, ...).
+String _flagName(CaptureFlag flag) => flag.name
+    .replaceAllMapped(RegExp(r'(?<=[a-z])(?=[A-Z])'), (_) => '_')
+    .toLowerCase();
+
 class ParseCapture {
   const ParseCapture(
     this._parser,
@@ -31,9 +35,18 @@ class ParseCapture {
     final parsed = _parser.parse(text);
 
     final walletResult = await _wallets.list();
-    String? walletId;
-    if (walletResult case Success(:final value)) {
-      walletId = value.isEmpty ? null : value.first.id;
+    final String walletId;
+    switch (walletResult) {
+      case Success(:final value):
+        if (value.isEmpty) {
+          return const Failure(
+            FailureCode.validation,
+            'Chưa có ví để nhập. Hãy tạo ví trước.',
+          );
+        }
+        walletId = value.first.id;
+      case Failure(:final code, :final message):
+        return Failure(code, message);
     }
 
     final recentResult = await _transactions.list(
@@ -57,10 +70,11 @@ class ParseCapture {
         _ => null,
       };
 
-      final flags = item.flags.map((flag) => flag.name).toSet();
-      if (item.amount != null &&
-          item.merchant != null &&
-          walletId != null &&
+      final flags = item.flags.map(_flagName).toSet();
+      if (item.amount == null) {
+        // BR-02: không được lưu 0 đồng; cờ để màn xác nhận bắt nhập lại.
+        flags.add('no_amount');
+      } else if (item.merchant != null &&
           detector
               .detect(
                 walletId: walletId,
@@ -69,7 +83,7 @@ class ParseCapture {
                 occurredAt: item.date.toUtc(),
               )
               .isNotEmpty) {
-        flags.add('duplicateSuspect');
+        flags.add('duplicate_suspect');
       }
 
       items.add(
@@ -86,7 +100,6 @@ class ParseCapture {
         ),
       );
     }
-
     return _drafts.createFromCapture(items, text, pipelineVersion);
   }
 }

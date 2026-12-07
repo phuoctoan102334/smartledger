@@ -645,6 +645,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã bỏ'**
   String get draftStatusDiscarded;
+
+  /// No description provided for @reviewNeedsReviewWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu'**
+  String get reviewNeedsReviewWarning;
 }
 
 class _AppLocalizationsDelegate

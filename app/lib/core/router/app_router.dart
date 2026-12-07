@@ -19,7 +19,8 @@ GoRouter buildRouter() {
     routes: [
       GoRoute(
         path: '/transactions/new',
-        builder: (context, state) => const TransactionFormScreen(),
+        builder: (context, state) =>
+            TransactionFormScreen(initialNote: state.extra as String?),
       ),
       GoRoute(
         path: '/transactions/:id',

@@ -90,5 +90,6 @@
   "draftStatusCreated": "Mới tạo",
   "draftStatusFailed": "Lỗi",
   "draftStatusConfirmed": "Đã lưu",
-  "draftStatusDiscarded": "Đã bỏ"
+  "draftStatusDiscarded": "Đã bỏ",
+  "reviewNeedsReviewWarning": "Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu"
 }

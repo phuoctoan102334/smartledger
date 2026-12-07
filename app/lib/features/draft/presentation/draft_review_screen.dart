@@ -33,11 +33,17 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
   DateTime _date = DateTime.now();
   TxnType _type = TxnType.expense;
   DraftView? _draft;
+  bool _saving = false;
+  late Future<List<Result<dynamic>>> _optionsFuture;
 
   @override
   void initState() {
     super.initState();
     _draftFuture = ref.read(draftRepositoryProvider).byId(widget.draftId);
+    _optionsFuture = Future.wait<Result<dynamic>>([
+      ref.read(categoryRepositoryProvider).list(includeHidden: true),
+      ref.read(walletRepositoryProvider).list(includeArchived: true),
+    ]);
   }
 
   void _fill(DraftView draft) {
@@ -66,10 +72,38 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
 
   Future<void> _save({bool again = false}) async {
     final draft = _draft;
-    if (draft == null) return;
+    if (draft == null || _saving) return;
+    setState(() => _saving = true);
+    try {
+      final result = await ref
+          .read(confirmDraftProvider)
+          .call(draft, editedItem: _editedItem());
+      if (!mounted) return;
+      if (result case Failure(:final message)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              message ?? AppLocalizations.of(context).draftSaveError,
+            ),
+          ),
+        );
+        return;
+      }
+      ref.read(transactionRevisionProvider.notifier).bump();
+      if (again) {
+        context.go('/capture');
+      } else {
+        context.go('/transactions');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _discard() async {
     final result = await ref
-        .read(confirmDraftProvider)
-        .call(draft, editedItem: _editedItem());
+        .read(draftRepositoryProvider)
+        .discard(widget.draftId);
     if (!mounted) return;
     if (result case Failure(:final message)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -79,17 +113,7 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
       );
       return;
     }
-    ref.read(transactionRevisionProvider.notifier).bump();
-    if (again) {
-      context.go('/capture');
-    } else {
-      context.go('/transactions');
-    }
-  }
-
-  Future<void> _discard() async {
-    await ref.read(draftRepositoryProvider).discard(widget.draftId);
-    if (mounted) context.go('/drafts');
+    context.go('/drafts');
   }
 
   Widget _confidence(AppLocalizations l10n, String? value) {
@@ -139,14 +163,13 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
       _fill(draft);
     }
     final flags = draft.items.firstOrNull?.flags ?? const <String>{};
-    final duplicate = flags.contains('duplicateSuspect');
-    final large = flags.contains('largeAmount');
+    final duplicate = flags.contains('duplicate_suspect');
+    final large = flags.contains('large_amount');
+    final needsReview =
+        flags.contains('needs_review') || flags.contains('no_amount');
 
     return FutureBuilder<List<Result<dynamic>>>(
-      future: Future.wait<Result<dynamic>>([
-        ref.read(categoryRepositoryProvider).list(includeHidden: true),
-        ref.read(walletRepositoryProvider).list(includeArchived: true),
-      ]),
+      future: _optionsFuture,
       builder: (context, snap) {
         final results = snap.data;
         final categories = <Category>[];
@@ -261,6 +284,14 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   l10n.reviewLargeWarning,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (needsReview)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  l10n.reviewNeedsReviewWarning,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),

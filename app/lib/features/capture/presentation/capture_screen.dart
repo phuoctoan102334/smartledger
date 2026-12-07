@@ -41,7 +41,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
             content: Text(message ?? AppLocalizations.of(context).captureError),
           ),
         );
-        context.go('/transactions/new');
+        context.go('/transactions/new', extra: text);
     }
   }
 

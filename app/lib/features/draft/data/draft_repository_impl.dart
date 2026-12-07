@@ -104,6 +104,8 @@ class DraftRepositoryImpl implements DraftRepository {
 
   @override
   Future<Result<void>> markConfirmed(String id, String transactionId) async {
+    final guard = await _guardMutable(id);
+    if (guard != null) return guard;
     try {
       final now = _nowMs;
       final changed =
@@ -191,6 +193,21 @@ class DraftRepositoryImpl implements DraftRepository {
             after: Value(after),
           ),
         );
+  }
+
+  Future<Result<void>?> _guardMutable(String id) async {
+    final current = await byId(id);
+    if (current case Failure(:final code, :final message)) {
+      return Failure<void>(code, message);
+    }
+    final draft = (current as Success<DraftView>).value;
+    if (!draft.canConfirm) {
+      return const Failure<void>(
+        FailureCode.validation,
+        'Bản nháp đã được xác nhận hoặc đã bỏ.',
+      );
+    }
+    return null;
   }
 
   DraftView _map(sql.TransactionDraft row) {

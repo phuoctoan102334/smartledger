@@ -14,10 +14,17 @@ import 'package:smartledger/l10n/app_localizations.dart';
 /// Form thêm/sửa giao dịch (FR-TXN-01/02/03/05) — §10.2-5. Mọi đường lưu đều
 /// qua `TransactionInput.validate()` (BR-01 tay: chỉ người dùng bấm Lưu).
 class TransactionFormScreen extends ConsumerStatefulWidget {
-  const TransactionFormScreen({super.key, this.transactionId});
+  const TransactionFormScreen({
+    super.key,
+    this.transactionId,
+    this.initialNote,
+  });
 
   /// null = thêm mới.
   final String? transactionId;
+
+  /// Nội dung gốc từ ô nhập thông minh khi AI thất bại (FR-CAP-10).
+  final String? initialNote;
 
   @override
   ConsumerState<TransactionFormScreen> createState() =>
@@ -37,13 +44,14 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   String? _transferWalletId;
   String? _categoryId;
   DateTime _date = DateTime(2026, 12, 4);
-  final _noteController = TextEditingController();
+  late final TextEditingController _noteController;
 
   bool get _editing => widget.transactionId != null;
 
   @override
   void initState() {
     super.initState();
+    _noteController = TextEditingController(text: widget.initialNote ?? '');
     _bootstrap();
   }
 

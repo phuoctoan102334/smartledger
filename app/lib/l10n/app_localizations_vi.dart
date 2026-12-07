@@ -286,4 +286,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get draftStatusDiscarded => 'Đã bỏ';
+
+  @override
+  String get reviewNeedsReviewWarning =>
+      'Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu';
 }

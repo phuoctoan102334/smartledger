@@ -22,6 +22,21 @@ class ConfirmDraft {
         'Bản nháp không thể xác nhận.',
       );
     }
+
+    // BR-01: đọc lại trạng thái ngay trước khi ghi — chặn double-confirm
+    // (hai tap / retry sau lỗi markConfirmed).
+    final freshResult = await _drafts.byId(draft.id);
+    if (freshResult case Failure(:final code, :final message)) {
+      return Failure(code, message);
+    }
+    final fresh = (freshResult as Success<DraftView>).value;
+    if (!fresh.canConfirm) {
+      return const Failure(
+        FailureCode.validation,
+        'Bản nháp đã được xác nhận hoặc đã bỏ.',
+      );
+    }
+
     final item = editedItem ?? (draft.items.isEmpty ? null : draft.items.first);
     if (item == null) {
       return const Failure(
@@ -54,6 +69,8 @@ class ConfirmDraft {
 
     final marked = await _drafts.markConfirmed(draft.id, txn.id);
     if (marked case Failure(:final code, :final message)) {
+      // Không có DB transaction: xoá mềm giao dịch vừa tạo để tránh orphan (BR-01).
+      await _transactions.softDelete(txn.id);
       return Failure(code, message);
     }
     return Success(txn);
