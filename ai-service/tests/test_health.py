@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.pipelines.common import prompt_fingerprint
+from app.routers import health
 
 FIXTURES = Path(__file__).resolve().parents[2] / "docs" / "api" / "fixtures"
 PIPELINE_VERSION_RE = re.compile(r"^parser-\d+\.\d+\+.+\+prompt-[0-9a-f]{8}$")
@@ -66,6 +67,25 @@ def test_health_degraded_when_paddle_ocr_not_installed(client_factory) -> None:
     assert body["status"] == "degraded"
     assert body["models"]["ocr"] is None
     assert body["capabilities"]["image"] is False
+
+
+def test_health_ok_when_paddle_extra_is_installed(client_factory, monkeypatch) -> None:
+    """A Paddle install must not be reported as degraded (M4.4 review I1)."""
+    monkeypatch.setattr(
+        health,
+        "find_spec",
+        lambda name: object() if name == "paddleocr" else None,
+    )
+    client = client_factory(
+        Settings(_env_file=None, service_token="", ocr_engine="paddle", ocr_lang="vi"),
+        ollama_available=True,
+    )
+
+    body = client.get("/v1/health").json()
+
+    assert body["status"] == "ok"
+    assert body["models"]["ocr"] == "paddle:vi"
+    assert body["capabilities"]["image"] is True
 
 
 def test_request_id_header_is_echoed(client: TestClient) -> None:

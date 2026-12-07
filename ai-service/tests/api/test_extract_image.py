@@ -10,11 +10,13 @@ from typing import Any
 
 import httpx
 import pytest
+import starlette.formparsers
 from fastapi.testclient import TestClient
 
 from app.config import Settings
 from tests.fixtures.make_images import (
     jpeg_with_gps,
+    large_receipt_png,
     receipt_png,
     receipt_webp,
 )
@@ -162,6 +164,35 @@ def test_invalid_llm_json_returns_degraded(llm_client) -> None:
     assert body["items"][0]["amount"] == 185000
 
 
+def test_no_amount_returns_zero_and_flags(llm_client) -> None:
+    client, _ = llm_client(
+        [httpx.ConnectError("off")],
+        fake_ocr_text="NHÀ HÀNG PHỞ 24\nNgày 30/11/2026",
+    )
+
+    response = _post(client, receipt_png())
+
+    assert response.status_code == 200
+    item = response.json()["items"][0]
+    assert item["amount"] == 0
+    assert {"no_amount", "needs_review"} <= set(item["flags"])
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("now", "không-phải-thời-gian"),
+        ("timezone", "Không/Có"),
+        ("context", "not json"),
+    ],
+)
+def test_invalid_form_fields_return_400(client: TestClient, field: str, value: str) -> None:
+    response = _post(client, receipt_png(), **{field: value})
+
+    assert response.status_code == 400
+    assert response.json()["code"] == "invalid_request"
+
+
 def test_without_total_largest_amount_needs_review(llm_client) -> None:
     client, _ = llm_client(
         [httpx.ConnectError("off")],
@@ -246,16 +277,36 @@ def test_empty_file_returns_422(client: TestClient) -> None:
     assert response.json()["code"] == "image_unreadable"
 
 
-def test_webp_is_accepted(llm_client) -> None:
-    client, _ = llm_client(
-        [httpx.ConnectError("off")],
-        fake_ocr_text=RECEIPT_TEXT,
-    )
-
+def test_webp_is_unsupported(client: TestClient) -> None:
+    """Contract §2 allows only JPEG/PNG, even if Pillow can decode WebP."""
     response = _post(client, receipt_webp(), content_type="image/webp")
 
+    assert response.status_code == 415
+    assert response.json()["code"] == "unsupported_media"
+
+
+def test_large_valid_upload_stays_in_ram(llm_client, monkeypatch) -> None:
+    """A ~3 MB image must not roll the multipart spool to disk (review C1)."""
+    spools: list[Any] = []
+    max_sizes: list[int] = []
+    real_spool = starlette.formparsers.SpooledTemporaryFile
+
+    class SpySpool(real_spool):  # type: ignore[valid-type,misc]
+        def __init__(self, max_size: int = 0, mode: str = "w+b", **kwargs: Any) -> None:
+            super().__init__(max_size=max_size, mode=mode, **kwargs)
+            spools.append(self)
+            max_sizes.append(max_size)
+
+    monkeypatch.setattr(starlette.formparsers, "SpooledTemporaryFile", SpySpool)
+    client, _ = llm_client([httpx.ConnectError("off")], fake_ocr_text=RECEIPT_TEXT)
+    image = large_receipt_png()
+
+    response = _post(client, image)
+
     assert response.status_code == 200
-    assert response.json()["items"][0]["amount"] == 185000
+    assert spools, "parser must spool the image part"
+    assert all(spool._rolled is False for spool in spools)
+    assert all(size > len(image) for size in max_sizes)
 
 
 def test_image_requires_token_when_configured(llm_client) -> None:
@@ -288,6 +339,17 @@ def test_exif_gps_never_reaches_ocr_or_response(llm_client, caplog) -> None:
     response = _post(client, jpeg_with_gps(), content_type="image/jpeg")
 
     assert response.status_code == 200
+    # Pillow logs EXIF tags at DEBUG on both fixture creation and decode; those
+    # are third-party logs. The app's own logs and response must stay clean.
+    app_logs = "\n".join(
+        record.getMessage()
+        for record in caplog.records
+        if record.name.startswith("ai_service")
+    )
+    assert app_logs
+    for secret in ("GPSInfo", "10.5", "105.75", "0x8825"):
+        assert secret not in app_logs
+    assert "gps" not in json.dumps(response.json()).lower()
 
 
 def test_logs_never_contain_ocr_text_or_amount(llm_client, caplog) -> None:

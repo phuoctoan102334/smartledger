@@ -60,6 +60,19 @@ curl.exe -H "Authorization: Bearer <token>" http://127.0.0.1:8000/v1/health
 ollama pull qwen2.5:3b-instruct-q4_K_M
 ```
 
+## OCR hoá đơn (khi dùng Paddle thật)
+
+PaddleOCR là extra tuỳ chọn, không cài mặc định hay trong CI. Để chạy OCR thật:
+
+```powershell
+.\.venv\Scripts\python -m pip install -e ".[paddle]"
+```
+
+Sau đó đặt `AI_OCR_ENGINE=paddle` và `AI_OCR_LANG=vi`. Nếu Paddle/Ollama tắt,
+`/v1/extract/image` trả `503 ocr_unavailable` và app rơi về chế độ A. Để phát
+triển không cần model, dùng `AI_OCR_ENGINE=fake` với `AI_FAKE_OCR_TEXT` (các dòng
+OCR giả, phân tách bằng xuống dòng).
+
 Mặc định dùng Qwen2.5 3B Q4; 7B chỉ khi 3B trượt ngưỡng eval §7.7. Health probe
 gọi `GET /api/tags` với timeout 1 giây và không chặn khởi động. Nếu thiếu model
 hoặc Ollama tắt, `/v1/health` trả `status = "degraded"` và app rơi về chế độ A.
@@ -79,6 +92,7 @@ Sao chép `.env.example` thành `.env`. Giá trị để trống sẽ dùng mặ
 | `AI_LLM_RETRY` | số lần retry JSON hỏng |
 | `AI_OCR_ENGINE` | `fake` hoặc `paddle` |
 | `AI_OCR_LANG` | ngôn ngữ OCR |
+| `AI_FAKE_OCR_TEXT` | các dòng OCR giả cho dev/test (fake engine) |
 | `AI_MAX_IMAGE_MB` | kích thước ảnh tối đa |
 | `AI_CORS_ORIGINS` | origin CORS, phân tách bằng dấu phẩy |
 | `AI_RATE_LIMIT_PER_MINUTE` | giới hạn request/IP/phút |

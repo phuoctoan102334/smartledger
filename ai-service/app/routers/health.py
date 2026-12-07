@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from importlib.util import find_spec
 from typing import Annotated, Any
 
 import httpx
@@ -50,12 +51,17 @@ async def probe_ollama(settings: SettingsDep) -> bool:
 def _ocr_model(settings: Settings) -> str | None:
     """OCR tag actually usable today.
 
-    ``fake`` works without extra dependencies. The Paddle engine lands in M4.4;
-    until then it must report as unavailable instead of pretending.
+    ``fake`` works without extra dependencies. Paddle only reports a model tag
+    when its optional extra is installed; importing it would load weights and
+    block health, so an import-spec probe is enough for a capability flag.
     """
     if settings.ocr_engine == "fake":
         return "fake"
-    return None
+    try:
+        installed = find_spec("paddleocr") is not None
+    except (ImportError, ValueError):
+        installed = False
+    return f"paddle:{settings.ocr_lang}" if installed else None
 
 
 @router.get("/health", response_model=HealthResponse)

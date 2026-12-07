@@ -56,7 +56,12 @@ class PaddleOcrEngine:
             raise
         except Exception as exc:
             raise ApiError("ocr_unavailable") from exc
-        return _to_ocr_lines(result)
+        try:
+            return _to_ocr_lines(result)
+        except Exception as exc:
+            # Paddle 2.x/3.x shapes vary; a parse failure must degrade the
+            # request (503), never surface as an unhandled 500.
+            raise ApiError("ocr_unavailable") from exc
 
 
 def _to_ocr_lines(result: Any) -> list[OcrLine]:
@@ -99,10 +104,20 @@ def _pair_to_line(entry: Any) -> OcrLine | None:
 
 
 def _dict_lines(entry: dict[str, Any]) -> list[OcrLine]:
-    """PaddleOCR 3.x result object with parallel ``rec_*`` arrays."""
-    texts = entry.get("rec_texts") or []
-    scores = entry.get("rec_scores") or []
-    boxes = entry.get("rec_boxes") or entry.get("rec_polys") or []
+    """PaddleOCR 3.x result object with parallel ``rec_*`` arrays.
+
+    The arrays are often numpy arrays, whose truth value is ambiguous —
+    ``entry.get(...) or []`` raises ``ValueError`` on them. Check for ``None``
+    instead so both Python lists and numpy arrays normalise the same way.
+    """
+    texts = entry.get("rec_texts")
+    scores = entry.get("rec_scores")
+    boxes = entry.get("rec_boxes")
+    if boxes is None:
+        boxes = entry.get("rec_polys")
+    texts = [] if texts is None else texts
+    scores = [] if scores is None else scores
+    boxes = [] if boxes is None else boxes
     lines: list[OcrLine] = []
     for index, text in enumerate(texts):
         if not isinstance(text, str) or not text.strip():

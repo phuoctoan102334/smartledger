@@ -5,24 +5,22 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, Request
 from pydantic import ValidationError
 
 from app.config import Settings, get_settings
 from app.errors import ApiError
+from app.pipelines.common import load_timezone
 from app.pipelines.image import ImagePipeline
 from app.pipelines.text import TextPipeline
 from app.schemas import ExtractContext, ExtractResponse, ExtractTextRequest
 from app.services.ocr import OcrEngine, get_ocr_engine
 from app.services.ollama import OllamaClient
+from app.services.upload import read_image_form
 
 router = APIRouter(tags=["extract"])
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-
-ALLOWED_IMAGE_TYPES = frozenset(
-    {"image/jpeg", "image/jpg", "image/png", "image/webp"}
-)
 
 
 def get_ollama_client(settings: SettingsDep) -> OllamaClient:
@@ -77,22 +75,23 @@ async def extract_text(
 @router.post("/extract/image", response_model=ExtractResponse)
 async def extract_image(
     request: Request,
+    settings: SettingsDep,
     pipeline: ImagePipelineDep,
-    file: Annotated[UploadFile, File()],
-    now: Annotated[str, Form()],
-    timezone: Annotated[str, Form()],
-    context: Annotated[str, Form()],
 ) -> ExtractResponse:
-    """OCR a receipt photo and return one draft item (FR-CAP-02/10)."""
+    """OCR a receipt photo and return one draft item (FR-CAP-02/10).
+
+    Multipart parsing is explicit (``services/upload``) so the body is bounded
+    and never spooled to disk before this handler gets control.
+    """
     request_id = getattr(request.state, "request_id", "-")
-    parsed_now = _parse_now(now)
-    parsed_context = _parse_context(context)
-    _check_media_type(file.content_type)
-    image = await file.read()
+    form = await read_image_form(request, settings.max_image_mb)
+    parsed_now = _parse_now(form.now)
+    parsed_context = _parse_context(form.context)
+    _parse_timezone(form.timezone)
     return await pipeline.run(
-        image=image,
+        image=form.image,
         now=parsed_now,
-        timezone_name=timezone,
+        timezone_name=form.timezone,
         category_ids=parsed_context.category_ids,
         category_names=[
             {"id": category.id, "name": category.name}
@@ -113,14 +112,16 @@ def _parse_now(raw: str) -> datetime:
     return value
 
 
+def _parse_timezone(name: str) -> None:
+    """Validate before running the pipeline so a bad name is a 400, not a 500."""
+    try:
+        load_timezone(name)
+    except ValueError as exc:
+        raise ApiError("invalid_request", "`timezone` không hợp lệ.") from exc
+
+
 def _parse_context(raw: str) -> ExtractContext:
     try:
         return ExtractContext.model_validate_json(raw)
     except ValidationError as exc:
         raise ApiError("invalid_request", "`context` không hợp lệ.") from exc
-
-
-def _check_media_type(content_type: str | None) -> None:
-    media_type = (content_type or "").split(";", 1)[0].strip().lower()
-    if media_type not in ALLOWED_IMAGE_TYPES:
-        raise ApiError("unsupported_media")

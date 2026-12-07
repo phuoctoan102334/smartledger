@@ -7,6 +7,7 @@ metadata is stripped before OCR.
 
 from __future__ import annotations
 
+import os
 from io import BytesIO
 
 from PIL import Image, ImageDraw
@@ -39,6 +40,15 @@ def receipt_jpeg(width: int = 480, height: int = 320) -> bytes:
 def receipt_webp(width: int = 480, height: int = 320) -> bytes:
     buffer = BytesIO()
     _receipt_image(width, height).save(buffer, format="WEBP", quality=90)
+    return buffer.getvalue()
+
+
+def large_receipt_png(width: int = 1000, height: int = 1000) -> bytes:
+    """An incompressible ~3 MB PNG: proves a valid upload never spools to disk."""
+    buffer = BytesIO()
+    Image.frombytes("RGB", (width, height), os.urandom(width * height * 3)).save(
+        buffer, format="PNG"
+    )
     return buffer.getvalue()
 
 

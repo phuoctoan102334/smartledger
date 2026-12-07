@@ -48,6 +48,7 @@ def test_typical_receipt_picks_total_date_and_merchant() -> None:
     assert "PHỞ 24" in result.merchant
     assert "no_amount" not in result.flags
     assert "multiple_amounts" not in result.flags
+    assert "needs_review" not in result.flags
     assert result.amount_confidence == 0.95
 
 
@@ -102,6 +103,7 @@ def test_future_date_falls_back_to_today_with_low_confidence() -> None:
     result = _receipt("05/12/2026", "Tổng 10.000")
 
     assert result.occurred_at.date() == NOW.date()
+    assert result.date_text is None
     assert result.date_confidence == 0.4
     assert "needs_review" in result.flags
 
@@ -110,6 +112,7 @@ def test_too_old_date_falls_back_to_today_with_low_confidence() -> None:
     result = _receipt("01/01/2010", "Tổng 10.000")
 
     assert result.occurred_at.date() == NOW.date()
+    assert result.date_text is None
     assert result.date_confidence == 0.4
 
 

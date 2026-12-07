@@ -9,6 +9,7 @@ contract error (``ocr_unavailable``, 503, retryable) and never a startup crash.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Protocol, runtime_checkable
 
 from app.config import Settings
@@ -39,20 +40,26 @@ class OcrEngine(Protocol):
         ...
 
 
-def get_ocr_engine(settings: Settings) -> OcrEngine:
-    """Build the configured engine.
-
-    The engine is constructed eagerly so a missing model fails fast as
-    ``ocr_unavailable`` instead of halfway through a request.
-    """
-    if settings.ocr_engine == "paddle":
+@lru_cache(maxsize=8)
+def _build_ocr_engine(engine: str, lang: str, fake_text: str) -> OcrEngine:
+    """Construct once per configuration; Paddle loads a model on first use."""
+    if engine == "paddle":
         from app.services.ocr_paddle import PaddleOcrEngine
 
-        return PaddleOcrEngine(lang=settings.ocr_lang)
+        return PaddleOcrEngine(lang=lang)
 
     from app.services.ocr_fake import FakeOcrEngine
 
-    return FakeOcrEngine(settings.fake_ocr_text)
+    return FakeOcrEngine(fake_text)
+
+
+def get_ocr_engine(settings: Settings) -> OcrEngine:
+    """Return the configured engine, shared across requests with same config.
+
+    A missing model still fails as ``ocr_unavailable`` on the first request;
+    later requests reuse the same engine instead of reloading it every time.
+    """
+    return _build_ocr_engine(settings.ocr_engine, settings.ocr_lang, settings.fake_ocr_text)
 
 
 __all__ = ["OcrEngine", "OcrLine", "get_ocr_engine"]

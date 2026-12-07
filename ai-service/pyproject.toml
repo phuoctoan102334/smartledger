@@ -19,7 +19,7 @@ dependencies = [
     # Image decode/normalise for /v1/extract/image (no image ever hits disk).
     "pillow>=10.4,<13",
     # Multipart parsing for the image endpoint.
-    "python-multipart>=0.0.9,<1",
+    "python-multipart>=0.0.18,<1",
 ]
 
 [project.optional-dependencies]

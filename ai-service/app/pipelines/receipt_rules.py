@@ -47,6 +47,9 @@ _DATE_RE = re.compile(
     r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})(?!\d)"
 )
 _PHONE_RE = re.compile(r"(?:\+?84|0)\d{8,10}")
+#: A bare "tổng"/"cộng"/"total" marks a total only on a line with money;
+#: "Cộng Cà Phê" is a merchant name, not a total line.
+_SHORT_TOTAL_WORD_RE = re.compile(r"(?<!\w)(?:tổng|cộng|total)(?!\w)", re.IGNORECASE)
 
 #: BR-04: amounts at or above this need a second look.
 LARGE_AMOUNT_THRESHOLD = 50_000_000
@@ -70,15 +73,6 @@ class ReceiptExtraction:
     merchant_confidence: float
     note: str | None
     flags: list[str] = field(default_factory=list)
-
-    @property
-    def overall_confidence(self) -> float:
-        """The weakest main field; the item is only as good as that (plan §4)."""
-        return min(
-            self.amount_confidence,
-            self.date_confidence,
-            self.merchant_confidence,
-        )
 
 
 def group_lines(lines: list[OcrLine]) -> list[OcrLine]:
@@ -132,7 +126,11 @@ def lines_to_text(lines: list[OcrLine]) -> str:
 
 def _has_total_keyword(text: str) -> bool:
     folded = text.casefold()
-    return any(keyword in folded for keyword in TOTAL_KEYWORDS)
+    if any(len(keyword) > 4 and keyword in folded for keyword in TOTAL_KEYWORDS):
+        return True
+    return bool(_SHORT_TOTAL_WORD_RE.search(text)) and bool(
+        extract_amount_candidates(text)
+    )
 
 
 def _is_merchant_candidate(text: str) -> bool:
@@ -140,7 +138,9 @@ def _is_merchant_candidate(text: str) -> bool:
     folded = stripped.casefold()
     if not stripped or len(stripped) > _MAX_MERCHANT_CHARS:
         return False
-    if any(marker in folded for marker in _NON_MERCHANT_MARKERS):
+    if any(len(marker) > 4 and marker in folded for marker in _NON_MERCHANT_MARKERS):
+        return False
+    if _SHORT_TOTAL_WORD_RE.search(stripped) and extract_amount_candidates(stripped):
         return False
     if _DATE_RE.search(stripped) or _PHONE_RE.search(stripped):
         return False
@@ -166,13 +166,10 @@ def _parse_date(
         today.year, today.month, today.day, _NOON, tzinfo=timezone
     )
 
-    first_invalid: str | None = None
     for line in lines:
         match = _DATE_RE.search(line.text)
         if match is None:
             continue
-        if first_invalid is None:
-            first_invalid = match.group(0)
         day, month, raw_year = match.groups()
         year = int(raw_year)
         if len(raw_year) == 2:
@@ -190,8 +187,8 @@ def _parse_date(
         )
         return occurred_at, match.group(0), 0.9
 
-    if first_invalid is not None:
-        return fallback, first_invalid, 0.4
+    # A rejected date (future, too old or impossible) is not evidence: the
+    # app must not display a snippet it knows is wrong.
     return fallback, None, 0.4
 
 
@@ -236,6 +233,14 @@ def line_text_for(amount: int, lines: list[OcrLine]) -> str | None:
     return None
 
 
+def _merchant_confidence(merchant: str) -> float:
+    """A plausible business name (two real words) is trustworthy enough."""
+    words = [word for word in merchant.split() if any(char.isalpha() for char in word)]
+    if len(words) >= 2 and all(len(word) >= 2 for word in words):
+        return 0.9
+    return 0.6
+
+
 def _merchant_and_note(
     lines: list[OcrLine],
 ) -> tuple[str | None, str | None, float]:
@@ -254,7 +259,7 @@ def _merchant_and_note(
     ]
     joined = " | ".join(remaining)
     note = joined[:_MAX_NOTE_CHARS].strip() or None
-    return merchant, note, 0.4 if merchant else 0.0
+    return merchant, note, _merchant_confidence(merchant) if merchant else 0.0
 
 
 def extract_receipt(

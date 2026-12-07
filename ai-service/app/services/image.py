@@ -20,7 +20,9 @@ from app.errors import ApiError
 #: Longest output edge; keeps OCR fast without losing receipt legibility.
 MAX_EDGE = 1_600
 JPEG_QUALITY = 85
-SUPPORTED_FORMATS = frozenset({"JPEG", "PNG", "WEBP"})
+SUPPORTED_FORMATS = frozenset({"JPEG", "PNG"})
+#: A tiny PNG can claim a huge canvas; never let Pillow expand it in memory.
+MAX_RECEIPT_PIXELS = 40_000_000
 _MEGABYTE = 1024 * 1024
 
 
@@ -42,6 +44,10 @@ def prepare_image(raw: bytes, max_mb: int) -> bytes:
         with Image.open(BytesIO(raw)) as opened:
             if opened.format not in SUPPORTED_FORMATS:
                 raise ApiError("unsupported_media")
+            # Check the declared canvas before any decode/transpose: Pillow
+            # reads IHDR lazily, so a 100-byte bomb can claim gigapixels.
+            if opened.width * opened.height > MAX_RECEIPT_PIXELS:
+                raise ApiError("payload_too_large")
             # EXIF orientation is honoured then thrown away with the metadata.
             upright = ImageOps.exif_transpose(opened)
             image = upright.convert("RGB")
@@ -63,4 +69,9 @@ def prepare_image(raw: bytes, max_mb: int) -> bytes:
     return output.getvalue()
 
 
-__all__ = ["MAX_EDGE", "SUPPORTED_FORMATS", "prepare_image"]
+__all__ = [
+    "MAX_EDGE",
+    "MAX_RECEIPT_PIXELS",
+    "SUPPORTED_FORMATS",
+    "prepare_image",
+]
