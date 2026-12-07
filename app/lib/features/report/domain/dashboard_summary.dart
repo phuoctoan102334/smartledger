@@ -1,6 +1,14 @@
 import 'package:smartledger/features/category/domain/category.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
 
+/// Nhóm ổn định cho chi tiêu không có `categoryId` (FR-RPT-01/02) — để tổng chi
+/// theo danh mục luôn khớp tổng chi, kể cả giao dịch chưa phân loại.
+const String uncategorizedCategoryId = '__uncategorized__';
+
+/// Tên hiển thị mặc định của nhóm chưa phân loại; tầng presentation có thể
+/// bản địa hoá sau (§6.4), domain giữ hằng số nên không import ARB/Flutter.
+const String uncategorizedCategoryName = 'Không phân loại';
+
 /// Một nhóm chi tiêu theo danh mục (FR-RPT-01): mã danh mục, tên hiển thị và
 /// tổng tiền theo nhóm — tất cả ở đơn vị đồng (BR-02, `int`, không qua số thực).
 class CategorySpending {
@@ -44,6 +52,7 @@ class DashboardSummary {
     final totalsByCategory = <String, int>{};
     final namesByCategoryId = <String, String>{};
     for (final category in categories) {
+      if (category.deletedAt != null) continue;
       namesByCategoryId[category.id] = category.name;
     }
     for (final txn in active) {
@@ -51,11 +60,9 @@ class DashboardSummary {
         netBalance += txn.amount;
       } else if (txn.type == TxnType.expense) {
         netBalance -= txn.amount;
-        final categoryId = txn.categoryId;
-        if (categoryId != null) {
-          totalsByCategory[categoryId] =
-              (totalsByCategory[categoryId] ?? 0) + txn.amount;
-        }
+        final categoryId = txn.categoryId ?? uncategorizedCategoryId;
+        totalsByCategory[categoryId] =
+            (totalsByCategory[categoryId] ?? 0) + txn.amount;
       }
     }
 
@@ -64,7 +71,8 @@ class DashboardSummary {
             .map(
               (e) => CategorySpending(
                 categoryId: e.key,
-                categoryName: namesByCategoryId[e.key] ?? 'Không phân loại',
+                categoryName:
+                    namesByCategoryId[e.key] ?? uncategorizedCategoryName,
                 total: e.value,
               ),
             )
