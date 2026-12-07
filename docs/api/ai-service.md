@@ -59,7 +59,7 @@ thiết bị, transcript đi qua `/v1/extract/text` với `input_type = "voice"`
   "pipeline_version": "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-a1b2c3d4",
   "models": {
     "llm": "qwen2.5:3b-instruct-q4_K_M",
-    "ocr": "paddleocr:vi"
+    "ocr": "paddle:vi"
   },
   "capabilities": {
     "text": true,

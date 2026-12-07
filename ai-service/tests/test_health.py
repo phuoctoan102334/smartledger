@@ -83,8 +83,11 @@ def test_health_ok_when_paddle_extra_is_installed(client_factory, monkeypatch) -
 
     body = client.get("/v1/health").json()
 
+    fixture = json.loads((FIXTURES / "health_response.json").read_text(encoding="utf-8"))
+
     assert body["status"] == "ok"
     assert body["models"]["ocr"] == "paddle:vi"
+    assert body["models"]["ocr"] == fixture["models"]["ocr"]
     assert body["capabilities"]["image"] is True
 
 

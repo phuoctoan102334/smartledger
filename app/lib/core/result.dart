@@ -31,4 +31,25 @@ abstract final class FailureCode {
 
   /// Lỗi CSDL / hạ tầng — đã được bắt và gói lại, không rò rỉ ra ngoài.
   static const db = 'db';
+
+  /// Không kết nối được tới dịch vụ AI (hoặc lỗi mạng nói chung).
+  static const network = 'network';
+
+  /// Hết thời gian chờ khi gọi dịch vụ AI (connect 2s, send/receive 9s).
+  static const timeout = 'timeout';
+
+  /// Dịch vụ AI không có model/OCR sẵn (503 `model_unavailable`, ...).
+  static const aiUnavailable = 'aiUnavailable';
+
+  /// Response AI không parse được theo hợp đồng v1.
+  static const aiInvalidResponse = 'aiInvalidResponse';
+
+  /// 401 — token sai/thiếu khi dịch vụ yêu cầu xác thực.
+  static const unauthorized = 'unauthorized';
+
+  /// 413 — ảnh vượt giới hạn dịch vụ.
+  static const payloadTooLarge = 'payloadTooLarge';
+
+  /// 415 — định dạng ảnh không được hỗ trợ.
+  static const unsupportedMedia = 'unsupportedMedia';
 }
