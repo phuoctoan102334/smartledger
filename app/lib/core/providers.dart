@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
+import 'package:smartledger/features/budget/data/budget_repository_impl.dart';
+import 'package:smartledger/features/budget/domain/budget_repository.dart';
 import 'package:smartledger/features/category/data/category_repository_impl.dart';
 import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
@@ -64,6 +66,14 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 
 final draftRepositoryProvider = Provider<DraftRepository>((ref) {
   return DraftRepositoryImpl(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// FR-BUD-01: kho ngân sách dùng chung cho màn hình ngân sách và cảnh báo.
+final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
+  return BudgetRepositoryImpl(
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
   );
