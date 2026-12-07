@@ -651,6 +651,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu'**
   String get reviewNeedsReviewWarning;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get navDashboard;
+
+  /// No description provided for @dashboardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get dashboardTitle;
+
+  /// No description provided for @dashboardNetBalance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số dư tích lũy'**
+  String get dashboardNetBalance;
+
+  /// No description provided for @dashboardSpendingByCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi theo danh mục tháng này'**
+  String get dashboardSpendingByCategory;
+
+  /// No description provided for @dashboardRecentTransactions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao dịch gần đây'**
+  String get dashboardRecentTransactions;
+
+  /// No description provided for @dashboardEmptySpending.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có chi tiêu trong tháng này'**
+  String get dashboardEmptySpending;
+
+  /// No description provided for @dashboardEmptyRecent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giao dịch'**
+  String get dashboardEmptyRecent;
+
+  /// No description provided for @reportCategoryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi theo danh mục'**
+  String get reportCategoryTitle;
+
+  /// No description provided for @reportCategoryTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng chi trong tháng'**
+  String get reportCategoryTotal;
+
+  /// No description provided for @reportCategoryEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có giao dịch trong tháng này'**
+  String get reportCategoryEmpty;
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không phân loại'**
+  String get uncategorized;
+
+  /// No description provided for @back.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quay lại'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate

@@ -290,4 +290,40 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get reviewNeedsReviewWarning =>
       'Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu';
+
+  @override
+  String get navDashboard => 'Tổng quan';
+
+  @override
+  String get dashboardTitle => 'Tổng quan';
+
+  @override
+  String get dashboardNetBalance => 'Số dư tích lũy';
+
+  @override
+  String get dashboardSpendingByCategory => 'Chi theo danh mục tháng này';
+
+  @override
+  String get dashboardRecentTransactions => 'Giao dịch gần đây';
+
+  @override
+  String get dashboardEmptySpending => 'Chưa có chi tiêu trong tháng này';
+
+  @override
+  String get dashboardEmptyRecent => 'Chưa có giao dịch';
+
+  @override
+  String get reportCategoryTitle => 'Chi theo danh mục';
+
+  @override
+  String get reportCategoryTotal => 'Tổng chi trong tháng';
+
+  @override
+  String get reportCategoryEmpty => 'Không có giao dịch trong tháng này';
+
+  @override
+  String get uncategorized => 'Không phân loại';
+
+  @override
+  String get back => 'Quay lại';
 }

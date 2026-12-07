@@ -91,5 +91,17 @@
   "draftStatusFailed": "Lỗi",
   "draftStatusConfirmed": "Đã lưu",
   "draftStatusDiscarded": "Đã bỏ",
-  "reviewNeedsReviewWarning": "Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu"
+  "reviewNeedsReviewWarning": "Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu",
+  "navDashboard": "Tổng quan",
+  "dashboardTitle": "Tổng quan",
+  "dashboardNetBalance": "Số dư tích lũy",
+  "dashboardSpendingByCategory": "Chi theo danh mục tháng này",
+  "dashboardRecentTransactions": "Giao dịch gần đây",
+  "dashboardEmptySpending": "Chưa có chi tiêu trong tháng này",
+  "dashboardEmptyRecent": "Chưa có giao dịch",
+  "reportCategoryTitle": "Chi theo danh mục",
+  "reportCategoryTotal": "Tổng chi trong tháng",
+  "reportCategoryEmpty": "Không có giao dịch trong tháng này",
+  "uncategorized": "Không phân loại",
+  "back": "Quay lại"
 }

@@ -4,6 +4,8 @@ import 'package:smartledger/features/capture/presentation/capture_screen.dart';
 import 'package:smartledger/features/category/presentation/category_list_screen.dart';
 import 'package:smartledger/features/draft/presentation/draft_list_screen.dart';
 import 'package:smartledger/features/draft/presentation/draft_review_screen.dart';
+import 'package:smartledger/features/report/presentation/category_report_screen.dart';
+import 'package:smartledger/features/report/presentation/dashboard_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_form_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_list_screen.dart';
 import 'package:smartledger/features/wallet/presentation/wallet_list_screen.dart';
@@ -55,6 +57,17 @@ GoRouter buildRouter() {
           GoRoute(
             path: '/categories',
             builder: (context, state) => const CategoryListScreen(),
+          ),
+          GoRoute(
+            path: '/dashboard',
+            builder: (context, state) => const DashboardScreen(),
+          ),
+          GoRoute(
+            path: '/reports/category/:id',
+            builder: (context, state) => CategoryReportScreen(
+              categoryId: state.pathParameters['id']!,
+              month: state.uri.queryParameters['month'],
+            ),
           ),
         ],
       ),

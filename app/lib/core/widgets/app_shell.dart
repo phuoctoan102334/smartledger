@@ -25,12 +25,15 @@ class AppShell extends StatelessWidget {
     _Destination('/drafts', Icons.inbox, (l) => l.navDrafts),
     _Destination('/wallets', Icons.account_balance_wallet, (l) => l.navWallets),
     _Destination('/categories', Icons.sell, (l) => l.navCategories),
+    _Destination('/dashboard', Icons.dashboard, (l) => l.navDashboard),
   ];
 
   int get _index => switch (location) {
+    '/dashboard' => 4,
     '/drafts' => 1,
     '/wallets' => 2,
     '/categories' => 3,
+    _ when location.startsWith('/reports/') => 4,
     _ => 0,
   };
 
