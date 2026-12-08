@@ -16,6 +16,7 @@ import 'package:smartledger/features/transaction/domain/transaction_repository.d
 import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
 import 'package:smartledger/features/wallet/domain/wallet_repository.dart';
 import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/capture/application/ai_capture.dart';
 import 'package:smartledger/features/capture/application/parse_capture.dart';
 import 'package:smartledger/features/capture/data/ai_client.dart';
 import 'package:smartledger/features/capture/domain/ai_gateway.dart';
@@ -110,6 +111,19 @@ final parseCaptureProvider = Provider<ParseCapture>((ref) {
     ref.watch(categoryResolverProvider),
     ref.watch(walletRepositoryProvider),
     ref.watch(transactionRepositoryProvider),
+  );
+});
+
+/// FR-CAP-05/06: điều phối A/B. Dùng chung parser/repository với UC-01; mode A
+/// (hoặc service không khả dụng) vẫn tạo draft local — BR-01 không bị vượt qua.
+final aiCaptureProvider = Provider<AiCapture>((ref) {
+  return AiCapture(
+    parse: ref.watch(parseCaptureProvider),
+    settings: ref.watch(aiSettingsProvider).value ?? AiSettings.defaults,
+    gateway: ref.watch(aiGatewayProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    transactions: ref.watch(transactionRepositoryProvider),
+    clock: ref.watch(clockProvider),
   );
 });
 

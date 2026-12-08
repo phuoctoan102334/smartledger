@@ -31,7 +31,9 @@ class ParseCapture {
   final WalletRepository _wallets;
   final TransactionRepository _transactions;
 
-  Future<Result<DraftView>> call(String text) async {
+  /// Chỉ trích xuất danh sách khoản; không ghi draft. Được [AiCapture] gọi
+  /// lại để hợp nhất với đề xuất AI trước khi quyết định lưu bản nháp.
+  Future<Result<List<DraftItem>>> buildItems(String text) async {
     final parsed = _parser.parse(text);
 
     final walletResult = await _wallets.list();
@@ -100,11 +102,41 @@ class ParseCapture {
         ),
       );
     }
-    return _drafts.createFromCapture(
-      items,
-      text,
-      pipelineVersion,
-      inputType: DraftInputType.text,
-    );
+    return Success<List<DraftItem>>(items);
+  }
+
+  /// Ghi danh sách khoản đã quyết định thành bản nháp — BR-01: đây là nơi
+  /// duy nhất trong luồng capture chạm `DraftRepository`, không gọi
+  /// `TransactionRepository.create`.
+  Future<Result<DraftView>> createDraft(
+    List<DraftItem> items,
+    String rawText,
+    String pipelineVersion, {
+    DraftInputType inputType = DraftInputType.text,
+    String? errorCode,
+    String? attachmentId,
+    DateTime? expiresAt,
+  }) => _drafts.createFromCapture(
+    items,
+    rawText,
+    pipelineVersion,
+    errorCode: errorCode,
+    inputType: inputType,
+    attachmentId: attachmentId,
+    expiresAt: expiresAt,
+  );
+
+  /// UC-01 chế độ A: parse → draft. Giữ nguyên chữ ký cũ cho UI/Test M0–M3.
+  Future<Result<DraftView>> call(String text) async {
+    final items = await buildItems(text);
+    return switch (items) {
+      Success(:final value) => createDraft(
+        value,
+        text,
+        pipelineVersion,
+        inputType: DraftInputType.text,
+      ),
+      Failure(:final code, :final message) => Failure<DraftView>(code, message),
+    };
   }
 }
