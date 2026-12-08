@@ -19,9 +19,11 @@ import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/capture/application/ai_capture.dart';
 import 'package:smartledger/features/capture/application/parse_capture.dart';
 import 'package:smartledger/features/capture/data/ai_client.dart';
+import 'package:smartledger/features/capture/data/speech_voice_recognizer.dart';
 import 'package:smartledger/features/capture/domain/ai_gateway.dart';
 import 'package:smartledger/features/capture/domain/ai_models.dart';
 import 'package:smartledger/features/capture/domain/text_parser.dart';
+import 'package:smartledger/features/capture/domain/voice_recognizer.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
 import 'package:smartledger/features/settings/application/ai_settings_controller.dart';
 import 'package:smartledger/features/settings/data/ai_settings_repository_impl.dart';
@@ -141,6 +143,13 @@ final draftCountProvider = FutureProvider<int>((ref) async {
           .length,
     _ => 0,
   };
+});
+
+/// FR-CAP-05: mic chỉ tồn tại ở data layer; test override bằng recognizer giả.
+final voiceRecognizerProvider = Provider<VoiceRecognizer>((ref) {
+  final recognizer = SpeechVoiceRecognizer();
+  ref.onDispose(recognizer.dispose);
+  return recognizer;
 });
 
 /// FR-SET-02: token ở secure storage, mode/URL ở CSDL — fake được trong test.

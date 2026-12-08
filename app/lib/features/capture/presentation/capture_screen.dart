@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/core/result.dart';
+import 'package:smartledger/core/widgets/ai_mode_indicator.dart';
+import 'package:smartledger/features/capture/domain/voice_recognizer.dart';
+import 'package:smartledger/features/draft/domain/draft.dart';
+import 'package:smartledger/features/settings/domain/ai_settings.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
 
 /// Màn Nhập thông minh §10.3 — một ô nhập, gửi bằng Enter, skeleton trong lúc
-/// chờ, chỉ báo chế độ A. Mọi kết quả là bản nháp (BR-01), không ghi DB.
+/// chờ, chỉ báo A/B trung thực. Mọi kết quả là bản nháp (BR-01), không ghi DB.
 class CaptureScreen extends ConsumerStatefulWidget {
   const CaptureScreen({super.key});
 
@@ -16,11 +22,17 @@ class CaptureScreen extends ConsumerStatefulWidget {
 
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   final _controller = TextEditingController();
+  final _focusNode = FocusNode();
+  StreamSubscription<Result<String>>? _voiceSub;
   bool _busy = false;
+  bool _listening = false;
+  DraftInputType _inputType = DraftInputType.text;
 
   @override
   void dispose() {
+    _voiceSub?.cancel();
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -28,21 +40,82 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     final text = raw.trim();
     if (text.isEmpty || _busy) return;
     setState(() => _busy = true);
-    final result = await ref.read(parseCaptureProvider).call(text);
+    final recognizer = ref.read(voiceRecognizerProvider);
+    if (recognizer.isListening) await recognizer.stop();
+    final result = await ref
+        .read(aiCaptureProvider)
+        .call(text, inputType: _inputType);
     if (!mounted) return;
-    setState(() => _busy = false);
+    setState(() {
+      _busy = false;
+      _listening = false;
+      _inputType = DraftInputType.text;
+    });
+    // ScaffoldMessenger sống ở gốc MaterialApp, không bị mất khi đổi route.
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
     switch (result) {
       case Success(:final value):
         context.go('/capture/review/${value.id}');
+        // FR-CAP-10: fallback là snackbar nhẹ, không hộp thoại lỗi.
+        if (value.flags.contains('ai_fallback')) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.captureFallback)));
+        }
       case Failure(:final message):
-        // FR-CAP-10: AI lỗi → form thủ công kèm nội dung gốc, không hộp thoại lỗi.
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message ?? AppLocalizations.of(context).captureError),
-          ),
-        );
+        // FR-CAP-10: lỗi parser → form thủ công kèm nội dung gốc.
         context.go('/transactions/new', extra: text);
+        messenger.showSnackBar(
+          SnackBar(content: Text(message ?? l10n.captureError)),
+        );
     }
+  }
+
+  void _voiceFailure(String code) {
+    _voiceSub?.cancel();
+    if (!mounted) return;
+    setState(() => _listening = false);
+    final l10n = AppLocalizations.of(context);
+    final message = switch (code) {
+      VoiceFailure.permissionDenied => l10n.captureVoiceDenied,
+      VoiceFailure.unavailable => l10n.captureVoiceUnavailable,
+      _ => l10n.captureVoiceError,
+    };
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+    _focusNode.requestFocus();
+  }
+
+  Future<void> _toggleVoice() async {
+    final recognizer = ref.read(voiceRecognizerProvider);
+    if (!recognizer.available) return;
+    if (recognizer.isListening) {
+      await recognizer.stop();
+      if (mounted) setState(() => _listening = false);
+      return;
+    }
+    setState(() => _listening = true);
+    _voiceSub?.cancel();
+    _voiceSub = recognizer
+        .start(locale: 'vi_VN')
+        .listen(
+          (event) {
+            if (!mounted) return;
+            switch (event) {
+              case Success(:final value):
+                setState(() {
+                  _controller.text = value;
+                  _inputType = DraftInputType.voice;
+                });
+              case Failure(:final code):
+                _voiceFailure(code);
+            }
+          },
+          onError: (_) => _voiceFailure(VoiceFailure.error),
+          onDone: () {
+            if (mounted) setState(() => _listening = false);
+          },
+        );
   }
 
   Widget _chip(String label, String text) {
@@ -55,21 +128,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final mode = ref.watch(aiSettingsProvider).value?.mode ?? AiMode.a;
+    final health = ref.watch(aiHealthProvider).value;
+    final recognizer = ref.read(voiceRecognizerProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.captureTitle),
         actions: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Center(
-              child: Row(
-                children: [
-                  const Icon(Icons.bolt, size: 16),
-                  const SizedBox(width: 4),
-                  Text(l10n.captureModeA),
-                ],
-              ),
-            ),
+          AiModeIndicator(
+            mode: mode,
+            health: health,
+            onTap: () => context.go('/settings/ai'),
           ),
         ],
       ),
@@ -79,17 +148,36 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                key: const Key('capture-input'),
-                controller: _controller,
-                autofocus: true,
-                maxLines: 2,
-                decoration: InputDecoration(
-                  hintText: l10n.captureHint,
-                  prefixIcon: const Icon(Icons.edit_note),
-                  border: const OutlineInputBorder(),
-                ),
-                onSubmitted: _submit,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      key: const Key('capture-input'),
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      autofocus: true,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        hintText: l10n.captureHint,
+                        prefixIcon: const Icon(Icons.edit_note),
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (_) => _inputType = DraftInputType.text,
+                      onSubmitted: _submit,
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('capture-voice'),
+                    icon: Icon(_listening ? Icons.stop : Icons.mic),
+                    tooltip: !recognizer.available
+                        ? l10n.captureVoiceUnavailable
+                        : _listening
+                        ? l10n.captureVoiceStop
+                        : l10n.captureVoice,
+                    onPressed: recognizer.available ? _toggleVoice : null,
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               Wrap(
@@ -110,6 +198,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
               if (_busy) ...[
                 const SizedBox(height: 24),
                 Wrap(
+                  key: const Key('capture-loading'),
                   spacing: 12,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [

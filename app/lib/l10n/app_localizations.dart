@@ -472,6 +472,54 @@ abstract class AppLocalizations {
   /// **'Chế độ cơ bản'**
   String get captureModeA;
 
+  /// No description provided for @aiModeIndicatorB.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI (máy tính)'**
+  String get aiModeIndicatorB;
+
+  /// No description provided for @aiModeIndicatorError.
+  ///
+  /// In vi, this message translates to:
+  /// **'AI (lỗi)'**
+  String get aiModeIndicatorError;
+
+  /// No description provided for @captureVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập bằng giọng nói'**
+  String get captureVoice;
+
+  /// No description provided for @captureVoiceStop.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng ghi âm'**
+  String get captureVoiceStop;
+
+  /// No description provided for @captureVoiceDenied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần cấp quyền micro để nhập bằng giọng nói.'**
+  String get captureVoiceDenied;
+
+  /// No description provided for @captureVoiceUnavailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị này không hỗ trợ nhập bằng giọng nói.'**
+  String get captureVoiceUnavailable;
+
+  /// No description provided for @captureVoiceError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nhận được giọng nói — hãy nhập tay.'**
+  String get captureVoiceError;
+
+  /// No description provided for @captureFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang dùng chế độ cơ bản.'**
+  String get captureFallback;
+
   /// No description provided for @captureParsing.
   ///
   /// In vi, this message translates to:

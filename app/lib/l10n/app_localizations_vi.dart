@@ -201,6 +201,32 @@ class AppLocalizationsVi extends AppLocalizations {
   String get captureModeA => 'Chế độ cơ bản';
 
   @override
+  String get aiModeIndicatorB => 'AI (máy tính)';
+
+  @override
+  String get aiModeIndicatorError => 'AI (lỗi)';
+
+  @override
+  String get captureVoice => 'Nhập bằng giọng nói';
+
+  @override
+  String get captureVoiceStop => 'Dừng ghi âm';
+
+  @override
+  String get captureVoiceDenied =>
+      'Cần cấp quyền micro để nhập bằng giọng nói.';
+
+  @override
+  String get captureVoiceUnavailable =>
+      'Thiết bị này không hỗ trợ nhập bằng giọng nói.';
+
+  @override
+  String get captureVoiceError => 'Không nhận được giọng nói — hãy nhập tay.';
+
+  @override
+  String get captureFallback => 'Đang dùng chế độ cơ bản.';
+
+  @override
   String get captureParsing => 'Đang tạo bản nháp…';
 
   @override
