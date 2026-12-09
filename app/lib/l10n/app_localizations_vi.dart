@@ -227,6 +227,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get captureFallback => 'Đang dùng chế độ cơ bản.';
 
   @override
+  String get captureImage => 'Chụp ảnh hóa đơn';
+
+  @override
+  String get captureGallery => 'Chọn ảnh hóa đơn';
+
+  @override
+  String get captureImageUnreadable => 'Ảnh khó đọc';
+
+  @override
+  String get captureImageRetry => 'Chụp lại';
+
+  @override
+  String get captureImageManual => 'Nhập tay';
+
+  @override
   String get captureParsing => 'Đang tạo bản nháp…';
 
   @override

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/core/widgets/ai_mode_indicator.dart';
+import 'package:smartledger/features/capture/domain/image_picker_service.dart';
 import 'package:smartledger/features/capture/domain/voice_recognizer.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
 import 'package:smartledger/features/settings/domain/ai_settings.dart';
@@ -68,6 +69,69 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           SnackBar(content: Text(message ?? l10n.captureError)),
         );
     }
+  }
+
+  Future<void> _pickImage(ImagePickSource source) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picked = await ref.read(imagePickerServiceProvider).pick(source);
+    if (!mounted) return;
+    if (picked == null) {
+      setState(() => _busy = false);
+      return; // Người dùng huỷ chọn ảnh.
+    }
+    if (picked case Failure(:final message)) {
+      setState(() => _busy = false);
+      messenger.showSnackBar(
+        SnackBar(content: Text(message ?? l10n.captureError)),
+      );
+      return;
+    }
+    final image = (picked as Success<PickedImage>).value;
+    final result = await ref
+        .read(imageCaptureProvider)
+        .call(image, timezone: DateTime.now().timeZoneName);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case Success(:final value):
+        context.go('/capture/review/${value.id}');
+      case Failure(:final code, :final message):
+        if (code == FailureCode.imageUnreadable) {
+          _showImageRetry(l10n);
+        } else {
+          messenger.showSnackBar(
+            SnackBar(content: Text(message ?? l10n.captureError)),
+          );
+        }
+    }
+  }
+
+  void _showImageRetry(AppLocalizations l10n) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.captureImageUnreadable),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _pickImage(ImagePickSource.camera);
+            },
+            child: Text(l10n.captureImageRetry),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _focusNode.requestFocus();
+            },
+            child: Text(l10n.captureImageManual),
+          ),
+        ],
+      ),
+    );
   }
 
   void _voiceFailure(String code) {
@@ -176,6 +240,25 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
                         ? l10n.captureVoiceStop
                         : l10n.captureVoice,
                     onPressed: recognizer.available ? _toggleVoice : null,
+                  ),
+                  if (Theme.of(context).platform ==
+                          TargetPlatform.android ||
+                      Theme.of(context).platform == TargetPlatform.iOS)
+                    IconButton(
+                      key: const Key('capture-camera'),
+                      icon: const Icon(Icons.camera_alt),
+                      tooltip: l10n.captureImage,
+                      onPressed: _busy
+                          ? null
+                          : () => _pickImage(ImagePickSource.camera),
+                    ),
+                  IconButton(
+                    key: const Key('capture-gallery'),
+                    icon: const Icon(Icons.photo_library),
+                    tooltip: l10n.captureGallery,
+                    onPressed: _busy
+                        ? null
+                        : () => _pickImage(ImagePickSource.gallery),
                   ),
                 ],
               ),

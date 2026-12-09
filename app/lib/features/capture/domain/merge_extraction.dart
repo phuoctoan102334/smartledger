@@ -4,6 +4,7 @@
 
 import 'package:smartledger/features/capture/domain/ai_models.dart';
 import 'package:smartledger/features/capture/domain/amount_parser.dart';
+import 'package:smartledger/features/draft/domain/draft.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
 
 /// Một khoản trước khi lưu draft — `amount == null` nghĩa là chưa có số.
@@ -43,6 +44,38 @@ class MergedExtraction {
 
   /// Hợp của cờ từng khoản — để application ghi vào `flags` của draft.
   final Set<String> flags;
+}
+
+/// Đề xuất AI → ứng viên hợp nhất ([nowUtc] dùng khi AI không trả ngày).
+ExtractionCandidate candidateFromAi(
+  AiItem item, {
+  required DateTime nowUtc,
+}) => ExtractionCandidate(
+  type: item.type == 'income' ? TxnType.income : TxnType.expense,
+  amount: item.amount,
+  occurredAt: item.occurredAt ?? nowUtc,
+  categoryId: item.categoryId,
+  merchant: item.merchant,
+  note: item.note,
+  confidence: item.confidence,
+  flags: item.flags.toSet(),
+);
+
+/// Ứng viên → `DraftItem` (mọi kết quả AI vẫn là bản nháp, BR-01/BR-02).
+DraftItem draftItemFromCandidate(ExtractionCandidate item) {
+  final flags = <String>{...item.flags};
+  if (item.amount == null) flags.add('no_amount');
+  return DraftItem(
+    type: item.type,
+    amount: item.amount ?? 0,
+    occurredAt: item.occurredAt.toUtc(),
+    walletId: item.walletId,
+    categoryId: item.categoryId,
+    merchant: item.merchant,
+    note: item.note,
+    confidence: item.confidence,
+    flags: flags,
+  );
 }
 
 String _normalizeEvidence(String text) =>

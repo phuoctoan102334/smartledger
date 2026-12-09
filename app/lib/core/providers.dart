@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:smartledger/core/attachments/attachment_cleaner.dart';
+import 'package:smartledger/core/attachments/attachment_repository.dart';
+import 'package:smartledger/core/attachments/attachment_repository_impl.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/features/budget/data/budget_repository_impl.dart';
@@ -17,11 +20,15 @@ import 'package:smartledger/features/wallet/data/wallet_repository_impl.dart';
 import 'package:smartledger/features/wallet/domain/wallet_repository.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/capture/application/ai_capture.dart';
+import 'package:smartledger/features/capture/application/image_capture.dart';
 import 'package:smartledger/features/capture/application/parse_capture.dart';
 import 'package:smartledger/features/capture/data/ai_client.dart';
+import 'package:smartledger/features/capture/data/image_picker_service_impl.dart';
+import 'package:smartledger/features/capture/data/image_preparer.dart';
 import 'package:smartledger/features/capture/data/speech_voice_recognizer.dart';
 import 'package:smartledger/features/capture/domain/ai_gateway.dart';
 import 'package:smartledger/features/capture/domain/ai_models.dart';
+import 'package:smartledger/features/capture/domain/image_picker_service.dart';
 import 'package:smartledger/features/capture/domain/text_parser.dart';
 import 'package:smartledger/features/capture/domain/voice_recognizer.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
@@ -77,11 +84,33 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   );
 });
 
+/// BR-13: ảnh nguồn nằm ở bảng `attachments` + file, không nằm trong CSDL AI.
+final attachmentRepositoryProvider = Provider<AttachmentRepository>((ref) {
+  return AttachmentRepositoryImpl(
+    ref.watch(appDatabaseProvider),
+    ref.watch(clockProvider),
+  );
+});
+
+final attachmentCleanerProvider = Provider<AttachmentCleaner>((ref) {
+  return AttachmentCleaner(ref.watch(attachmentRepositoryProvider));
+});
+
 final draftRepositoryProvider = Provider<DraftRepository>((ref) {
   return DraftRepositoryImpl(
     ref.watch(appDatabaseProvider),
     clock: ref.watch(clockProvider),
+    cleaner: ref.watch(attachmentCleanerProvider),
   );
+});
+
+/// FR-CAP-06: plugin chỉ ở data layer; test inject picker/preparer giả.
+final imagePickerServiceProvider = Provider<ImagePickerService>((ref) {
+  return ImagePickerServiceImpl();
+});
+
+final imagePreparerProvider = Provider<ImagePreparer>((ref) {
+  return const ImagePreparer();
 });
 
 /// FR-BUD-01: kho ngân sách dùng chung cho màn hình ngân sách và cảnh báo.
@@ -125,6 +154,20 @@ final aiCaptureProvider = Provider<AiCapture>((ref) {
     gateway: ref.watch(aiGatewayProvider),
     categories: ref.watch(categoryRepositoryProvider),
     transactions: ref.watch(transactionRepositoryProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
+/// FR-CAP-06: ảnh → OCR → bản nháp. Không tự ghi `transactions` (BR-01).
+final imageCaptureProvider = Provider<ImageCapture>((ref) {
+  return ImageCapture(
+    preparer: ref.watch(imagePreparerProvider),
+    attachments: ref.watch(attachmentRepositoryProvider),
+    settings: ref.watch(aiSettingsRepositoryProvider),
+    gateway: ref.watch(aiGatewayProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    transactions: ref.watch(transactionRepositoryProvider),
+    parse: ref.watch(parseCaptureProvider),
     clock: ref.watch(clockProvider),
   );
 });

@@ -156,7 +156,7 @@ class AiCapture {
       allowedCategoryIds: categoryIds,
     );
     final items = <DraftItem>[
-      for (final item in merged.items) _draftItem(item),
+      for (final item in merged.items) draftItemFromCandidate(item),
     ];
     if (items.isNotEmpty && merged.flags.isNotEmpty) {
       items[0] = _withFlags(items[0], merged.flags);
@@ -183,22 +183,6 @@ class AiCapture {
     confidence: item.confidence,
     flags: item.flags,
   );
-
-  DraftItem _draftItem(ExtractionCandidate item) {
-    final flags = <String>{...item.flags};
-    if (item.amount == null) flags.add('no_amount');
-    return DraftItem(
-      type: item.type,
-      amount: item.amount ?? 0,
-      occurredAt: item.occurredAt.toUtc(),
-      walletId: item.walletId,
-      categoryId: item.categoryId,
-      merchant: item.merchant,
-      note: item.note,
-      confidence: item.confidence,
-      flags: flags,
-    );
-  }
 
   DraftItem _withFlags(DraftItem item, Set<String> extra) => DraftItem(
     type: item.type,

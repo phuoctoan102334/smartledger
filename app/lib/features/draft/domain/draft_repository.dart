@@ -30,6 +30,9 @@ abstract interface class DraftRepository {
 
   Future<Result<void>> markConfirmed(String id, String transactionId);
 
+  /// BR-13: xoá ảnh nguồn và bỏ liên kết khỏi bản nháp (best-effort).
+  Future<Result<void>> clearAttachment(String id);
+
   /// Ghi lại việc người dùng sửa một trường để phục vụ thống kê chất lượng.
   Future<Result<void>> recordEdit(
     String draftId,

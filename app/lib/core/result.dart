@@ -52,4 +52,7 @@ abstract final class FailureCode {
 
   /// 415 — định dạng ảnh không được hỗ trợ.
   static const unsupportedMedia = 'unsupportedMedia';
+
+  /// 422 — ảnh đọc được nhưng không trích xuất được nội dung hóa đơn.
+  static const imageUnreadable = 'imageUnreadable';
 }

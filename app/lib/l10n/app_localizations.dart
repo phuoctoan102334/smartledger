@@ -520,6 +520,36 @@ abstract class AppLocalizations {
   /// **'Đang dùng chế độ cơ bản.'**
   String get captureFallback;
 
+  /// No description provided for @captureImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp ảnh hóa đơn'**
+  String get captureImage;
+
+  /// No description provided for @captureGallery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ảnh hóa đơn'**
+  String get captureGallery;
+
+  /// No description provided for @captureImageUnreadable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh khó đọc'**
+  String get captureImageUnreadable;
+
+  /// No description provided for @captureImageRetry.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chụp lại'**
+  String get captureImageRetry;
+
+  /// No description provided for @captureImageManual.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tay'**
+  String get captureImageManual;
+
   /// No description provided for @captureParsing.
   ///
   /// In vi, this message translates to:

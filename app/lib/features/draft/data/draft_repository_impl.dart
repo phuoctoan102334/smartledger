@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:smartledger/core/attachments/attachment_cleaner.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
@@ -10,11 +11,16 @@ import 'package:smartledger/features/draft/domain/draft_repository.dart';
 import 'package:uuid/uuid.dart';
 
 class DraftRepositoryImpl implements DraftRepository {
-  DraftRepositoryImpl(this._db, {Clock? clock})
-    : _clock = clock ?? const SystemClock();
+  DraftRepositoryImpl(
+    this._db, {
+    Clock? clock,
+    AttachmentCleaner? cleaner,
+  }) : _clock = clock ?? const SystemClock(),
+       _cleaner = cleaner;
 
   final AppDatabase _db;
   final Clock _clock;
+  final AttachmentCleaner? _cleaner;
 
   /// FR-DRF-04: bản nháp sống 30 ngày kể từ lúc tạo.
   static const defaultExpiry = Duration(days: 30);
@@ -175,6 +181,7 @@ class DraftRepositoryImpl implements DraftRepository {
         return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
       }
       await _event(id, 'confirmed', after: transactionId);
+      await _cleanAttachment(id);
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không cập nhật được bản nháp.', e);
@@ -202,6 +209,36 @@ class DraftRepositoryImpl implements DraftRepository {
     }
   }
 
+  @override
+  Future<Result<void>> clearAttachment(String id) async {
+    try {
+      await _cleanAttachment(id);
+      return const Success(null);
+    } catch (_) {
+      // Dọn ảnh là best-effort: lỗi xoá file không làm fail bản nháp.
+      return const Success(null);
+    }
+  }
+
+  Future<void> _cleanAttachment(String id) async {
+    final cleaner = _cleaner;
+    if (cleaner == null) return;
+    final current = await byId(id);
+    final attachmentId = switch (current) {
+      Success(:final value) => value.attachmentId,
+      _ => null,
+    };
+    if (attachmentId == null || attachmentId.isEmpty) return;
+    await cleaner.clean(attachmentId);
+    await (_db.transactionDrafts.update()..where((t) => t.id.equals(id)))
+        .write(
+          sql.TransactionDraftsCompanion(
+            attachmentId: const Value(null),
+            updatedAt: Value(_nowMs),
+          ),
+        );
+  }
+
   Future<Result<void>> _setStatus(
     String id,
     DraftStatus status, {
@@ -223,6 +260,7 @@ class DraftRepositoryImpl implements DraftRepository {
         return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
       }
       await _event(id, event);
+      await _cleanAttachment(id);
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không cập nhật được bản nháp.', e);

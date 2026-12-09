@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:smartledger/core/attachments/attachment.dart';
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/category/domain/category.dart';
@@ -167,6 +170,10 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
     final large = flags.contains('large_amount');
     final needsReview =
         flags.contains('needs_review') || flags.contains('no_amount');
+    final attachmentId = draft.attachmentId;
+    final attachmentFuture = attachmentId == null
+        ? null
+        : ref.read(attachmentRepositoryProvider).byId(attachmentId);
 
     return FutureBuilder<List<Result<dynamic>>>(
       future: _optionsFuture,
@@ -186,6 +193,33 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Text(draft.rawText, style: Theme.of(context).textTheme.bodySmall),
+            if (attachmentFuture != null) ...[
+              const SizedBox(height: 12),
+              FutureBuilder<Result<Attachment?>>(
+                future: attachmentFuture,
+                builder: (context, attachmentSnapshot) {
+                  final result = attachmentSnapshot.data;
+                  if (result is! Success<Attachment?>) {
+                    return const SizedBox.shrink();
+                  }
+                  final path = result.value?.localPath;
+                  if (path == null || !File(path).existsSync()) {
+                    // Ảnh đã bị dọn hoặc file mất — ẩn khung, không crash.
+                    return const SizedBox.shrink();
+                  }
+                  return SizedBox(
+                    height: 220,
+                    child: InteractiveViewer(
+                      child: Image.file(
+                        File(path),
+                        key: const Key('draft-image'),
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
             const SizedBox(height: 12),
             SegmentedButton<TxnType>(
               segments: [

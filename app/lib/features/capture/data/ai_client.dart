@@ -115,6 +115,7 @@ class AiClient implements AiGateway {
     401 => FailureCode.unauthorized,
     413 => FailureCode.payloadTooLarge,
     415 => FailureCode.unsupportedMedia,
+    422 => FailureCode.imageUnreadable,
     503 => FailureCode.aiUnavailable,
     504 => FailureCode.timeout,
     _ => FailureCode.network,
@@ -126,6 +127,7 @@ class AiClient implements AiGateway {
     FailureCode.unauthorized => 'Không thể xác thực với dịch vụ AI.',
     FailureCode.payloadTooLarge => 'Ảnh quá lớn.',
     FailureCode.unsupportedMedia => 'Định dạng ảnh không được hỗ trợ.',
+    FailureCode.imageUnreadable => 'Ảnh khó đọc, hãy chụp lại hoặc nhập tay.',
     FailureCode.aiInvalidResponse => 'Dịch vụ AI trả dữ liệu không hợp lệ.',
     _ => 'Không thể kết nối tới dịch vụ AI.',
   };
@@ -152,6 +154,7 @@ class AiClient implements AiGateway {
             'unauthorized' => FailureCode.unauthorized,
             'payload_too_large' => FailureCode.payloadTooLarge,
             'unsupported_media' => FailureCode.unsupportedMedia,
+            'image_unreadable' => FailureCode.imageUnreadable,
             'timeout' => FailureCode.timeout,
             _ => _statusToCode(status),
           };
