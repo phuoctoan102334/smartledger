@@ -15,6 +15,9 @@ $wt = Join-Path $parent "smartledger-$Name-wt"
 if ($Remove) {
     if (Test-Path -LiteralPath $wt) {
         git worktree remove -- $wt
+        if ($LASTEXITCODE -ne 0) {
+            throw "Cannot remove worktree (uncommitted or generated files). Clean it first: $wt"
+        }
         Write-Host "Removed worktree: $wt"
     }
     else {
