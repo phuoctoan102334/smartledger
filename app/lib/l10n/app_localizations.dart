@@ -724,6 +724,102 @@ abstract class AppLocalizations {
   /// **'Đã bỏ'**
   String get draftStatusDiscarded;
 
+  /// No description provided for @draftsSelectMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn bản nháp'**
+  String get draftsSelectMode;
+
+  /// No description provided for @draftsExitSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát chế độ chọn'**
+  String get draftsExitSelection;
+
+  /// No description provided for @draftsSelectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả bản nháp chờ xác nhận'**
+  String get draftsSelectAll;
+
+  /// No description provided for @draftsSaveAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu tất cả'**
+  String get draftsSaveAll;
+
+  /// No description provided for @draftsDiscardAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tất cả'**
+  String get draftsDiscardAll;
+
+  /// No description provided for @draftsDiscardAllTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ các bản nháp đã chọn?'**
+  String get draftsDiscardAllTitle;
+
+  /// No description provided for @draftsDiscardAllConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ {count} bản nháp đã chọn? Thao tác này không thể hoàn tác.'**
+  String draftsDiscardAllConfirm(int count);
+
+  /// No description provided for @draftsCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get draftsCancel;
+
+  /// No description provided for @draftsConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get draftsConfirm;
+
+  /// No description provided for @draftsSelectedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count}'**
+  String draftsSelectedCount(int count);
+
+  /// No description provided for @draftsBulkSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {saved}, bỏ qua {skipped}, lỗi {failed}'**
+  String draftsBulkSummary(int saved, int skipped, int failed);
+
+  /// No description provided for @draftsBulkDiscarded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ {count} bản nháp'**
+  String draftsBulkDiscarded(int count);
+
+  /// No description provided for @draftsExpiresAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn vào {date}'**
+  String draftsExpiresAt(String date);
+
+  /// No description provided for @draftsInputTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản'**
+  String get draftsInputTypeText;
+
+  /// No description provided for @draftsInputTypeVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng nói'**
+  String get draftsInputTypeVoice;
+
+  /// No description provided for @draftsInputTypeImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình ảnh'**
+  String get draftsInputTypeImage;
+
   /// No description provided for @reviewNeedsReviewWarning.
   ///
   /// In vi, this message translates to:

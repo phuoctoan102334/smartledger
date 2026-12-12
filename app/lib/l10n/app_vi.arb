@@ -104,6 +104,49 @@
   "draftStatusFailed": "Lỗi",
   "draftStatusConfirmed": "Đã lưu",
   "draftStatusDiscarded": "Đã bỏ",
+  "draftsSelectMode": "Chọn bản nháp",
+  "draftsExitSelection": "Thoát chế độ chọn",
+  "draftsSelectAll": "Chọn tất cả bản nháp chờ xác nhận",
+  "draftsSaveAll": "Lưu tất cả",
+  "draftsDiscardAll": "Bỏ tất cả",
+  "draftsDiscardAllTitle": "Bỏ các bản nháp đã chọn?",
+  "draftsDiscardAllConfirm": "Bỏ {count} bản nháp đã chọn? Thao tác này không thể hoàn tác.",
+  "@draftsDiscardAllConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsCancel": "Huỷ",
+  "draftsConfirm": "Đồng ý",
+  "draftsSelectedCount": "Đã chọn {count}",
+  "@draftsSelectedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsBulkSummary": "Đã lưu {saved}, bỏ qua {skipped}, lỗi {failed}",
+  "@draftsBulkSummary": {
+    "placeholders": {
+      "saved": {"type": "int"},
+      "skipped": {"type": "int"},
+      "failed": {"type": "int"}
+    }
+  },
+  "draftsBulkDiscarded": "Đã bỏ {count} bản nháp",
+  "@draftsBulkDiscarded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsExpiresAt": "Hết hạn vào {date}",
+  "@draftsExpiresAt": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "draftsInputTypeText": "Văn bản",
+  "draftsInputTypeVoice": "Giọng nói",
+  "draftsInputTypeImage": "Hình ảnh",
   "reviewNeedsReviewWarning": "Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu",
   "navDashboard": "Tổng quan",
   "dashboardTitle": "Tổng quan",

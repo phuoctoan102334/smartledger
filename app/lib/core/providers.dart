@@ -11,6 +11,7 @@ import 'package:smartledger/features/category/data/category_repository_impl.dart
 import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
+import 'package:smartledger/features/draft/application/bulk_confirm.dart';
 import 'package:smartledger/features/draft/data/draft_repository_impl.dart';
 import 'package:smartledger/features/draft/domain/confirm_draft.dart';
 import 'package:smartledger/features/draft/domain/draft_repository.dart';
@@ -129,6 +130,14 @@ final confirmDraftProvider = Provider<ConfirmDraft>((ref) {
   );
 });
 
+/// FR-DRF-03/UC-04: lưu hàng loạt - vẫn đi qua [confirmDraftProvider] (BR-01).
+final bulkConfirmProvider = Provider<BulkConfirm>((ref) {
+  return BulkConfirm(
+    ref.watch(draftRepositoryProvider),
+    ref.watch(confirmDraftProvider),
+  );
+});
+
 /// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng.
 final categoryResolverProvider = Provider<CategoryResolver>((ref) {
   return CategoryResolverImpl(ref.watch(appDatabaseProvider));
@@ -173,8 +182,12 @@ final imageCaptureProvider = Provider<ImageCapture>((ref) {
 });
 
 /// Huy hiệu số bản nháp chờ xác nhận trên tab Hộp bản nháp.
+/// FR-DRF-04: dọn bản nháp hết hạn trước khi đếm để huy hiệu không còn tính
+/// các bản nháp đã bị purge.
 final draftCountProvider = FutureProvider<int>((ref) async {
-  final list = await ref.watch(draftRepositoryProvider).list();
+  final repository = ref.watch(draftRepositoryProvider);
+  await repository.purgeExpired();
+  final list = await repository.list();
   return switch (list) {
     Success(:final value) =>
       value

@@ -329,6 +329,64 @@ class AppLocalizationsVi extends AppLocalizations {
   String get draftStatusDiscarded => 'Đã bỏ';
 
   @override
+  String get draftsSelectMode => 'Chọn bản nháp';
+
+  @override
+  String get draftsExitSelection => 'Thoát chế độ chọn';
+
+  @override
+  String get draftsSelectAll => 'Chọn tất cả bản nháp chờ xác nhận';
+
+  @override
+  String get draftsSaveAll => 'Lưu tất cả';
+
+  @override
+  String get draftsDiscardAll => 'Bỏ tất cả';
+
+  @override
+  String get draftsDiscardAllTitle => 'Bỏ các bản nháp đã chọn?';
+
+  @override
+  String draftsDiscardAllConfirm(int count) {
+    return 'Bỏ $count bản nháp đã chọn? Thao tác này không thể hoàn tác.';
+  }
+
+  @override
+  String get draftsCancel => 'Huỷ';
+
+  @override
+  String get draftsConfirm => 'Đồng ý';
+
+  @override
+  String draftsSelectedCount(int count) {
+    return 'Đã chọn $count';
+  }
+
+  @override
+  String draftsBulkSummary(int saved, int skipped, int failed) {
+    return 'Đã lưu $saved, bỏ qua $skipped, lỗi $failed';
+  }
+
+  @override
+  String draftsBulkDiscarded(int count) {
+    return 'Đã bỏ $count bản nháp';
+  }
+
+  @override
+  String draftsExpiresAt(String date) {
+    return 'Hết hạn vào $date';
+  }
+
+  @override
+  String get draftsInputTypeText => 'Văn bản';
+
+  @override
+  String get draftsInputTypeVoice => 'Giọng nói';
+
+  @override
+  String get draftsInputTypeImage => 'Hình ảnh';
+
+  @override
   String get reviewNeedsReviewWarning =>
       'Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu';
 

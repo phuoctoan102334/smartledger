@@ -119,6 +119,48 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
     context.go('/drafts');
   }
 
+  Widget _inputInfo(DraftView draft) {
+    final icon = switch (draft.inputType) {
+      DraftInputType.text => Icons.text_fields,
+      DraftInputType.voice => Icons.mic,
+      DraftInputType.image => Icons.image,
+    };
+    final label = switch (draft.inputType) {
+      DraftInputType.text => AppLocalizations.of(context).draftsInputTypeText,
+      DraftInputType.voice => AppLocalizations.of(context).draftsInputTypeVoice,
+      DraftInputType.image => AppLocalizations.of(context).draftsInputTypeImage,
+    };
+    final inputKey = Key('draft-input-type-${draft.inputType.dbValue}');
+    return Row(
+      children: [
+        Icon(icon, key: inputKey),
+        const SizedBox(width: 8),
+        Text(label),
+      ],
+    );
+  }
+
+  Widget _expiresInfo(DraftView draft) {
+    if (draft.expiresAt == null) return const SizedBox.shrink();
+    final now = ref.read(clockProvider).now().toLocal();
+    final diff = draft.expiresAt!.toLocal().difference(now);
+    if (diff.inDays < 3 && diff.inDays >= 0) {
+      final dateStr = DateFormat('dd/MM/yyyy', 'vi').format(draft.expiresAt!.toLocal());
+      return Row(
+        children: [
+          Icon(Icons.warning_amber, size: 14, color: Colors.orange),
+          const SizedBox(width: 4),
+          Text(
+            AppLocalizations.of(context).draftsExpiresAt(dateStr),
+            key: const Key('draft-expiry'),
+            style: TextStyle(color: Colors.orange),
+          ),
+        ],
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   Widget _confidence(AppLocalizations l10n, String? value) {
     final score = value == null ? 0.0 : (double.tryParse(value) ?? 0.0);
     final low = score < 0.9;
@@ -192,6 +234,11 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [_inputInfo(draft), _expiresInfo(draft)],
+            ),
             Text(draft.rawText, style: Theme.of(context).textTheme.bodySmall),
             if (attachmentFuture != null) ...[
               const SizedBox(height: 12),
@@ -292,6 +339,12 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
                 ),
                 for (final c in categories)
                   DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+                if (_categoryId != null &&
+                    !categories.any((c) => c.id == _categoryId))
+                  DropdownMenuItem<String?>(
+                    value: _categoryId,
+                    child: Text(l10n.reviewCategoryAuto),
+                  ),
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
@@ -302,6 +355,12 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
               items: [
                 for (final w in wallets)
                   DropdownMenuItem<String?>(value: w.id, child: Text(w.name)),
+                if (_walletId != null &&
+                    !wallets.any((w) => w.id == _walletId))
+                  DropdownMenuItem<String?>(
+                    value: _walletId,
+                    child: Text(l10n.reviewWallet),
+                  ),
               ],
               onChanged: (v) => setState(() => _walletId = v),
             ),
