@@ -76,6 +76,30 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
   Future<void> _save({bool again = false}) async {
     final draft = _draft;
     if (draft == null || _saving) return;
+    // BR-04: khoản > 50 triệu bắt xác nhận lần 2 trước khi ghi.
+    if (_editedItem().amount > 50000000) {
+      final l10n = AppLocalizations.of(context);
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.br04ConfirmTitle),
+          content: Text(l10n.br04ConfirmBody),
+          actions: [
+            TextButton(
+              key: const Key('br04-cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.draftsCancel),
+            ),
+            FilledButton(
+              key: const Key('br04-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.draftsConfirm),
+            ),
+          ],
+        ),
+      );
+      if (agreed != true) return;
+    }
     setState(() => _saving = true);
     try {
       final result = await ref

@@ -118,6 +118,8 @@
   },
   "draftsCancel": "Huỷ",
   "draftsConfirm": "Đồng ý",
+  "br04ConfirmTitle": "Xác nhận khoản tiền lớn?",
+  "br04ConfirmBody": "Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?",
   "draftsSelectedCount": "Đã chọn {count}",
   "@draftsSelectedCount": {
     "placeholders": {

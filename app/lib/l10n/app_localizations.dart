@@ -778,6 +778,18 @@ abstract class AppLocalizations {
   /// **'Đồng ý'**
   String get draftsConfirm;
 
+  /// No description provided for @br04ConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận khoản tiền lớn?'**
+  String get br04ConfirmTitle;
+
+  /// No description provided for @br04ConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?'**
+  String get br04ConfirmBody;
+
   /// No description provided for @draftsSelectedCount.
   ///
   /// In vi, this message translates to:

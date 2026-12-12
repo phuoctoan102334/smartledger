@@ -153,6 +153,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     if (_amount <= 0) {
       ScaffoldMessenger.of(
         context,
@@ -164,6 +165,29 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.noWallet)));
       return;
+    }
+    // BR-04: khoản > 50 triệu bắt xác nhận lần 2 trước khi ghi.
+    if (_amount > 50000000) {
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.br04ConfirmTitle),
+          content: Text(l10n.br04ConfirmBody),
+          actions: [
+            TextButton(
+              key: const Key('br04-cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.draftsCancel),
+            ),
+            FilledButton(
+              key: const Key('br04-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.draftsConfirm),
+            ),
+          ],
+        ),
+      );
+      if (agreed != true) return;
     }
 
     // Ngày lấy theo ô chọn; giờ giữ nguyên của bản ghi (sửa) hoặc 12:00 (thêm)
@@ -192,9 +216,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     );
     final error = input.validate();
     if (error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
+      messenger.showSnackBar(SnackBar(content: Text(error)));
       return;
     }
 

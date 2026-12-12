@@ -358,6 +358,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get draftsConfirm => 'Đồng ý';
 
   @override
+  String get br04ConfirmTitle => 'Xác nhận khoản tiền lớn?';
+
+  @override
+  String get br04ConfirmBody =>
+      'Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?';
+
+  @override
   String draftsSelectedCount(int count) {
     return 'Đã chọn $count';
   }

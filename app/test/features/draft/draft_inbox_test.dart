@@ -424,4 +424,89 @@ void main() {
       },
     );
   });
+
+  group('BR-04: xác nhận lần 2 cho khoản lớn', () {
+    testWidgets(
+      'BR-04: 60 triệu bấm Lưu hiện hộp xác nhận, chưa ghi transaction',
+      (tester) async {
+        final created = await drafts.createFromCapture(
+          [_item(amount: 60000000)],
+          'chuyen 60 trieu',
+          'parser-2.0+mode-a',
+        );
+        final draft = (created as Success<DraftView>).value;
+        await pumpWith(
+          tester,
+          location: '/drafts/${draft.id}',
+          routes: [
+            GoRoute(
+              path: '/drafts/:id',
+              builder: (context, state) =>
+                  DraftReviewScreen(draftId: state.pathParameters['id']!),
+            ),
+          ],
+        );
+
+        await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('draft-save')));
+        await tester.pump();
+        expect(find.byKey(const Key('br04-confirm')), findsOneWidget);
+        expect(await transactionCount(), 0);
+
+        await tester.tap(find.byKey(const Key('br04-confirm')));
+        await tester.pumpAndSettle();
+        expect(await transactionCount(), 1);
+      },
+    );
+
+    testWidgets('BR-04: huỷ hộp xác nhận thì không ghi transaction', (tester) async {
+      final created = await drafts.createFromCapture(
+        [_item(amount: 60000000)],
+        'chuyen 60 trieu',
+        'parser-2.0+mode-a',
+      );
+      final draft = (created as Success<DraftView>).value;
+      await pumpWith(
+        tester,
+        location: '/drafts/${draft.id}',
+        routes: [
+          GoRoute(
+            path: '/drafts/:id',
+            builder: (context, state) =>
+                DraftReviewScreen(draftId: state.pathParameters['id']!),
+          ),
+        ],
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-save')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('br04-cancel')));
+      await tester.pumpAndSettle();
+      expect(await transactionCount(), 0);
+      expect(await statusOf(draft.id), DraftStatus.ready);
+    });
+
+    testWidgets('BR-04: 45k lưu thẳng, không hiện hộp xác nhận', (tester) async {
+      final draft = await createDraft();
+      await pumpWith(
+        tester,
+        location: '/drafts/${draft.id}',
+        routes: [
+          GoRoute(
+            path: '/drafts/:id',
+            builder: (context, state) =>
+                DraftReviewScreen(draftId: state.pathParameters['id']!),
+          ),
+        ],
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -1200));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('draft-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('br04-confirm')), findsNothing);
+      expect(await transactionCount(), 1);
+    });
+  });
 }
