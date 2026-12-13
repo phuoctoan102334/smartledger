@@ -430,6 +430,60 @@ abstract class AppLocalizations {
   /// **'Mặc định'**
   String get defaultBadge;
 
+  /// No description provided for @categoryRulesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy tắc danh mục'**
+  String get categoryRulesTitle;
+
+  /// No description provided for @addRule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm quy tắc'**
+  String get addRule;
+
+  /// No description provided for @rulePattern.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu khớp'**
+  String get rulePattern;
+
+  /// No description provided for @ruleMatchType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách khớp'**
+  String get ruleMatchType;
+
+  /// No description provided for @ruleMatchExact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính xác'**
+  String get ruleMatchExact;
+
+  /// No description provided for @ruleMatchContains.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chứa'**
+  String get ruleMatchContains;
+
+  /// No description provided for @ruleMatchRegex.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu thức chính quy'**
+  String get ruleMatchRegex;
+
+  /// No description provided for @ruleCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục áp dụng'**
+  String get ruleCategory;
+
+  /// No description provided for @ruleNeedCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy tạo danh mục trước khi thêm quy tắc'**
+  String get ruleNeedCategory;
+
   /// No description provided for @deleteCategoryTitle.
   ///
   /// In vi, this message translates to:

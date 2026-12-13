@@ -180,6 +180,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String get defaultBadge => 'Mặc định';
 
   @override
+  String get categoryRulesTitle => 'Quy tắc danh mục';
+
+  @override
+  String get addRule => 'Thêm quy tắc';
+
+  @override
+  String get rulePattern => 'Mẫu khớp';
+
+  @override
+  String get ruleMatchType => 'Cách khớp';
+
+  @override
+  String get ruleMatchExact => 'Chính xác';
+
+  @override
+  String get ruleMatchContains => 'Chứa';
+
+  @override
+  String get ruleMatchRegex => 'Biểu thức chính quy';
+
+  @override
+  String get ruleCategory => 'Danh mục áp dụng';
+
+  @override
+  String get ruleNeedCategory => 'Hãy tạo danh mục trước khi thêm quy tắc';
+
+  @override
   String get deleteCategoryTitle => 'Xoá danh mục này?';
 
   @override

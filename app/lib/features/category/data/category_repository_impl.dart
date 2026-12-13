@@ -4,6 +4,7 @@ import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/category/domain/category.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
+import 'package:smartledger/features/category/domain/category_rule.dart';
 import 'package:uuid/uuid.dart';
 
 /// Hiện thực Drift của [CategoryRepository] (FR-CAT-01, BR-06).
@@ -160,6 +161,81 @@ class CategoryRepositoryImpl implements CategoryRepository {
       return Failure(FailureCode.db, 'Không liệt kê được danh mục.', e);
     }
   }
+
+  @override
+  Future<Result<List<CategoryRule>>> listRules() async {
+    try {
+      final r = _db.categoryRules;
+      final rows =
+          await (_db.select(r)
+                ..where((x) => x.deletedAt.isNull())
+                ..orderBy([
+                  (x) => OrderingTerm.desc(x.priority),
+                  (x) => OrderingTerm.desc(x.hitCount),
+                  (x) => OrderingTerm.asc(x.id),
+                ]))
+              .get();
+      return Success(rows.map(_ruleToEntity).toList(growable: false));
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không liệt kê được quy tắc.', e);
+    }
+  }
+
+  @override
+  Future<Result<CategoryRule>> createRule(CategoryRuleInput input) async {
+    final error = input.validate();
+    if (error != null) return Failure(FailureCode.validation, error);
+    try {
+      final nowMs = _clock.now().toUtc().millisecondsSinceEpoch;
+      final id = const Uuid().v7();
+      await _db.into(_db.categoryRules).insert(
+        sql.CategoryRulesCompanion.insert(
+          id: id,
+          createdAt: nowMs,
+          updatedAt: nowMs,
+          pattern: input.pattern.trim(),
+          matchType: input.matchType.dbValue,
+          categoryId: input.categoryId,
+          walletId: Value(input.walletId),
+          priority: Value(input.priority),
+          origin: Value(input.origin.dbValue),
+        ),
+      );
+      final row = await (_db.select(
+        _db.categoryRules,
+      )..where((r) => r.id.equals(id))).getSingle();
+      return Success(_ruleToEntity(row));
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không tạo được quy tắc.', e);
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteRule(String id) async {
+    try {
+      final changed =
+          await (_db.delete(
+            _db.categoryRules,
+          )..where((r) => r.id.equals(id))).go();
+      if (changed == 0) {
+        return const Failure(FailureCode.notFound, 'Không tìm thấy quy tắc.');
+      }
+      return const Success(null);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không xoá được quy tắc.', e);
+    }
+  }
+
+  CategoryRule _ruleToEntity(sql.CategoryRule row) => CategoryRule(
+    id: row.id,
+    pattern: row.pattern,
+    matchType: RuleMatchTypeX.fromDb(row.matchType),
+    categoryId: row.categoryId,
+    walletId: row.walletId,
+    priority: row.priority,
+    origin: RuleOriginX.fromDb(row.origin),
+    hitCount: row.hitCount,
+  );
 
   Future<sql.Category?> _load(String id) => (_db.select(
     _db.categories,

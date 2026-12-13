@@ -1,6 +1,7 @@
 import 'package:smartledger/core/result.dart';
 
 import 'category.dart';
+import 'category_rule.dart';
 
 /// Kho dữ liệu danh mục — data layer hiện thực, trả `Result` (§6.4 luật 2).
 ///
@@ -21,4 +22,11 @@ abstract interface class CategoryRepository {
 
   /// Danh sách chưa xoá, tăng dần theo thứ tự hiển thị.
   Future<Result<List<Category>>> list({bool includeHidden = false});
+
+  /// Quy tắc gán danh mục (FR-CAT-02/BR-08) — ưu tiên cao nhất đi trước.
+  Future<Result<List<CategoryRule>>> listRules();
+
+  Future<Result<CategoryRule>> createRule(CategoryRuleInput input);
+
+  Future<Result<void>> deleteRule(String id);
 }
