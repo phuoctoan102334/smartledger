@@ -352,6 +352,24 @@ abstract class AppLocalizations {
   /// **'Số dư ban đầu'**
   String get initialBalance;
 
+  /// No description provided for @walletReserved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền để dành'**
+  String get walletReserved;
+
+  /// No description provided for @walletUsable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền sử dụng'**
+  String get walletUsable;
+
+  /// No description provided for @walletTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng tiền'**
+  String get walletTotal;
+
   /// No description provided for @archive.
   ///
   /// In vi, this message translates to:

@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,6 +41,12 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(statement);
       }
       await _seedDefaultCategories();
+    },
+    onUpgrade: (m, old, now) async {
+      // FR-WAL-03: cột tiền để dành (mặc định 0 cho ví cũ).
+      if (old < 2) {
+        await m.addColumn(wallets, wallets.reservedAmount);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

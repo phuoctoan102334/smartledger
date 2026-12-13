@@ -31,6 +31,9 @@ class Wallets extends Table with SyncColumns {
 
   IntColumn get initialBalance => integer().withDefault(const Constant(0))();
 
+  /// FR-WAL-03: tiền để dành, mặc định 0 (đơn vị đồng — BR-02).
+  IntColumn get reservedAmount => integer().withDefault(const Constant(0))();
+
   TextColumn get color => text().nullable()();
 
   TextColumn get icon => text().nullable()();

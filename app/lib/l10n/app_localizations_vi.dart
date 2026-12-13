@@ -141,6 +141,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get initialBalance => 'Số dư ban đầu';
 
   @override
+  String get walletReserved => 'Tiền để dành';
+
+  @override
+  String get walletUsable => 'Tiền sử dụng';
+
+  @override
+  String get walletTotal => 'Tổng tiền';
+
+  @override
   String get archive => 'Lưu trữ';
 
   @override

@@ -115,6 +115,18 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _reservedAmountMeta = const VerificationMeta(
+    'reservedAmount',
+  );
+  @override
+  late final GeneratedColumn<int> reservedAmount = GeneratedColumn<int>(
+    'reserved_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _colorMeta = const VerificationMeta('color');
   @override
   late final GeneratedColumn<String> color = GeneratedColumn<String>(
@@ -172,6 +184,7 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
     type,
     currency,
     initialBalance,
+    reservedAmount,
     color,
     icon,
     sortOrder,
@@ -259,6 +272,15 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
         ),
       );
     }
+    if (data.containsKey('reserved_amount')) {
+      context.handle(
+        _reservedAmountMeta,
+        reservedAmount.isAcceptableOrUnknown(
+          data['reserved_amount']!,
+          _reservedAmountMeta,
+        ),
+      );
+    }
     if (data.containsKey('color')) {
       context.handle(
         _colorMeta,
@@ -332,6 +354,10 @@ class $WalletsTable extends Wallets with TableInfo<$WalletsTable, Wallet> {
         DriftSqlType.int,
         data['${effectivePrefix}initial_balance'],
       )!,
+      reservedAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reserved_amount'],
+      )!,
       color: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color'],
@@ -370,6 +396,9 @@ class Wallet extends DataClass implements Insertable<Wallet> {
   final String type;
   final String currency;
   final int initialBalance;
+
+  /// FR-WAL-03: tiền để dành, mặc định 0 (đơn vị đồng — BR-02).
+  final int reservedAmount;
   final String? color;
   final String? icon;
   final int sortOrder;
@@ -385,6 +414,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     required this.type,
     required this.currency,
     required this.initialBalance,
+    required this.reservedAmount,
     this.color,
     this.icon,
     required this.sortOrder,
@@ -407,6 +437,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     map['type'] = Variable<String>(type);
     map['currency'] = Variable<String>(currency);
     map['initial_balance'] = Variable<int>(initialBalance);
+    map['reserved_amount'] = Variable<int>(reservedAmount);
     if (!nullToAbsent || color != null) {
       map['color'] = Variable<String>(color);
     }
@@ -434,6 +465,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       type: Value(type),
       currency: Value(currency),
       initialBalance: Value(initialBalance),
+      reservedAmount: Value(reservedAmount),
       color: color == null && nullToAbsent
           ? const Value.absent()
           : Value(color),
@@ -459,6 +491,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       type: serializer.fromJson<String>(json['type']),
       currency: serializer.fromJson<String>(json['currency']),
       initialBalance: serializer.fromJson<int>(json['initialBalance']),
+      reservedAmount: serializer.fromJson<int>(json['reservedAmount']),
       color: serializer.fromJson<String?>(json['color']),
       icon: serializer.fromJson<String?>(json['icon']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
@@ -479,6 +512,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       'type': serializer.toJson<String>(type),
       'currency': serializer.toJson<String>(currency),
       'initialBalance': serializer.toJson<int>(initialBalance),
+      'reservedAmount': serializer.toJson<int>(reservedAmount),
       'color': serializer.toJson<String?>(color),
       'icon': serializer.toJson<String?>(icon),
       'sortOrder': serializer.toJson<int>(sortOrder),
@@ -497,6 +531,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     String? type,
     String? currency,
     int? initialBalance,
+    int? reservedAmount,
     Value<String?> color = const Value.absent(),
     Value<String?> icon = const Value.absent(),
     int? sortOrder,
@@ -512,6 +547,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     type: type ?? this.type,
     currency: currency ?? this.currency,
     initialBalance: initialBalance ?? this.initialBalance,
+    reservedAmount: reservedAmount ?? this.reservedAmount,
     color: color.present ? color.value : this.color,
     icon: icon.present ? icon.value : this.icon,
     sortOrder: sortOrder ?? this.sortOrder,
@@ -533,6 +569,9 @@ class Wallet extends DataClass implements Insertable<Wallet> {
       initialBalance: data.initialBalance.present
           ? data.initialBalance.value
           : this.initialBalance,
+      reservedAmount: data.reservedAmount.present
+          ? data.reservedAmount.value
+          : this.reservedAmount,
       color: data.color.present ? data.color.value : this.color,
       icon: data.icon.present ? data.icon.value : this.icon,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
@@ -555,6 +594,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           ..write('type: $type, ')
           ..write('currency: $currency, ')
           ..write('initialBalance: $initialBalance, ')
+          ..write('reservedAmount: $reservedAmount, ')
           ..write('color: $color, ')
           ..write('icon: $icon, ')
           ..write('sortOrder: $sortOrder, ')
@@ -575,6 +615,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
     type,
     currency,
     initialBalance,
+    reservedAmount,
     color,
     icon,
     sortOrder,
@@ -594,6 +635,7 @@ class Wallet extends DataClass implements Insertable<Wallet> {
           other.type == this.type &&
           other.currency == this.currency &&
           other.initialBalance == this.initialBalance &&
+          other.reservedAmount == this.reservedAmount &&
           other.color == this.color &&
           other.icon == this.icon &&
           other.sortOrder == this.sortOrder &&
@@ -611,6 +653,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
   final Value<String> type;
   final Value<String> currency;
   final Value<int> initialBalance;
+  final Value<int> reservedAmount;
   final Value<String?> color;
   final Value<String?> icon;
   final Value<int> sortOrder;
@@ -627,6 +670,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     this.type = const Value.absent(),
     this.currency = const Value.absent(),
     this.initialBalance = const Value.absent(),
+    this.reservedAmount = const Value.absent(),
     this.color = const Value.absent(),
     this.icon = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -644,6 +688,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     required String type,
     this.currency = const Value.absent(),
     this.initialBalance = const Value.absent(),
+    this.reservedAmount = const Value.absent(),
     this.color = const Value.absent(),
     this.icon = const Value.absent(),
     this.sortOrder = const Value.absent(),
@@ -665,6 +710,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Expression<String>? type,
     Expression<String>? currency,
     Expression<int>? initialBalance,
+    Expression<int>? reservedAmount,
     Expression<String>? color,
     Expression<String>? icon,
     Expression<int>? sortOrder,
@@ -682,6 +728,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       if (type != null) 'type': type,
       if (currency != null) 'currency': currency,
       if (initialBalance != null) 'initial_balance': initialBalance,
+      if (reservedAmount != null) 'reserved_amount': reservedAmount,
       if (color != null) 'color': color,
       if (icon != null) 'icon': icon,
       if (sortOrder != null) 'sort_order': sortOrder,
@@ -701,6 +748,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     Value<String>? type,
     Value<String>? currency,
     Value<int>? initialBalance,
+    Value<int>? reservedAmount,
     Value<String?>? color,
     Value<String?>? icon,
     Value<int>? sortOrder,
@@ -718,6 +766,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
       type: type ?? this.type,
       currency: currency ?? this.currency,
       initialBalance: initialBalance ?? this.initialBalance,
+      reservedAmount: reservedAmount ?? this.reservedAmount,
       color: color ?? this.color,
       icon: icon ?? this.icon,
       sortOrder: sortOrder ?? this.sortOrder,
@@ -759,6 +808,9 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
     if (initialBalance.present) {
       map['initial_balance'] = Variable<int>(initialBalance.value);
     }
+    if (reservedAmount.present) {
+      map['reserved_amount'] = Variable<int>(reservedAmount.value);
+    }
     if (color.present) {
       map['color'] = Variable<String>(color.value);
     }
@@ -790,6 +842,7 @@ class WalletsCompanion extends UpdateCompanion<Wallet> {
           ..write('type: $type, ')
           ..write('currency: $currency, ')
           ..write('initialBalance: $initialBalance, ')
+          ..write('reservedAmount: $reservedAmount, ')
           ..write('color: $color, ')
           ..write('icon: $icon, ')
           ..write('sortOrder: $sortOrder, ')
@@ -6496,6 +6549,7 @@ typedef $$WalletsTableCreateCompanionBuilder =
       required String type,
       Value<String> currency,
       Value<int> initialBalance,
+      Value<int> reservedAmount,
       Value<String?> color,
       Value<String?> icon,
       Value<int> sortOrder,
@@ -6514,6 +6568,7 @@ typedef $$WalletsTableUpdateCompanionBuilder =
       Value<String> type,
       Value<String> currency,
       Value<int> initialBalance,
+      Value<int> reservedAmount,
       Value<String?> color,
       Value<String?> icon,
       Value<int> sortOrder,
@@ -6577,6 +6632,11 @@ class $$WalletsTableFilterComposer
 
   ColumnFilters<int> get initialBalance => $composableBuilder(
     column: $table.initialBalance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reservedAmount => $composableBuilder(
+    column: $table.reservedAmount,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6660,6 +6720,11 @@ class $$WalletsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get reservedAmount => $composableBuilder(
+    column: $table.reservedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get color => $composableBuilder(
     column: $table.color,
     builder: (column) => ColumnOrderings(column),
@@ -6724,6 +6789,11 @@ class $$WalletsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get reservedAmount => $composableBuilder(
+    column: $table.reservedAmount,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get color =>
       $composableBuilder(column: $table.color, builder: (column) => column);
 
@@ -6777,6 +6847,7 @@ class $$WalletsTableTableManager
                 Value<String> type = const Value.absent(),
                 Value<String> currency = const Value.absent(),
                 Value<int> initialBalance = const Value.absent(),
+                Value<int> reservedAmount = const Value.absent(),
                 Value<String?> color = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -6793,6 +6864,7 @@ class $$WalletsTableTableManager
                 type: type,
                 currency: currency,
                 initialBalance: initialBalance,
+                reservedAmount: reservedAmount,
                 color: color,
                 icon: icon,
                 sortOrder: sortOrder,
@@ -6811,6 +6883,7 @@ class $$WalletsTableTableManager
                 required String type,
                 Value<String> currency = const Value.absent(),
                 Value<int> initialBalance = const Value.absent(),
+                Value<int> reservedAmount = const Value.absent(),
                 Value<String?> color = const Value.absent(),
                 Value<String?> icon = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
@@ -6827,6 +6900,7 @@ class $$WalletsTableTableManager
                 type: type,
                 currency: currency,
                 initialBalance: initialBalance,
+                reservedAmount: reservedAmount,
                 color: color,
                 icon: icon,
                 sortOrder: sortOrder,

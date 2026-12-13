@@ -31,6 +31,7 @@ class WalletRepositoryImpl implements WalletRepository {
               createdAt: nowMs,
               updatedAt: nowMs,
               initialBalance: Value(input.initialBalance),
+              reservedAmount: Value(input.reservedAmount),
               color: Value(input.color),
               icon: Value(input.icon),
               sortOrder: Value(input.sortOrder),
@@ -59,6 +60,7 @@ class WalletRepositoryImpl implements WalletRepository {
               name: Value(input.name.trim()),
               type: Value(input.type.dbValue),
               initialBalance: Value(input.initialBalance),
+              reservedAmount: Value(input.reservedAmount),
               color: Value(input.color),
               icon: Value(input.icon),
               sortOrder: Value(input.sortOrder),
@@ -157,12 +159,33 @@ class WalletRepositoryImpl implements WalletRepository {
     }
   }
 
+  @override
+  Future<Result<int>> usableBalance(String walletId) async {
+    try {
+      final walletRow =
+          await (_db.select(_db.wallets)
+                ..where((w) => w.id.equals(walletId) & w.deletedAt.isNull()))
+              .getSingleOrNull();
+      if (walletRow == null) {
+        return Failure(FailureCode.notFound, 'Không tìm thấy ví $walletId.');
+      }
+      final total = await balance(walletId);
+      if (total case Failure(:final code, :final message, :final cause)) {
+        return Failure<int>(code, message, cause);
+      }
+      return Success((total as Success<int>).value - walletRow.reservedAmount);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không tính được tiền sử dụng.', e);
+    }
+  }
+
   Wallet _toEntity(sql.Wallet row) => Wallet(
     id: row.id,
     name: row.name,
     type: WalletType.fromDb(row.type),
     currency: row.currency,
     initialBalance: row.initialBalance,
+    reservedAmount: row.reservedAmount,
     color: row.color,
     icon: row.icon,
     sortOrder: row.sortOrder,

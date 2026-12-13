@@ -24,6 +24,7 @@ class Wallet {
     required this.type,
     required this.initialBalance,
     required this.sortOrder,
+    this.reservedAmount = 0,
     required this.createdAt,
     required this.updatedAt,
     this.currency = 'VND',
@@ -42,6 +43,9 @@ class Wallet {
   /// v1 cố định VND (không đa tiền tệ).
   final String currency;
   final int initialBalance;
+
+  /// FR-WAL-03: tiền để dành — chỉ giảm tiền sử dụng, không đổi tổng tiền ví.
+  final int reservedAmount;
   final String? color;
   final String? icon;
   final int sortOrder;
@@ -61,6 +65,7 @@ class WalletInput {
     required this.name,
     required this.type,
     this.initialBalance = 0,
+    this.reservedAmount = 0,
     this.color,
     this.icon,
     this.sortOrder = 0,
@@ -69,6 +74,7 @@ class WalletInput {
   final String name;
   final WalletType type;
   final int initialBalance;
+  final int reservedAmount;
   final String? color;
   final String? icon;
   final int sortOrder;
@@ -76,6 +82,7 @@ class WalletInput {
   /// Trả về thông báo lỗi đầu tiên, hoặc null nếu hợp lệ.
   String? validate() {
     if (name.trim().isEmpty) return 'Tên ví không được để trống.';
+    if (reservedAmount < 0) return 'Tiền để dành không được âm.';
     return null;
   }
 }
