@@ -8,6 +8,7 @@ import 'package:smartledger/features/draft/presentation/draft_review_screen.dart
 import 'package:smartledger/features/report/presentation/category_report_screen.dart';
 import 'package:smartledger/features/report/presentation/dashboard_screen.dart';
 import 'package:smartledger/features/settings/presentation/ai_settings_screen.dart';
+import 'package:smartledger/features/settings/presentation/settings_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_form_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_list_screen.dart';
 import 'package:smartledger/features/wallet/presentation/wallet_list_screen.dart';
@@ -68,7 +69,12 @@ GoRouter buildRouter() {
             path: '/budgets',
             builder: (context, state) => const BudgetScreen(),
           ),
-          // FR-SET-02: mở từ cài đặt/chỉ báo chế độ ở Task 9 — chưa thêm tab.
+          // FR-SET-01: màn hình cài đặt (giao diện + link cài đặt AI).
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+          // FR-SET-02: cấu hình địa chỉ/chế độ dịch vụ AI.
           GoRoute(
             path: '/settings/ai',
             builder: (context, state) => const AiSettingsScreen(),

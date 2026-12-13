@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartledger/core/attachments/attachment_cleaner.dart';
 import 'package:smartledger/core/attachments/attachment_repository.dart';
@@ -246,4 +247,35 @@ final aiHealthProvider = FutureProvider<Result<AiHealth>>((ref) async {
     );
   }
   return gateway.health();
+});
+
+/// FR-SET-01: lựa chọn giao diện được lưu trong bảng `app_settings`.
+/// Mặc định theo hệ thống khi chưa có giá trị.
+final themeModeProvider = FutureProvider<ThemeMode>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final rows = await (db.select(db.appSettings)
+        ..where((t) => t.key.equals('themeMode')))
+      .get();
+  if (rows.isEmpty) return ThemeMode.system;
+  return switch (rows.first.value) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+});
+
+final themeModeSetterProvider =
+    Provider<Future<void> Function(ThemeMode)>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return (mode) async {
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await db.into(db.appSettings).insertOnConflictUpdate(
+      AppSettingsCompanion.insert(key: 'themeMode', value: value),
+    );
+    ref.invalidate(themeModeProvider);
+  };
 });

@@ -576,4 +576,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiModelUnknown => 'không rõ';
+
+  @override
+  String get settingsTitle => 'Cài đặt';
+
+  @override
+  String get settingsTheme => 'Giao diện';
+
+  @override
+  String get settingsThemeSystem => 'Theo hệ thống';
+
+  @override
+  String get settingsThemeLight => 'Sáng';
+
+  @override
+  String get settingsThemeDark => 'Tối';
+
+  @override
+  String get settingsAi => 'Cài đặt AI';
 }

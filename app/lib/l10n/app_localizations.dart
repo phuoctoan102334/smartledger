@@ -1179,6 +1179,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'không rõ'**
   String get aiModelUnknown;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo hệ thống'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsAi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt AI'**
+  String get settingsAi;
 }
 
 class _AppLocalizationsDelegate

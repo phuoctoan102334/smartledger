@@ -233,5 +233,11 @@
   "aiLanPlaintextWarning": "HTTP qua mạng LAN truyền dữ liệu dạng rõ (không mã hoá). Nên dùng HTTPS khi không phải máy local.",
   "aiSaveFailed": "Không lưu được cài đặt AI.",
   "aiLoadFailed": "Không tải được cài đặt AI.",
-  "aiModelUnknown": "không rõ"
+  "aiModelUnknown": "không rõ",
+  "settingsTitle": "Cài đặt",
+  "settingsTheme": "Giao diện",
+  "settingsThemeSystem": "Theo hệ thống",
+  "settingsThemeLight": "Sáng",
+  "settingsThemeDark": "Tối",
+  "settingsAi": "Cài đặt AI"
 }
