@@ -45,6 +45,7 @@ kết quả là bản nháp cho người dùng duyệt.
 | `GET` | `/v1/health` | sống, `pipeline_version`, model LLM/OCR đang nạp, `capabilities` |
 | `POST` | `/v1/extract/text` | JSON: `text`, `now`, `timezone`, `input_type`, `context`, `client` |
 | `POST` | `/v1/extract/image` | multipart: `file`, `now`, `timezone`, `context` (JSON string) |
+| `POST` | `/v1/classify` | JSON: gợi ý danh mục (Mode B, FR-CAT-04) |
 
 **Không có trong M4:** `/v1/transcribe` (giọng nói chạy `speech_to_text` trên
 thiết bị, transcript đi qua `/v1/extract/text` với `input_type = "voice"`) và
@@ -115,6 +116,41 @@ Response dùng chung schema mục 4, nhưng `ocr_text` là chuỗi OCR đã gom 
 null) và `diagnostics.ocr_engine` cho biết engine đã dùng. Số tiền do OCR/dòng
 "Tổng" quyết định; số LLM phải khớp một số trong `ocr_text`.
 
+### 3.4 `POST /v1/classify` (FR-CAT-04, Mode B)
+
+Gợi ý danh mục từ merchant/note/amount. Stateless, không DB, không ghi `transactions` (BR-01).
+
+Request (xem `classify_request.json`):
+
+| Trường | Kiểu | Bắt buộc | Ghi chú |
+| --- | --- | --- | --- |
+| `merchant` | string \| null | không | tên cửa hàng/merchant |
+| `note` | string \| null | không | ghi chú/gốc văn bản |
+| `amount` | int \| null | không | VND nguyên đồng (BR-02), `>= 0` |
+| `type` | `"expense" \| "income" \| null` | không | loại giao dịch nếu biết |
+| `context.categories` | array `{id, name}` | có | `category_id` trả về **phải** thuộc danh sách này |
+| `context.recent_merchants` | string[] | không | gợi ý ngữ cảnh |
+| `client.*` | string | không | metadata, không quyết định kết quả |
+
+Response (xem `classify_response.json`):
+
+| Trường | Kiểu | Ghi chú |
+| --- | --- | --- |
+| `schema_version` | int | `1` |
+| `suggestions` | array | top-k gợi ý, có thể rỗng; sắp xếp `confidence` giảm dần |
+| `suggestions[].category_id` | string | phải thuộc `context.categories` |
+| `suggestions[].confidence` | number `[0,1]` | độ tin cậy |
+| `suggestions[].margin` | number `[0,1]` | `confidence_top1 - confidence_top2` (0 nếu <2 gợi ý) |
+| `suggestions[].reason` | string | nhãn ngắn (`merchant_note`, `rule`, `fallback`, ...) |
+| `pipeline_version` | string | cùng quy ước với extract |
+| `mode` | `"llm" \| "degraded"` | degraded khi không gọi được LLM |
+| `latency_ms` | int | >= 0 |
+| `warnings` | string[] | mã cảnh báo theo §4.2; classify dùng `llm_unavailable` (không gọi được LLM) và `invalid_model_output` (model trả JSON hỏng/sai schema) |
+| `diagnostics.llm_attempts` | int | >= 0 |
+| `diagnostics.json_valid_first_try` | bool | |
+
+App chỉ nhận gợi ý có `confidence` đủ ngưỡng và `margin` đủ tách biệt (BR-08/FR-CAT-04); rule người dùng và lịch sử merchant vẫn ưu tiên trước.
+
 ## 4. Schema response extract
 
 Áp dụng cho cả text và image (`extract_text_response.json`,
@@ -176,7 +212,8 @@ Cờ M4: `needs_review`, `duplicate_suspect`, `large_amount`, `no_amount`,
 `multiple_amounts`, `low_ocr_quality`, `amount_not_in_ocr`, `amount_unverified`,
 `ai_amount_conflict`, `ai_structure_mismatch`, `ai_fallback`, `llm_unavailable`.
 
-`warnings` là mã mức response (ví dụ `llm_unavailable`, `low_ocr_quality`).
+`warnings` là mã mức response (ví dụ `llm_unavailable`, `low_ocr_quality`,
+`invalid_model_output`).
 Client bỏ qua cờ/mã lạ để hợp đồng tiến hoá không phá vỡ (mục 7).
 
 ### 4.3 Diagnostics
@@ -256,6 +293,8 @@ Mọi response lỗi dùng đúng một envelope:
 | `error_model_unavailable.json` | envelope 503 retryable |
 | `error_invalid_request.json` | envelope 400 không retryable |
 | `error_image_unreadable.json` | envelope 422, đường thoát chụp lại/nhập tay |
+| `classify_request.json` | request gợi ý danh mục (FR-CAT-04) |
+| `classify_response.json` | response gợi ý danh mục; kiểm tra confidence/margin `[0,1]`, category_id thuộc context |
 
 Kiểm tra tự động: `py -3 eval/contract_fixtures.py` (stdlib, không cần cài
 `ai-service`). Script kiểm tra sự tồn tại, `schema_version`, kiểu tiền `int`,
@@ -266,3 +305,4 @@ lại script này mỗi khi sửa fixture hoặc tài liệu.
 
 - v1 (M4.1): chốt endpoint text/image/health, schema response chung, bảng mã lỗi,
   quy tắc hợp nhất, fixture dùng chung. `/v1/transcribe` và `/v1/chat` ngoài M4.
+- v1 (FR-CAT-04): thêm `/v1/classify` + fixture gợi ý danh mục (Mode B).

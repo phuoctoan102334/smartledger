@@ -1,0 +1,15 @@
+{
+  "merchant": "PHO 24",
+  "note": "pho bo",
+  "amount": 45000,
+  "type": "expense",
+  "context": {
+    "categories": [
+      {"id": "cat-food", "name": "An uong"},
+      {"id": "cat-transport", "name": "Di lai"},
+      {"id": "cat-other", "name": "Khac"}
+    ],
+    "recent_merchants": ["PHO 24", "GRAB"]
+  },
+  "client": {"app_version": "0.1.0", "platform": "android", "locale": "vi"}
+}

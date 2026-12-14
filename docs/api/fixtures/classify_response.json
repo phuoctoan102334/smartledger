@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "suggestions": [
+    {
+      "category_id": "cat-food",
+      "confidence": 0.93,
+      "margin": 0.71,
+      "reason": "merchant_note"
+    },
+    {
+      "category_id": "cat-other",
+      "confidence": 0.22,
+      "margin": 0.71,
+      "reason": "fallback"
+    }
+  ],
+  "pipeline_version": "parser-3.0+qwen2.5:3b-instruct-q4_K_M+prompt-a1b2c3d4",
+  "mode": "llm",
+  "latency_ms": 420,
+  "warnings": [],
+  "diagnostics": {"llm_attempts": 1, "json_valid_first_try": true}
+}
