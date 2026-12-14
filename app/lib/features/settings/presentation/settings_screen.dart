@@ -52,6 +52,13 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
+            key: const Key('settings-recurring'),
+            leading: const Icon(Icons.repeat),
+            title: Text(l10n.recurringTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/recurring'),
+          ),
+          ListTile(
             key: const Key('settings-ai'),
             leading: const Icon(Icons.smart_toy_outlined),
             title: Text(l10n.settingsAi),

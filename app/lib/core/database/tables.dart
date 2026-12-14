@@ -246,3 +246,28 @@ class SyncStates extends Table {
   @override
   Set<Column> get primaryKey => {entity};
 }
+
+/// Quy tắc giao dịch định kỳ (FR-TXN-06).
+@DataClassName('RecurringRuleRow')
+class RecurringRules extends Table with SyncColumns {
+  TextColumn get walletId => text()();
+  TextColumn get categoryId => text().nullable()();
+
+  /// income | expense | transfer
+  TextColumn get type => text()();
+  TextColumn get transferWalletId => text().nullable()();
+
+  /// Đồng, int > 0 (BR-02).
+  IntColumn get amount => integer()();
+  TextColumn get merchant => text().nullable()();
+  TextColumn get note => text().nullable()();
+
+  /// daily | weekly | monthly
+  TextColumn get frequency => text()();
+
+  /// Mốc chạy kế tiếp (ms UTC). Mỗi lần apply sẽ đẩy về tương lai.
+  IntColumn get nextRunAt => integer()();
+  IntColumn get lastRunAt => integer().nullable()();
+
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+}

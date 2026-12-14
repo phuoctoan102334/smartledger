@@ -1377,6 +1377,66 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cài đặt AI'**
   String get settingsAi;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao d?ch ??nh k?'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Th?m ??nh k?'**
+  String get recurringAdd;
+
+  /// No description provided for @recurringApplyDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'?p d?ng ??n h?n'**
+  String get recurringApplyDue;
+
+  /// No description provided for @recurringEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ch?a c? giao d?ch ??nh k?'**
+  String get recurringEmpty;
+
+  /// No description provided for @recurringApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'?? t?o {count} giao d?ch ??nh k?'**
+  String recurringApplied(int count);
+
+  /// No description provided for @recurringFrequencyDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng ng?y'**
+  String get recurringFrequencyDaily;
+
+  /// No description provided for @recurringFrequencyWeekly.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng tu?n'**
+  String get recurringFrequencyWeekly;
+
+  /// No description provided for @recurringFrequencyMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng th?ng'**
+  String get recurringFrequencyMonthly;
+
+  /// No description provided for @recurringNextRun.
+  ///
+  /// In vi, this message translates to:
+  /// **'L?n ch?y t?i'**
+  String get recurringNextRun;
+
+  /// No description provided for @recurringInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'?ang t?t'**
+  String get recurringInactive;
 }
 
 class _AppLocalizationsDelegate

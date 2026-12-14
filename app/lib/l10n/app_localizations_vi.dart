@@ -683,4 +683,36 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsAi => 'Cài đặt AI';
+
+  @override
+  String get recurringTitle => 'Giao d?ch ??nh k?';
+
+  @override
+  String get recurringAdd => 'Th?m ??nh k?';
+
+  @override
+  String get recurringApplyDue => '?p d?ng ??n h?n';
+
+  @override
+  String get recurringEmpty => 'Ch?a c? giao d?ch ??nh k?';
+
+  @override
+  String recurringApplied(int count) {
+    return '?? t?o $count giao d?ch ??nh k?';
+  }
+
+  @override
+  String get recurringFrequencyDaily => 'H?ng ng?y';
+
+  @override
+  String get recurringFrequencyWeekly => 'H?ng tu?n';
+
+  @override
+  String get recurringFrequencyMonthly => 'H?ng th?ng';
+
+  @override
+  String get recurringNextRun => 'L?n ch?y t?i';
+
+  @override
+  String get recurringInactive => '?ang t?t';
 }

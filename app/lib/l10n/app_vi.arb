@@ -298,5 +298,16 @@
   "settingsThemeSystem": "Theo hệ thống",
   "settingsThemeLight": "Sáng",
   "settingsThemeDark": "Tối",
-  "settingsAi": "Cài đặt AI"
+  "settingsAi": "Cài đặt AI",
+  "recurringTitle": "Giao d?ch ??nh k?",
+  "recurringAdd": "Th?m ??nh k?",
+  "recurringApplyDue": "?p d?ng ??n h?n",
+  "recurringEmpty": "Ch?a c? giao d?ch ??nh k?",
+  "recurringApplied": "?? t?o {count} giao d?ch ??nh k?",
+  "@recurringApplied": {"placeholders": {"count": {"type": "int"}}},
+  "recurringFrequencyDaily": "H?ng ng?y",
+  "recurringFrequencyWeekly": "H?ng tu?n",
+  "recurringFrequencyMonthly": "H?ng th?ng",
+  "recurringNextRun": "L?n ch?y t?i",
+  "recurringInactive": "?ang t?t"
 }

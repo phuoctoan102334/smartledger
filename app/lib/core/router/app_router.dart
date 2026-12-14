@@ -5,6 +5,7 @@ import 'package:smartledger/features/capture/presentation/capture_screen.dart';
 import 'package:smartledger/features/category/presentation/category_list_screen.dart';
 import 'package:smartledger/features/draft/presentation/draft_list_screen.dart';
 import 'package:smartledger/features/draft/presentation/draft_review_screen.dart';
+import 'package:smartledger/features/recurring/presentation/recurring_list_screen.dart';
 import 'package:smartledger/features/report/presentation/category_report_screen.dart';
 import 'package:smartledger/features/report/presentation/dashboard_screen.dart';
 import 'package:smartledger/features/settings/presentation/ai_settings_screen.dart';
@@ -73,6 +74,10 @@ GoRouter buildRouter() {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/recurring',
+            builder: (context, state) => const RecurringListScreen(),
           ),
           // FR-SET-02: cấu hình địa chỉ/chế độ dịch vụ AI.
           GoRoute(
