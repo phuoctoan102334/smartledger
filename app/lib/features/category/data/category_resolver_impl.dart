@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/category/domain/category_classifier.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
 import 'package:smartledger/features/category/domain/category_text.dart';
 
@@ -8,9 +9,11 @@ import 'package:smartledger/features/category/domain/category_text.dart';
 /// (M4) mô hình → để trống. Mọi lỗi được gói thành [Failure], không rò rỉ ra
 /// ngoài data layer (§6.4 luật 2).
 class CategoryResolverImpl implements CategoryResolver {
-  CategoryResolverImpl(this._db);
+  CategoryResolverImpl(this._db, {CategoryClassifier? classifier})
+      : _classifier = classifier ?? const CategoryClassifier();
 
   final sql.AppDatabase _db;
+  final CategoryClassifier _classifier;
 
   @override
   Future<Result<String?>> resolve({
@@ -61,7 +64,38 @@ class CategoryResolverImpl implements CategoryResolver {
         }
       }
 
-      // (3) Mô hình phân loại chỉ có ở M4 — M2 luôn trả null ở bước này.
+      // (3) FR-CAT-04: phân loại học cục bộ từ lịch sử (không gọi AI service).
+      // Chỉ chạy khi rule + lịch sử merchant đều không cho kết quả.
+      final samples = <CategorySample>[];
+      for (final tx in history) {
+        final catId = tx.categoryId;
+        final pastMerchant = tx.merchant;
+        if (catId == null || pastMerchant == null) continue;
+        samples.add(
+          CategorySample(
+            categoryId: catId,
+            merchant: pastMerchant,
+            note: tx.note ?? '',
+            amount: tx.amount,
+            occurredAt: DateTime.fromMillisecondsSinceEpoch(
+              tx.occurredAt,
+              isUtc: true,
+            ),
+            walletId: tx.walletId,
+          ),
+        );
+        if (samples.length >= 500) break;
+      }
+      final prediction = _classifier.predict(
+        samples,
+        merchant: merchant,
+        note: note,
+        amount: 0,
+        occurredAt: DateTime.now().toUtc(),
+        walletId: walletId,
+      );
+      if (prediction != null) return Success(prediction.categoryId);
+
       // (4) Không đoán được → null để UI hỏi người dùng.
       return const Success(null);
     } catch (e) {

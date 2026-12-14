@@ -221,4 +221,40 @@ void main() {
 
     expect(await categoryFor('grab 85k'), isNull);
   });
+
+  test('FR-CAT-04: không có rule/lịch sử merchant trùng thì dùng classifier cục bộ', () async {
+    for (var i = 0; i < 6; i++) {
+      await seedTransaction(
+        'txn-cafe-$i',
+        'Cà phê $i',
+        catA,
+        occurredAt: now - 1000 * (i + 10),
+      );
+    }
+    for (var i = 0; i < 6; i++) {
+      await seedTransaction(
+        'txn-grab-$i',
+        'Grab $i',
+        catB,
+        occurredAt: now - 1000 * (i + 20),
+      );
+    }
+
+    // Merchant mới nhưng token giống lịch sử "Cà phê ..."
+    expect(await categoryFor('Cà phê muối'), catA);
+  });
+
+  test('FR-CAT-04: rule người dùng vẫn thắng classifier', () async {
+    for (var i = 0; i < 6; i++) {
+      await seedTransaction(
+        'txn-cafe-$i',
+        'Cà phê $i',
+        catA,
+        occurredAt: now - 1000 * (i + 10),
+      );
+    }
+    await seedRule('rule-grab', 'cà phê', 'contains', catB, priority: 10);
+
+    expect(await categoryFor('Cà phê muối'), catB);
+  });
 }
