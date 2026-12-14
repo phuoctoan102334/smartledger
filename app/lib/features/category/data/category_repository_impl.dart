@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
@@ -5,6 +7,8 @@ import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/category/domain/category.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
 import 'package:smartledger/features/category/domain/category_rule.dart';
+import 'package:smartledger/features/category/domain/category_rule_suggestion.dart';
+import 'package:smartledger/features/category/domain/category_text.dart';
 import 'package:uuid/uuid.dart';
 
 /// Hiện thực Drift của [CategoryRepository] (FR-CAT-01, BR-06).
@@ -223,6 +227,72 @@ class CategoryRepositoryImpl implements CategoryRepository {
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không xoá được quy tắc.', e);
+    }
+  }
+
+  @override
+  Future<Result<List<CategoryRuleSuggestion>>> ruleSuggestions() async {
+    try {
+      final edits =
+          await (_db.select(_db.aiEvents)..where(
+            (e) =>
+                e.eventType.equals('edited_field') &
+                e.field.equals('categoryId'),
+          )).get();
+      if (edits.isEmpty) return const Success(<CategoryRuleSuggestion>[]);
+
+      // Đọc bản nháp một lần rồi tra theo id — không query N lần (§6.4 data layer).
+      final drafts = await _db.select(_db.transactionDrafts).get();
+      final draftById = {for (final draft in drafts) draft.id: draft};
+      final observations = <CategoryEditObservation>[];
+      for (final event in edits) {
+        final draft = draftById[event.draftId];
+        if (draft == null) continue;
+        final items = jsonDecode(draft.extractedJson ?? '[]');
+        if (items is! List || items.isEmpty || items.first is! Map) continue;
+        final first = items.first as Map;
+        final merchant = first['merchant'];
+        if (merchant is! String || merchant.trim().isEmpty) continue;
+        final wallet = first['walletId'];
+        observations.add(
+          CategoryEditObservation(
+            eventId: event.id,
+            merchant: merchant,
+            previousCategoryId: event.before,
+            categoryId: event.after ?? '',
+            walletId: wallet is String ? wallet : null,
+          ),
+        );
+      }
+
+      final suggestions = const CategoryRuleSuggester().suggest(observations);
+      if (suggestions.isEmpty) {
+        return const Success(<CategoryRuleSuggestion>[]);
+      }
+
+      // Đã có rule cho đúng cửa hàng + danh mục thì không đề xuất lại.
+      final existing = await listRules();
+      if (existing case Failure(:final code, :final message)) {
+        return Failure(code, message);
+      }
+      final rules = (existing as Success<List<CategoryRule>>).value;
+      final pending =
+          suggestions
+              .where(
+                (s) => !rules.any(
+                  (r) =>
+                      foldCategoryText(r.pattern) == foldCategoryText(s.merchant) &&
+                      r.categoryId == s.categoryId,
+                ),
+              )
+              .toList(growable: false);
+      return Success(pending);
+    } catch (e) {
+      return Failure(
+        FailureCode.db,
+        'Không đọc được gợi ý quy tắc.',
+        e,
+      );
     }
   }
 

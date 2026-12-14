@@ -354,6 +354,7 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
               ),
             ),
             DropdownButtonFormField<String?>(
+              key: const Key('draft-category-field'),
               initialValue: _categoryId,
               decoration: InputDecoration(labelText: l10n.reviewCategoryAuto),
               items: [
@@ -370,7 +371,17 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
                     child: Text(l10n.reviewCategoryAuto),
                   ),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) {
+                final before = _categoryId;
+                setState(() => _categoryId = v);
+                // BR-14: ghi nhật ký sửa danh mục để đề xuất quy tắc. Chỉ là
+                // telemetry — best-effort, không chặn Lưu và không đụng transactions (BR-01).
+                if (before != v) {
+                  ref
+                      .read(draftRepositoryProvider)
+                      .recordEdit(widget.draftId, 'categoryId', before, v);
+                }
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(

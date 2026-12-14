@@ -484,6 +484,24 @@ abstract class AppLocalizations {
   /// **'Hãy tạo danh mục trước khi thêm quy tắc'**
   String get ruleNeedCategory;
 
+  /// No description provided for @ruleSuggestionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý quy tắc'**
+  String get ruleSuggestionsTitle;
+
+  /// No description provided for @ruleSuggestionAccept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng quy tắc này'**
+  String get ruleSuggestionAccept;
+
+  /// Số lần người dùng sửa danh mục cho cùng cửa hàng (BR-14)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa {count} lần'**
+  String ruleSuggestionCount(int count);
+
   /// No description provided for @deleteCategoryTitle.
   ///
   /// In vi, this message translates to:

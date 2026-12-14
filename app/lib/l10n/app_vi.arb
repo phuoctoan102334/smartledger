@@ -64,6 +64,17 @@
   "ruleMatchRegex": "Biểu thức chính quy",
   "ruleCategory": "Danh mục áp dụng",
   "ruleNeedCategory": "Hãy tạo danh mục trước khi thêm quy tắc",
+  "ruleSuggestionsTitle": "Gợi ý quy tắc",
+  "ruleSuggestionAccept": "Dùng quy tắc này",
+  "ruleSuggestionCount": "Đã sửa {count} lần",
+  "@ruleSuggestionCount": {
+    "description": "Số lần người dùng sửa danh mục cho cùng cửa hàng (BR-14)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteCategoryTitle": "Xoá danh mục này?",
   "deletedCategory": "Đã xoá danh mục",
   "emptyCategories": "Không có danh mục",

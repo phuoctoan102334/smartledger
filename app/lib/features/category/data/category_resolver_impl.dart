@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
+import 'package:smartledger/features/category/domain/category_text.dart';
 
 /// Hiện thực BR-08 trên Drift: rule `origin = user` → lịch sử cùng merchant →
 /// (M4) mô hình → để trống. Mọi lỗi được gói thành [Failure], không rò rỉ ra
@@ -49,10 +50,10 @@ class CategoryResolverImpl implements CategoryResolver {
                 ..orderBy([(t) => OrderingTerm.desc(t.occurredAt)]))
               .get();
 
-      final merchantKey = _fold(merchant);
-      final haystack = _fold('$merchant $note');
+      final merchantKey = foldCategoryText(merchant);
+      final haystack = foldCategoryText('$merchant $note');
       for (final tx in history) {
-        final pastMerchant = _fold(tx.merchant!);
+        final pastMerchant = foldCategoryText(tx.merchant!);
         if (pastMerchant.isEmpty) continue;
         if (pastMerchant == merchantKey ||
             (pastMerchant.length >= 2 && haystack.contains(pastMerchant))) {
@@ -75,12 +76,12 @@ class CategoryResolverImpl implements CategoryResolver {
     String note,
   ) {
     if (pattern.trim().isEmpty) return false;
-    final normalizedPattern = _fold(pattern);
-    final texts = [merchant, note, _fold(merchant), _fold(note)];
+    final normalizedPattern = foldCategoryText(pattern);
+    final texts = [merchant, note, foldCategoryText(merchant), foldCategoryText(note)];
 
     switch (matchType) {
       case 'exact':
-        return texts.any((text) => _fold(text) == normalizedPattern);
+        return texts.any((text) => foldCategoryText(text) == normalizedPattern);
 
       case 'regex':
         for (final p in {pattern, normalizedPattern}) {
@@ -95,86 +96,7 @@ class CategoryResolverImpl implements CategoryResolver {
 
       case 'contains':
       default:
-        return texts.any((text) => _fold(text).contains(normalizedPattern));
+        return texts.any((text) => foldCategoryText(text).contains(normalizedPattern));
     }
-  }
-
-  /// Hạ thường + bỏ dấu tiếng Việt (map tay, không thêm dependency).
-  static const Map<String, String> _foldMap = {
-    'à': 'a',
-    'á': 'a',
-    'ả': 'a',
-    'ã': 'a',
-    'ạ': 'a',
-    'ă': 'a',
-    'ằ': 'a',
-    'ắ': 'a',
-    'ẳ': 'a',
-    'ẵ': 'a',
-    'ặ': 'a',
-    'â': 'a',
-    'ầ': 'a',
-    'ấ': 'a',
-    'ẩ': 'a',
-    'ẫ': 'a',
-    'ậ': 'a',
-    'đ': 'd',
-    'è': 'e',
-    'é': 'e',
-    'ẻ': 'e',
-    'ẽ': 'e',
-    'ẹ': 'e',
-    'ê': 'e',
-    'ề': 'e',
-    'ế': 'e',
-    'ể': 'e',
-    'ễ': 'e',
-    'ệ': 'e',
-    'ì': 'i',
-    'í': 'i',
-    'ỉ': 'i',
-    'ĩ': 'i',
-    'ị': 'i',
-    'ò': 'o',
-    'ó': 'o',
-    'ỏ': 'o',
-    'õ': 'o',
-    'ọ': 'o',
-    'ơ': 'o',
-    'ờ': 'o',
-    'ớ': 'o',
-    'ở': 'o',
-    'ỡ': 'o',
-    'ợ': 'o',
-    'ô': 'o',
-    'ồ': 'o',
-    'ố': 'o',
-    'ổ': 'o',
-    'ỗ': 'o',
-    'ộ': 'o',
-    'ù': 'u',
-    'ú': 'u',
-    'ủ': 'u',
-    'ũ': 'u',
-    'ụ': 'u',
-    'ư': 'u',
-    'ừ': 'u',
-    'ứ': 'u',
-    'ử': 'u',
-    'ữ': 'u',
-    'ự': 'u',
-    'ỳ': 'y',
-    'ý': 'y',
-    'ỷ': 'y',
-    'ỹ': 'y',
-    'ỵ': 'y',
-  };
-
-  static String _fold(String input) {
-    final buffer = StringBuffer();
-    for (final unit in input.toLowerCase().split('')) {
-      buffer.write(_foldMap[unit] ?? unit);
-    }
-    return buffer.toString().trim();
   }
 }

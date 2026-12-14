@@ -207,6 +207,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ruleNeedCategory => 'Hãy tạo danh mục trước khi thêm quy tắc';
 
   @override
+  String get ruleSuggestionsTitle => 'Gợi ý quy tắc';
+
+  @override
+  String get ruleSuggestionAccept => 'Dùng quy tắc này';
+
+  @override
+  String ruleSuggestionCount(int count) {
+    return 'Đã sửa $count lần';
+  }
+
+  @override
   String get deleteCategoryTitle => 'Xoá danh mục này?';
 
   @override

@@ -2,6 +2,7 @@ import 'package:smartledger/core/result.dart';
 
 import 'category.dart';
 import 'category_rule.dart';
+import 'category_rule_suggestion.dart';
 
 /// Kho dữ liệu danh mục — data layer hiện thực, trả `Result` (§6.4 luật 2).
 ///
@@ -29,4 +30,9 @@ abstract interface class CategoryRepository {
   Future<Result<CategoryRule>> createRule(CategoryRuleInput input);
 
   Future<Result<void>> deleteRule(String id);
+
+  /// BR-14: đề xuất quy tắc từ các lần người dùng sửa danh mục lặp lại.
+  /// CHỈ ĐỌC nhật ký/sản phẩm — không ghi vào `category_rules`; quy tắc chỉ
+  /// được tạo khi người dùng chấp nhận đề xuất.
+  Future<Result<List<CategoryRuleSuggestion>>> ruleSuggestions();
 }
