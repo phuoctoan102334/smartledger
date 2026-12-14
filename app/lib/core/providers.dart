@@ -289,3 +289,29 @@ final themeModeSetterProvider =
     ref.invalidate(themeModeProvider);
   };
 });
+
+/// BR-13: mặc định không giữ ảnh sau khi xác nhận; người dùng có thể bật giữ.
+const kKeepReceiptImageAfterConfirmKey = 'receipt.keep_after_confirm';
+
+final keepReceiptImageAfterConfirmProvider = FutureProvider<bool>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final rows = await (db.select(db.appSettings)
+        ..where((t) => t.key.equals(kKeepReceiptImageAfterConfirmKey)))
+      .get();
+  if (rows.isEmpty) return false;
+  return rows.first.value == '1';
+});
+
+final keepReceiptImageAfterConfirmSetterProvider =
+    Provider<Future<void> Function(bool)>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return (value) async {
+    await db.into(db.appSettings).insertOnConflictUpdate(
+      AppSettingsCompanion.insert(
+        key: kKeepReceiptImageAfterConfirmKey,
+        value: value ? '1' : '0',
+      ),
+    );
+    ref.invalidate(keepReceiptImageAfterConfirmProvider);
+  };
+});

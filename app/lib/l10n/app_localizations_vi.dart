@@ -685,6 +685,64 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsAi => 'Cài đặt AI';
 
   @override
+  String get settingsKeepReceiptImage => 'Giữ ảnh hoá đơn sau khi xác nhận';
+
+  @override
+  String get settingsKeepReceiptImageSubtitle =>
+      'Mặc định xoá ảnh đính kèm sau khi xác nhận hoặc bỏ bản nháp (BR-13)';
+
+  @override
+  String get settingsAiQuality => 'Chỉ số chất lượng AI';
+
+  @override
+  String get aiQualityTitle => 'Chỉ số chất lượng AI';
+
+  @override
+  String get aiQualityEmpty => 'Chưa có dữ liệu AI';
+
+  @override
+  String get aiQualityExtracted => 'Bản nháp đã trích xuất';
+
+  @override
+  String get aiQualityConfirmed => 'Đã xác nhận';
+
+  @override
+  String get aiQualityDiscarded => 'Đã bỏ';
+
+  @override
+  String get aiQualityEditRate => 'Tỷ lệ bản nháp bị sửa';
+
+  @override
+  String get aiQualityConfirmRate => 'Tỷ lệ xác nhận';
+
+  @override
+  String get aiQualityEditedDrafts => 'Bản nháp có chỉnh sửa';
+
+  @override
+  String get aiQualityEditedFields => 'Số lần sửa trường';
+
+  @override
+  String get dashboardTrendTitle => 'Xu hướng 6 tháng';
+
+  @override
+  String get dashboardTrendEmpty => 'Chưa có dữ liệu xu hướng';
+
+  @override
+  String get dashboardTrendIncome => 'Thu';
+
+  @override
+  String get dashboardTrendExpense => 'Chi';
+
+  @override
+  String get txnAttachImage => 'Đính ảnh';
+
+  @override
+  String get txnRemoveImage => 'Gỡ ảnh';
+
+  @override
+  String get txnImageAttached => 'Đã đính ảnh';
+
+  @override
   String get recurringTitle => 'Giao d?ch ??nh k?';
 
   @override

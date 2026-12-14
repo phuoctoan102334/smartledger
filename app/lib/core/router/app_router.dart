@@ -9,6 +9,7 @@ import 'package:smartledger/features/recurring/presentation/recurring_list_scree
 import 'package:smartledger/features/report/presentation/category_report_screen.dart';
 import 'package:smartledger/features/report/presentation/dashboard_screen.dart';
 import 'package:smartledger/features/settings/presentation/ai_settings_screen.dart';
+import 'package:smartledger/features/settings/presentation/ai_quality_screen.dart';
 import 'package:smartledger/features/settings/presentation/settings_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_form_screen.dart';
 import 'package:smartledger/features/transaction/presentation/transaction_list_screen.dart';
@@ -83,6 +84,10 @@ GoRouter buildRouter() {
           GoRoute(
             path: '/settings/ai',
             builder: (context, state) => const AiSettingsScreen(),
+          ),
+          GoRoute(
+            path: '/settings/ai-quality',
+            builder: (context, state) => const AiQualityScreen(),
           ),
           GoRoute(
             path: '/reports/category/:id',

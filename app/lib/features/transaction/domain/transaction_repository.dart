@@ -19,6 +19,7 @@ class TransactionInput {
     this.draftId,
     this.aiConfidence,
     this.editedAfterAi = false,
+    this.attachmentId,
   });
 
   final String walletId;
@@ -37,6 +38,9 @@ class TransactionInput {
   final String? draftId;
   final double? aiConfidence;
   final bool editedAfterAi;
+
+  /// FR-TXN-07: ảnh đính kèm (id trong bảng attachments).
+  final String? attachmentId;
 
   /// Trả về thông báo lỗi đầu tiên, hoặc null nếu hợp lệ.
   String? validate() {
@@ -102,6 +106,12 @@ abstract interface class TransactionRepository {
 
   /// Xoá mềm: đặt `deleted_at`, dòng vẫn còn để đồng bộ (BR-06).
   Future<Result<void>> softDelete(String id);
+
+  /// BR-06: dọn cứng các giao dịch đã xoá mềm quá [olderThan] (mặc định 90 ngày).
+  /// Chỉ xoá dòng có `deleted_at` != null và quá hạn; trả về số dòng đã dọn.
+  Future<Result<int>> purgeSoftDeleted({
+    Duration olderThan = const Duration(days: 90),
+  });
 
   /// Hoàn tác xoá mềm trong 5 giây (FR-TXN-03): bỏ `deleted_at`, đánh dấu
   /// chờ đồng bộ lại (BR-11).

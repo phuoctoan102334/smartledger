@@ -58,6 +58,22 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/recurring'),
           ),
+          SwitchListTile(
+            key: const Key('settings-keep-receipt-image'),
+            secondary: const Icon(Icons.image_outlined),
+            title: Text(l10n.settingsKeepReceiptImage),
+            subtitle: Text(l10n.settingsKeepReceiptImageSubtitle),
+            value: ref.watch(keepReceiptImageAfterConfirmProvider).value ?? false,
+            onChanged: (value) =>
+                ref.read(keepReceiptImageAfterConfirmSetterProvider)(value),
+          ),
+          ListTile(
+            key: const Key('settings-ai-quality'),
+            leading: const Icon(Icons.insights_outlined),
+            title: Text(l10n.settingsAiQuality),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/settings/ai-quality'),
+          ),
           ListTile(
             key: const Key('settings-ai'),
             leading: const Icon(Icons.smart_toy_outlined),

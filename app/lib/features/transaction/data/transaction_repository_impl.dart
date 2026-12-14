@@ -44,6 +44,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
               draftId: Value(input.draftId),
               aiConfidence: Value(input.aiConfidence),
               editedAfterAi: Value(input.editedAfterAi),
+              attachmentId: Value(input.attachmentId),
             ),
           );
       final row = await (_db.select(
@@ -78,6 +79,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
               note: Value(input.note),
               aiConfidence: Value(input.aiConfidence),
               editedAfterAi: Value(input.editedAfterAi),
+              attachmentId: Value(input.attachmentId),
               updatedAt: Value(nowMs),
             ),
           );
@@ -175,6 +177,26 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không hoàn tác được giao dịch.', e);
+    }
+  }
+
+  @override
+  Future<Result<int>> purgeSoftDeleted({
+    Duration olderThan = const Duration(days: 90),
+  }) async {
+    try {
+      final cutoff = _clock
+          .now()
+          .toUtc()
+          .subtract(olderThan)
+          .millisecondsSinceEpoch;
+      final deleted = await (_db.delete(
+        _db.transactions,
+      )..where((t) => t.deletedAt.isNotNull() & t.deletedAt.isSmallerThanValue(cutoff)))
+          .go();
+      return Success(deleted);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không dọn được giao dịch đã xoá mềm.', e);
     }
   }
 

@@ -9,6 +9,7 @@ import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/transaction/presentation/widgets/amount_field.dart';
 import 'package:smartledger/features/wallet/domain/wallet.dart';
+import 'package:smartledger/features/capture/domain/image_picker_service.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
 
 /// Form thêm/sửa giao dịch (FR-TXN-01/02/03/05) — §10.2-5. Mọi đường lưu đều
@@ -33,6 +34,7 @@ class TransactionFormScreen extends ConsumerStatefulWidget {
 
 class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Transaction? _existing;
+  String? _attachmentId;
   List<Wallet> _wallets = const [];
   List<Category> _categories = const [];
   bool _ready = false;
@@ -107,6 +109,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         final local = existing.occurredAt.toLocal();
         _date = DateTime(local.year, local.month, local.day);
         _noteController.text = existing.note ?? '';
+        _attachmentId = existing.attachmentId;
       } else {
         _walletId = wallets.isEmpty ? null : wallets.first.id;
         _categoryId = _defaultCategoryId(categories, _type);
@@ -149,6 +152,40 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _pickAttachment() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picker = ref.read(imagePickerServiceProvider);
+    final picked = await picker.pick(ImagePickSource.gallery);
+    if (picked == null || !mounted) return;
+    switch (picked) {
+      case Failure(:final message):
+        messenger.showSnackBar(
+          SnackBar(content: Text(message ?? l10n.loadError)),
+        );
+        return;
+      case Success(:final value):
+        final saved = await ref.read(attachmentRepositoryProvider).save(
+              bytes: value.bytes,
+              mime: value.mime,
+              filename: value.filename,
+            );
+        if (!mounted) return;
+        switch (saved) {
+          case Failure(:final message):
+            messenger.showSnackBar(
+              SnackBar(content: Text(message ?? l10n.loadError)),
+            );
+          case Success(:final value):
+            setState(() => _attachmentId = value.id);
+        }
+    }
+  }
+
+  void _removeAttachment() {
+    setState(() => _attachmentId = null);
   }
 
   Future<void> _save() async {
@@ -213,6 +250,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       amount: _amount,
       occurredAt: occurredAt,
       note: note.isEmpty ? null : note,
+      attachmentId: _attachmentId,
     );
     final error = input.validate();
     if (error != null) {
@@ -312,6 +350,32 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               controller: _noteController,
               decoration: InputDecoration(labelText: l10n.note),
               maxLines: 2,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('txn-attach-image'),
+                    onPressed: _pickAttachment,
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(
+                      _attachmentId == null
+                          ? l10n.txnAttachImage
+                          : l10n.txnImageAttached,
+                    ),
+                  ),
+                ),
+                if (_attachmentId != null) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    key: const Key('txn-remove-image'),
+                    tooltip: l10n.txnRemoveImage,
+                    onPressed: _removeAttachment,
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 24),
             FilledButton(

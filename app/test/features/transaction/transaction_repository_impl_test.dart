@@ -363,4 +363,48 @@ void main() {
       }
     });
   });
+
+  test('FR-TXN-07: tao/sua giao dich giu attachmentId', () async {
+    await insertWallet('w1');
+    final created = unwrap(
+      await repo.create(
+        TransactionInput(
+          walletId: 'w1',
+          type: TxnType.expense,
+          amount: 1000,
+          occurredAt: DateTime.utc(2026, 12, 4),
+          attachmentId: 'att-1',
+        ),
+      ),
+    );
+    expect(created.attachmentId, 'att-1');
+    final updated = unwrap(
+      await repo.update(
+        created.id,
+        TransactionInput(
+          walletId: 'w1',
+          type: TxnType.expense,
+          amount: 1000,
+          occurredAt: DateTime.utc(2026, 12, 4),
+          attachmentId: null,
+        ),
+      ),
+    );
+    expect(updated.attachmentId, isNull);
+  });
+
+  group('BR-06 purge giao dich xoa mem', () {
+    test('xoa cung giao dich da xoa mem qua 90 ngay, giu ban con trong han', () async {
+      await insertWallet('w1');
+      await insertTxn(id: 'old-del', walletId: 'w1', amount: 1000, occurredAt: DateTime.utc(2026, 1, 1), deletedAt: DateTime.utc(2026, 1, 1).millisecondsSinceEpoch);
+      await insertTxn(id: 'recent-del', walletId: 'w1', amount: 2000, occurredAt: DateTime.utc(2026, 3, 1), deletedAt: DateTime.utc(2026, 12, 1).millisecondsSinceEpoch);
+      await insertTxn(id: 'active', walletId: 'w1', amount: 3000, occurredAt: DateTime.utc(2026, 3, 2));
+
+      final purged = unwrap(await repo.purgeSoftDeleted());
+      expect(purged, 1);
+
+      final rows = await db.select(db.transactions).get();
+      expect(rows.map((r) => r.id).toSet(), {'recent-del', 'active'});
+    });
+  });
 }

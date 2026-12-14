@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:smartledger/app.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/core/providers.dart';
+import 'package:smartledger/features/transaction/data/transaction_repository_impl.dart';
 
 /// Mở CSDL file trong thư mục tài liệu rồi runApp — đường ghi dữ liệu thật
 /// (SQLCipher hoãn task repository, xem ADR-0002). Test tự mở
@@ -17,6 +18,8 @@ Future<void> main() async {
   final database = AppDatabase(
     NativeDatabase.createInBackground(File('${documents.path}/smartledger.db')),
   );
+  // BR-06: dọn giao dịch đã xoá mềm quá 90 ngày khi mở app (best-effort).
+  await TransactionRepositoryImpl(database).purgeSoftDeleted();
   runApp(
     ProviderScope(
       overrides: [appDatabaseProvider.overrideWithValue(database)],

@@ -1378,6 +1378,120 @@ abstract class AppLocalizations {
   /// **'Cài đặt AI'**
   String get settingsAi;
 
+  /// No description provided for @settingsKeepReceiptImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ ảnh hoá đơn sau khi xác nhận'**
+  String get settingsKeepReceiptImage;
+
+  /// No description provided for @settingsKeepReceiptImageSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định xoá ảnh đính kèm sau khi xác nhận hoặc bỏ bản nháp (BR-13)'**
+  String get settingsKeepReceiptImageSubtitle;
+
+  /// No description provided for @settingsAiQuality.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số chất lượng AI'**
+  String get settingsAiQuality;
+
+  /// No description provided for @aiQualityTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số chất lượng AI'**
+  String get aiQualityTitle;
+
+  /// No description provided for @aiQualityEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu AI'**
+  String get aiQualityEmpty;
+
+  /// No description provided for @aiQualityExtracted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp đã trích xuất'**
+  String get aiQualityExtracted;
+
+  /// No description provided for @aiQualityConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get aiQualityConfirmed;
+
+  /// No description provided for @aiQualityDiscarded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ'**
+  String get aiQualityDiscarded;
+
+  /// No description provided for @aiQualityEditRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ lệ bản nháp bị sửa'**
+  String get aiQualityEditRate;
+
+  /// No description provided for @aiQualityConfirmRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ lệ xác nhận'**
+  String get aiQualityConfirmRate;
+
+  /// No description provided for @aiQualityEditedDrafts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp có chỉnh sửa'**
+  String get aiQualityEditedDrafts;
+
+  /// No description provided for @aiQualityEditedFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lần sửa trường'**
+  String get aiQualityEditedFields;
+
+  /// No description provided for @dashboardTrendTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xu hướng 6 tháng'**
+  String get dashboardTrendTitle;
+
+  /// No description provided for @dashboardTrendEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu xu hướng'**
+  String get dashboardTrendEmpty;
+
+  /// No description provided for @dashboardTrendIncome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu'**
+  String get dashboardTrendIncome;
+
+  /// No description provided for @dashboardTrendExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi'**
+  String get dashboardTrendExpense;
+
+  /// No description provided for @txnAttachImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính ảnh'**
+  String get txnAttachImage;
+
+  /// No description provided for @txnRemoveImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ ảnh'**
+  String get txnRemoveImage;
+
+  /// No description provided for @txnImageAttached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đính ảnh'**
+  String get txnImageAttached;
+
   /// No description provided for @recurringTitle.
   ///
   /// In vi, this message translates to:
