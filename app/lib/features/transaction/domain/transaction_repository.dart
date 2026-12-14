@@ -1,6 +1,7 @@
 import 'package:smartledger/core/result.dart';
 
 import 'transaction.dart';
+import 'transaction_csv.dart';
 
 /// Đầu vào tạo/sửa giao dịch (FR-TXN-01, FR-TXN-03) — validate tập trung ở
 /// [validate] để mọi đường vào (form, CSV, xác nhận bản nháp) tuân một luật.
@@ -113,4 +114,15 @@ abstract interface class TransactionRepository {
   Future<Result<List<Transaction>>> list([
     TransactionQuery query = const TransactionQuery(),
   ]);
+
+  /// FR-TXN-08: xuất giao dịch chưa xoá mềm ra CSV (tiền là số nguyên đồng).
+  Future<Result<String>> exportCsv();
+
+  /// FR-TXN-08: nhập CSV do người dùng chủ động cung cấp. Mỗi dòng hợp lệ
+  /// được tạo như một giao dịch `csv_import` (BR-01: không phải AI); dòng lỗi
+  /// hoặc ví không tồn tại bị bỏ qua kèm lý do; các dòng tốt vẫn được ghi.
+  Future<Result<CsvImportReport>> importCsv(
+    String csv, {
+    required Set<String> allowedWalletIds,
+  });
 }

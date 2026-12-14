@@ -44,6 +44,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bulkCategoryClear => 'Bỏ danh mục';
 
   @override
+  String get txnExportCsv => 'Xuất CSV';
+
+  @override
+  String get txnImportCsv => 'Nhập CSV';
+
+  @override
+  String get csvExportTitle => 'Dữ liệu CSV';
+
+  @override
+  String get csvImportTitle => 'Nhập dữ liệu CSV';
+
+  @override
+  String get csvImportHint => 'Dán nội dung CSV (số tiền là số nguyên đồng)';
+
+  @override
+  String csvImportDone(int count) {
+    return 'Đã nhập $count giao dịch';
+  }
+
+  @override
+  String csvImportErrors(int count) {
+    return 'Có $count dòng bị bỏ qua';
+  }
+
+  @override
   String get amount => 'Số tiền';
 
   @override

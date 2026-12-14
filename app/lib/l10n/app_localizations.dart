@@ -160,6 +160,48 @@ abstract class AppLocalizations {
   /// **'Bỏ danh mục'**
   String get bulkCategoryClear;
 
+  /// No description provided for @txnExportCsv.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất CSV'**
+  String get txnExportCsv;
+
+  /// No description provided for @txnImportCsv.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập CSV'**
+  String get txnImportCsv;
+
+  /// No description provided for @csvExportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu CSV'**
+  String get csvExportTitle;
+
+  /// No description provided for @csvImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu CSV'**
+  String get csvImportTitle;
+
+  /// No description provided for @csvImportHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán nội dung CSV (số tiền là số nguyên đồng)'**
+  String get csvImportHint;
+
+  /// Số giao dịch nhập thành công từ CSV (FR-TXN-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập {count} giao dịch'**
+  String csvImportDone(int count);
+
+  /// Số dòng CSV bị bỏ qua (FR-TXN-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Có {count} dòng bị bỏ qua'**
+  String csvImportErrors(int count);
+
   /// No description provided for @amount.
   ///
   /// In vi, this message translates to:

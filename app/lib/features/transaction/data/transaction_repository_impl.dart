@@ -3,6 +3,7 @@ import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
+import 'package:smartledger/features/transaction/domain/transaction_csv.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -297,6 +298,51 @@ class TransactionRepositoryImpl implements TransactionRepository {
     final unit = m.group(2)!;
     final isThousand = unit == 'k' || unit == 'nghìn' || unit == 'nghin';
     return isThousand ? value * 1000 : value * 1000000;
+  }
+
+  @override
+  Future<Result<String>> exportCsv() async {
+    final listed = await list();
+    if (listed case Failure(:final code, :final message)) {
+      return Failure(code, message);
+    }
+    final txns = (listed as Success<List<Transaction>>).value;
+    return Success(exportTransactionsCsv(txns));
+  }
+
+  @override
+  Future<Result<CsvImportReport>> importCsv(
+    String csv, {
+    required Set<String> allowedWalletIds,
+  }) async {
+    final parsed = parseTransactionsCsv(csv);
+    final errors = List<String>.from(parsed.errors);
+    var imported = 0;
+    for (final row in parsed.rows) {
+      if (!allowedWalletIds.contains(row.walletId)) {
+        errors.add('Ví "${row.walletId}" không tồn tại — bỏ qua dòng.');
+        continue;
+      }
+      final created = await create(
+        TransactionInput(
+          walletId: row.walletId,
+          type: row.type,
+          amount: row.amount,
+          occurredAt: row.occurredAt,
+          categoryId: row.categoryId,
+          transferWalletId: row.transferWalletId,
+          merchant: row.merchant,
+          note: row.note,
+          source: 'csv_import',
+        ),
+      );
+      if (created case Failure(:final message)) {
+        errors.add(message ?? 'Không nhập được dòng.');
+      } else {
+        imported++;
+      }
+    }
+    return Success(CsvImportReport(imported, errors));
   }
 
   Transaction _toEntity(sql.Transaction row) => Transaction(
