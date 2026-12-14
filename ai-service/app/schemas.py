@@ -242,3 +242,55 @@ class ExtractionPayload(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     items: list[PayloadItem] = Field(min_length=1)
+
+class ClassifyRequest(BaseModel):
+    """``POST /v1/classify`` body (FR-CAT-04, Mode B)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    merchant: str | None = None
+    note: str | None = None
+    amount: int | None = Field(default=None, ge=0, le=MAX_AMOUNT)
+    type: Literal["expense", "income"] | None = None
+    context: ExtractContext
+    client: ClientInfo = Field(default_factory=ClientInfo)
+
+
+class CategorySuggestion(BaseModel):
+    """One suggested category."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    category_id: str
+    confidence: float = Field(ge=0.0, le=1.0)
+    margin: float = Field(ge=0.0, le=1.0)
+    reason: str = "llm"
+
+
+class ClassifyDiagnostics(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    llm_attempts: int = Field(ge=0)
+    json_valid_first_try: bool
+
+
+class ClassifyResponse(BaseModel):
+    """``POST /v1/classify`` response."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal[1] = 1
+    suggestions: list[CategorySuggestion] = Field(default_factory=list)
+    pipeline_version: str
+    mode: Literal["llm", "degraded"]
+    latency_ms: int = Field(ge=0)
+    warnings: list[str] = Field(default_factory=list)
+    diagnostics: ClassifyDiagnostics
+
+
+class ClassifyPayload(BaseModel):
+    """Lenient LLM payload for classification."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    suggestions: list[dict[str, Any]] = Field(default_factory=list)
