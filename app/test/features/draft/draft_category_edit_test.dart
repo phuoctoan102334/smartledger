@@ -75,4 +75,22 @@ void main() {
     expect(edits.single.after, 'cat-new');
     expect((await db.select(db.transactions).get()), isEmpty);
   });
+
+  testWidgets('màn xác nhận bản nháp có nút quay lại rõ ràng', (tester) async {
+    final draftId = await seedDraft();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DraftReviewScreen(draftId: draftId),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('draft-review-back')), findsOneWidget);
+  });
 }

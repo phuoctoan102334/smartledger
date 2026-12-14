@@ -206,7 +206,16 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.reviewTitle)),
+      appBar: AppBar(
+        leading: IconButton(
+          key: const Key('draft-review-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.back,
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/drafts'),
+        ),
+        title: Text(l10n.reviewTitle),
+      ),
       body: FutureBuilder<Result<DraftView>>(
         future: _draftFuture,
         builder: (context, snapshot) {

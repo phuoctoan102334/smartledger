@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:smartledger/core/format.dart';
 import 'package:smartledger/core/providers.dart';
@@ -216,6 +217,13 @@ class _RecurringListScreenState extends ConsumerState<RecurringListScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          key: const Key('recurring-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.back,
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/settings'),
+        ),
         title: Text(l10n.recurringTitle),
         actions: [
           IconButton(
