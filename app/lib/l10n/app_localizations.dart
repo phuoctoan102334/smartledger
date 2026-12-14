@@ -130,6 +130,36 @@ abstract class AppLocalizations {
   /// **'Sửa giao dịch'**
   String get editTransaction;
 
+  /// No description provided for @txnSelectMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều'**
+  String get txnSelectMode;
+
+  /// No description provided for @txnExitSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát chọn'**
+  String get txnExitSelection;
+
+  /// No description provided for @txnBulkCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán danh mục'**
+  String get txnBulkCategory;
+
+  /// Số giao dịch được chọn để gán lại danh mục (FR-CAT-05)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại danh mục cho {count} giao dịch'**
+  String bulkCategoryTitle(int count);
+
+  /// No description provided for @bulkCategoryClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ danh mục'**
+  String get bulkCategoryClear;
+
   /// No description provided for @amount.
   ///
   /// In vi, this message translates to:

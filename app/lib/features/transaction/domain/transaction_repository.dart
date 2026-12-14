@@ -94,6 +94,11 @@ abstract interface class TransactionRepository {
   /// Sửa toàn bộ trường nhập liệu của giao dịch (FR-TXN-03).
   Future<Result<Transaction>> update(String id, TransactionInput input);
 
+  /// FR-CAT-05: gán lại danh mục cho nhiều giao dịch trong MỘT lần ghi.
+  /// Chỉ đổi `category_id` + `updated_at`; trả số dòng thực sự cập nhật
+  /// (bỏ qua id không tồn tại hoặc đã xoá mềm). Truyền `null` để bỏ danh mục.
+  Future<Result<int>> updateCategory(List<String> ids, String? categoryId);
+
   /// Xoá mềm: đặt `deleted_at`, dòng vẫn còn để đồng bộ (BR-06).
   Future<Result<void>> softDelete(String id);
 

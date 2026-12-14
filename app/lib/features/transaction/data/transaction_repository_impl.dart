@@ -93,6 +93,35 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
+  Future<Result<int>> updateCategory(
+    List<String> ids,
+    String? categoryId,
+  ) async {
+    if (ids.isEmpty) return const Success(0);
+    try {
+      final nowMs = _clock.now().toUtc().millisecondsSinceEpoch;
+      // Một câu UPDATE cho toàn bộ selection: không đụng amount/wallet/date
+      // (FR-CAT-05), không đụng dòng đã xoá mềm (BR-06).
+      return Success(
+        await (_db.update(
+          _db.transactions,
+        )..where((t) => t.id.isIn(ids) & t.deletedAt.isNull())).write(
+          sql.TransactionsCompanion(
+            categoryId: Value(categoryId),
+            updatedAt: Value(nowMs),
+          ),
+        ),
+      );
+    } catch (e) {
+      return Failure(
+        FailureCode.db,
+        'Không gán lại được danh mục cho các giao dịch.',
+        e,
+      );
+    }
+  }
+
+  @override
   Future<Result<void>> softDelete(String id) async {
     try {
       final nowMs = _clock.now().toUtc().millisecondsSinceEpoch;

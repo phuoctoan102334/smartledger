@@ -5,6 +5,19 @@
   "navCategories": "Danh mục",
   "addTransaction": "Thêm giao dịch",
   "editTransaction": "Sửa giao dịch",
+  "txnSelectMode": "Chọn nhiều",
+  "txnExitSelection": "Thoát chọn",
+  "txnBulkCategory": "Gán danh mục",
+  "bulkCategoryTitle": "Gán lại danh mục cho {count} giao dịch",
+  "@bulkCategoryTitle": {
+    "description": "Số giao dịch được chọn để gán lại danh mục (FR-CAT-05)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCategoryClear": "Bỏ danh mục",
   "amount": "Số tiền",
   "amountSuffixThousand": ".000đ",
   "amountThousandModeTooltip": "Đang nhập theo nghìn — bấm để nhập đầy đủ đồng",

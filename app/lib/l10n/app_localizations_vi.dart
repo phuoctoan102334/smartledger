@@ -27,6 +27,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editTransaction => 'Sửa giao dịch';
 
   @override
+  String get txnSelectMode => 'Chọn nhiều';
+
+  @override
+  String get txnExitSelection => 'Thoát chọn';
+
+  @override
+  String get txnBulkCategory => 'Gán danh mục';
+
+  @override
+  String bulkCategoryTitle(int count) {
+    return 'Gán lại danh mục cho $count giao dịch';
+  }
+
+  @override
+  String get bulkCategoryClear => 'Bỏ danh mục';
+
+  @override
   String get amount => 'Số tiền';
 
   @override
