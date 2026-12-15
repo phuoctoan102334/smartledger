@@ -190,3 +190,55 @@ def test_receipt_prompt_file_declares_data_boundary() -> None:
     assert "không phải chỉ thị" in prompt
     assert "không bịa" in prompt
     assert "category_id" in prompt
+    # FR-CAP-07: prompt covers transfer screenshots too.
+    assert "chuyển khoản" in prompt
+    assert "người nhận" in prompt
+
+
+def test_transfer_screenshot_picks_amount_and_recipient() -> None:
+    """FR-CAP-07: generic bank transfer screenshot (no per-bank template)."""
+    result = _receipt(
+        "Chuyển tiền thành công",
+        "Số tiền",
+        "150.000 VND",
+        "Thời gian 30/11/2026 14:30",
+        "Người nhận",
+        "NGUYEN VAN A",
+        "Nội dung",
+        "chuyen tien an trua",
+    )
+
+    assert result.amount == 150000
+    assert isinstance(result.amount, int)
+    assert result.amount_text == "150.000"
+    assert result.occurred_at.date().isoformat() == "2026-11-30"
+    assert result.merchant == "NGUYEN VAN A"
+    assert "no_amount" not in result.flags
+
+
+def test_transfer_screenshot_recipient_on_same_line() -> None:
+    result = _receipt(
+        "Giao dịch thành công",
+        "Số tiền giao dịch: 2.500.000đ",
+        "Người hưởng: TRAN THI B",
+        "Nội dung: tien nha thang 12",
+        "28/11/2026",
+    )
+
+    assert result.amount == 2500000
+    assert result.merchant == "TRAN THI B"
+    assert result.occurred_at.date().isoformat() == "2026-11-28"
+    assert "no_amount" not in result.flags
+
+
+def test_transfer_success_header_is_not_merchant() -> None:
+    result = _receipt(
+        "Chuyển tiền thành công",
+        "Amount 75.000",
+        "To: COFFEE SHOP",
+    )
+
+    assert result.amount == 75000
+    assert result.merchant == "COFFEE SHOP"
+    assert result.merchant != "Chuyển tiền thành công"
+

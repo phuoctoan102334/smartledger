@@ -28,6 +28,29 @@ TOTAL_KEYWORDS: tuple[str, ...] = (
     "cộng tiền",
     "cộng",
     "total",
+    # FR-CAP-07: ảnh chuyển khoản ngân hàng (generic, không template theo ngân hàng).
+    "số tiền giao dịch",
+    "số tiền chuyển",
+    "số tiền",
+    "so tien",
+    "amount",
+)
+
+#: Labels that introduce the counterparty on a transfer screenshot (FR-CAP-07).
+_TRANSFER_RECIPIENT_LABELS: tuple[str, ...] = (
+    "tên người nhận",
+    "ten nguoi nhan",
+    "người nhận",
+    "nguoi nhan",
+    "người hưởng",
+    "nguoi huong",
+    "chủ tài khoản",
+    "chu tai khoan",
+    "tài khoản nhận",
+    "tai khoan nhan",
+    "receiver",
+    "beneficiary",
+    "to:",
 )
 
 #: Lines that are invoices headers/addresses, never the merchant name.
@@ -41,6 +64,25 @@ _NON_MERCHANT_MARKERS: tuple[str, ...] = (
     "address",
     "điện thoại",
     "hotline",
+    # FR-CAP-07 transfer screens
+    "chuyển tiền",
+    "chuyen tien",
+    "chuyển khoản",
+    "chuyen khoan",
+    "giao dịch thành công",
+    "giao dich thanh cong",
+    "transfer successful",
+    "transaction successful",
+    "biên lai",
+    "sao kê",
+    "nội dung",
+    "noi dung",
+    "message",
+    "thời gian",
+    "thoi gian",
+    "mã giao dịch",
+    "ma giao dich",
+    "transaction id",
 )
 
 _DATE_RE = re.compile(
@@ -139,6 +181,9 @@ def _is_merchant_candidate(text: str) -> bool:
     if not stripped or len(stripped) > _MAX_MERCHANT_CHARS:
         return False
     if any(len(marker) > 4 and marker in folded for marker in _NON_MERCHANT_MARKERS):
+        return False
+    # Transfer label lines ("Người nhận: ...") are handled separately.
+    if any(label in folded for label in _TRANSFER_RECIPIENT_LABELS):
         return False
     if _SHORT_TOTAL_WORD_RE.search(stripped) and extract_amount_candidates(stripped):
         return False
@@ -246,11 +291,37 @@ def _merchant_and_note(
 ) -> tuple[str | None, str | None, float]:
     merchant: str | None = None
     used_index: int | None = None
-    for index, line in enumerate(lines[:3]):
-        if _is_merchant_candidate(line.text):
-            merchant = line.text.strip()[:_MAX_MERCHANT_CHARS]
-            used_index = index
+
+    # FR-CAP-07: transfer screenshot — prefer the value next to a recipient label.
+    for index, line in enumerate(lines):
+        folded = line.text.casefold()
+        if not any(label in folded for label in _TRANSFER_RECIPIENT_LABELS):
+            continue
+        # Same line after ':' (e.g. "Người nhận: NGUYEN VAN A")
+        if ":" in line.text:
+            after = line.text.split(":", 1)[1].strip()
+            if after and _is_merchant_candidate(after):
+                merchant = after[:_MAX_MERCHANT_CHARS]
+                used_index = index
+                break
+        # Next non-empty line is the recipient name.
+        for next_index in range(index + 1, min(index + 3, len(lines))):
+            candidate = lines[next_index].text.strip()
+            if not candidate:
+                continue
+            if _is_merchant_candidate(candidate):
+                merchant = candidate[:_MAX_MERCHANT_CHARS]
+                used_index = next_index
+                break
+        if merchant:
             break
+
+    if merchant is None:
+        for index, line in enumerate(lines[:3]):
+            if _is_merchant_candidate(line.text):
+                merchant = line.text.strip()[:_MAX_MERCHANT_CHARS]
+                used_index = index
+                break
 
     remaining = [
         line.text.strip()
