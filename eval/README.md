@@ -11,6 +11,9 @@ eval/
 ├── text/
 │   ├── dev.jsonl      # tập dev — dùng để chỉnh prompt/quy tắc parser
 │   └── test.jsonl     # tập test — KHÔNG dùng để chỉnh; chỉ chấm ngưỡng
+├── classify/
+│   └── dev.jsonl      # seed phân loại danh mục (FR-CAT-04, category_top1)
+├── score_classify.py  # chấm POST /v1/classify (stdlib, cần service chạy)
 └── (M4) receipts/     # 200 ảnh hóa đơn
 └── (M4) transfers/    # 100 ảnh chuyển khoản
 ```
@@ -65,3 +68,12 @@ dart run tool/score_text.dart --dev ../eval/text/dev.jsonl --test ../eval/text/t
 ```
 
 Script in `amount_exact`, `date_exact`, `type_acc`, `flags_match` và `amount_exact` cho test; chấm gate dev (exit 2 nếu `amount_exact < 95%` hoặc `date_exact < 95%`) — NFR-09/NFR-15.
+
+```bash
+py -3 eval/score_classify.py --url http://127.0.0.1:8000
+```
+
+Chấm `category_top1` cho `POST /v1/classify` trên `eval/classify/dev.jsonl`
+(25 seed cases, 11 danh mục mặc định FR-CAT-01). Gate dev: `category_top1 ≥ 80%`
+(exit 2 nếu trượt); exit 3 khi service/Ollama không trả lời. Đổi prompt
+`classify.v1.md` → chạy script này (§7.7).

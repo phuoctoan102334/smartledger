@@ -35,6 +35,8 @@ REQUIRED_FILES = (
     "error_model_unavailable.json",
     "error_invalid_request.json",
     "error_image_unreadable.json",
+    "classify_request.json",
+    "classify_response.json",
 )
 
 # parser-{major}.{minor}+{model}+prompt-{sha256[:8]}
@@ -330,6 +332,139 @@ def _load_json(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
     return data, []
 
 
+def check_classify_request(data: dict[str, Any], where: str) -> list[str]:
+    """FR-CAT-04 request: int amount (BR-02), type enum, non-empty category context."""
+    errors: list[str] = []
+    amount = data.get("amount")
+    if amount is not None and (
+        isinstance(amount, bool) or not isinstance(amount, int) or amount < 0
+    ):
+        errors.append(f"{where}: amount must be an int >= 0 or null")
+    txn_type = data.get("type")
+    if txn_type is not None and txn_type not in {"expense", "income"}:
+        errors.append(f"{where}: type must be 'expense', 'income' or null")
+    context = data.get("context")
+    if not isinstance(context, dict):
+        errors.append(f"{where}: context must be an object")
+        return errors
+    categories = context.get("categories")
+    if not isinstance(categories, list) or not categories:
+        errors.append(f"{where}: context.categories must be a non-empty array")
+        return errors
+    for index, category in enumerate(categories):
+        if not isinstance(category, dict):
+            errors.append(f"{where}: context.categories[{index}] must be an object")
+            continue
+        for key in ("id", "name"):
+            value = category.get(key)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    f"{where}: context.categories[{index}].{key} must be a non-empty string"
+                )
+    return errors
+
+
+def check_classify_response(
+    data: dict[str, Any], where: str, allowed_ids: set[str]
+) -> list[str]:
+    """Contract §3.4: top-k <= 5, clamped ranges, margin rule, sort order, degrade."""
+    errors = _missing_keys(
+        data,
+        (
+            "schema_version",
+            "suggestions",
+            "pipeline_version",
+            "mode",
+            "latency_ms",
+            "warnings",
+            "diagnostics",
+        ),
+        where,
+    )
+    if data.get("schema_version") != 1:
+        errors.append(f"{where}: schema_version must be 1")
+    errors.extend(_check_pipeline_version(data, where))
+
+    mode = data.get("mode")
+    if mode not in {"llm", "degraded"}:
+        errors.append(f"{where}: mode must be 'llm' or 'degraded'")
+
+    latency = data.get("latency_ms")
+    if isinstance(latency, bool) or not isinstance(latency, int) or latency < 0:
+        errors.append(f"{where}: latency_ms must be an int >= 0")
+
+    warnings = data.get("warnings")
+    if not isinstance(warnings, list) or not all(isinstance(w, str) for w in warnings):
+        errors.append(f"{where}: warnings must be an array of strings")
+
+    diagnostics = data.get("diagnostics")
+    if not isinstance(diagnostics, dict):
+        errors.append(f"{where}: diagnostics must be an object")
+    else:
+        attempts = diagnostics.get("llm_attempts")
+        if isinstance(attempts, bool) or not isinstance(attempts, int) or attempts < 0:
+            errors.append(f"{where}: diagnostics.llm_attempts must be an int >= 0")
+        if not isinstance(diagnostics.get("json_valid_first_try"), bool):
+            errors.append(f"{where}: diagnostics.json_valid_first_try must be a boolean")
+
+    suggestions = data.get("suggestions")
+    if not isinstance(suggestions, list):
+        errors.append(f"{where}: suggestions must be an array")
+        return errors
+    if len(suggestions) > 5:
+        errors.append(f"{where}: suggestions must be top-k <= 5")
+    if mode == "degraded" and suggestions:
+        errors.append(f"{where}: degraded responses must have empty suggestions")
+
+    confidences: list[float] = []
+    previous: float | None = None
+    for index, row in enumerate(suggestions):
+        if not isinstance(row, dict):
+            errors.append(f"{where}: suggestions[{index}] must be an object")
+            continue
+        category_id = row.get("category_id")
+        if not isinstance(category_id, str) or (
+            allowed_ids and category_id not in allowed_ids
+        ):
+            errors.append(
+                f"{where}: suggestions[{index}].category_id must belong to context.categories"
+            )
+        confidence = row.get("confidence")
+        if (
+            isinstance(confidence, bool)
+            or not isinstance(confidence, (int, float))
+            or not 0 <= confidence <= 1
+        ):
+            errors.append(f"{where}: suggestions[{index}].confidence must be in [0,1]")
+        else:
+            if previous is not None and confidence > previous:
+                errors.append(
+                    f"{where}: suggestions must be sorted by confidence descending"
+                )
+            previous = float(confidence)
+            confidences.append(float(confidence))
+        margin = row.get("margin")
+        if isinstance(margin, bool) or not isinstance(margin, (int, float)) or not 0 <= margin <= 1:
+            errors.append(f"{where}: suggestions[{index}].margin must be in [0,1]")
+        if not isinstance(row.get("reason"), str):
+            errors.append(f"{where}: suggestions[{index}].reason must be a string")
+
+    if confidences and suggestions:
+        first_margin = suggestions[0].get("margin")
+        if isinstance(first_margin, (int, float)) and not isinstance(first_margin, bool):
+            if len(confidences) >= 2:
+                expected = max(0.0, min(1.0, confidences[0] - confidences[1]))
+                if abs(first_margin - expected) > 1e-9:
+                    errors.append(
+                        f"{where}: margin must equal confidence_top1 - confidence_top2"
+                    )
+            elif first_margin != 0.0:
+                errors.append(
+                    f"{where}: margin must be 0 when fewer than 2 suggestions"
+                )
+    return errors
+
+
 def validate_fixtures(fixtures_dir: Path = FIXTURES_DIR) -> list[str]:
     errors: list[str] = []
     for name in REQUIRED_FILES:
@@ -380,6 +515,26 @@ def validate_fixtures(fixtures_dir: Path = FIXTURES_DIR) -> list[str]:
         error = load(name)
         if error is not None:
             errors.extend(check_error(error, name))
+
+    classify_request = load("classify_request.json")
+    allowed_ids: set[str] = set()
+    if classify_request is not None:
+        errors.extend(check_classify_request(classify_request, "classify_request.json"))
+        context = classify_request.get("context")
+        if isinstance(context, dict):
+            allowed_ids = {
+                category["id"]
+                for category in context.get("categories", [])
+                if isinstance(category, dict) and isinstance(category.get("id"), str)
+            }
+
+    classify_response = load("classify_response.json")
+    if classify_response is not None:
+        errors.extend(
+            check_classify_response(
+                classify_response, "classify_response.json", allowed_ids
+            )
+        )
     return errors
 
 

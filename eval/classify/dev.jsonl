@@ -1,0 +1,25 @@
+{"id": "clf-001", "merchant": "PHO 24", "note": "pho bo", "amount": 45000, "type": "expense", "expected": "Ăn uống"}
+{"id": "clf-002", "merchant": "COFFEE HOUSE", "note": "ca phe sua da", "amount": 35000, "type": "expense", "expected": "Ăn uống"}
+{"id": "clf-003", "merchant": "WINCOMMERCE", "note": "mua sua va banh mi", "amount": 210000, "type": "expense", "expected": "Mua sắm"}
+{"id": "clf-004", "merchant": "GRAB", "note": "di noi bai", "amount": 58000, "type": "expense", "expected": "Đi lại"}
+{"id": "clf-005", "merchant": "XANH SM", "note": "di ve nha", "amount": 42000, "type": "expense", "expected": "Đi lại"}
+{"id": "clf-006", "merchant": "EVN HANOI", "note": "tien dien thang 11", "amount": 350000, "type": "expense", "expected": "Hóa đơn & Tiện ích"}
+{"id": "clf-007", "merchant": "VIETTEL", "note": "internet fiber", "amount": 200000, "type": "expense", "expected": "Hóa đơn & Tiện ích"}
+{"id": "clf-008", "merchant": "NHA TRO 12", "note": "tien nha thang", "amount": 2500000, "type": "expense", "expected": "Nhà ở"}
+{"id": "clf-009", "merchant": "FPT SHOP", "note": "mua tai nghe", "amount": 490000, "type": "expense", "expected": "Mua sắm"}
+{"id": "clf-010", "merchant": "CINEMA CITY", "note": "ve xem phim", "amount": 120000, "type": "expense", "expected": "Giải trí"}
+{"id": "clf-011", "merchant": "PHONG KHAM ABC", "note": "kham tai mui", "amount": 150000, "type": "expense", "expected": "Sức khỏe"}
+{"id": "clf-012", "merchant": "NHAT ANH BOOKSTORE", "note": "sach giao khoa", "amount": 180000, "type": "expense", "expected": "Giáo dục"}
+{"id": "clf-013", "merchant": "HAIR SALON", "note": "cat toc nam", "amount": 100000, "type": "expense", "expected": "Cá nhân"}
+{"id": "clf-014", "merchant": "QUATANG24H", "note": "qua sinh nhat ban", "amount": 300000, "type": "expense", "expected": "Quà tặng"}
+{"id": "clf-015", "merchant": "CONG TY TNHH XYZ", "note": "luong thang 12", "amount": 15000000, "type": "income", "expected": "Thu nhập"}
+{"id": "clf-016", "merchant": "FREELANCE", "note": "tien lam project", "amount": 2000000, "type": "income", "expected": "Thu nhập"}
+{"id": "clf-017", "merchant": null, "note": "an trua van phong", "amount": 65000, "type": "expense", "expected": "Ăn uống"}
+{"id": "clf-018", "merchant": null, "note": "nop tien dien", "amount": 180000, "type": "expense", "expected": "Hóa đơn & Tiện ích"}
+{"id": "clf-019", "merchant": "SHOP", "note": "mua do", "amount": 250000, "type": "expense", "expected": "Mua sắm"}
+{"id": "clf-020", "merchant": "NHA HANG PHO", "note": "pho bo sach", "amount": 55000, "type": "expense", "expected": "Ăn uống"}
+{"id": "clf-021", "merchant": null, "note": "an sang tai quan co may", "amount": 30000, "type": "expense", "expected": "Ăn uống"}
+{"id": "clf-022", "merchant": "PETRO VIETNAM", "note": "do xang", "amount": 200000, "type": "expense", "expected": "Đi lại"}
+{"id": "clf-023", "merchant": "TRUONG TI HOC", "note": "hoc phi hoc ky 2", "amount": 1200000, "type": "expense", "expected": "Giáo dục"}
+{"id": "clf-024", "merchant": "BENH VIEN 108", "note": "thanh toan vien phi", "amount": 800000, "type": "expense", "expected": "Sức khỏe"}
+{"id": "clf-025", "merchant": "VINAPHONE", "note": "thanh toan goi cuoc", "amount": 100000, "type": "expense", "expected": "Hóa đơn & Tiện ích"}
