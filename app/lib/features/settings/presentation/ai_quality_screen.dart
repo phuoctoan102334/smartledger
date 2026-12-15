@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/features/report/domain/ai_quality_metrics.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
@@ -20,7 +21,18 @@ class AiQualityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiQualityTitle)),
+      appBar: AppBar(
+        // I11: màn mở bằng context.go nên không có route để pop — cần nút
+        // chủ động, cùng pattern với ai_settings_screen.
+        leading: IconButton(
+          key: const Key('ai-quality-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.back,
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/settings'),
+        ),
+        title: Text(l10n.aiQualityTitle),
+      ),
       body: FutureBuilder<AiQualityMetrics>(
         future: _load(ref),
         builder: (context, snapshot) {

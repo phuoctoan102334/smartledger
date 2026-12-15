@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +37,11 @@ class TransactionFormScreen extends ConsumerStatefulWidget {
 class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Transaction? _existing;
   String? _attachmentId;
+  // FR-TXN-07 (I10): ảnh đang gắn trong DB + các ảnh chọn trong phiên này —
+  // tập này bị xoá best-effort sau khi lưu thành công nếu không còn được
+  // tham chiếu ở [_attachmentId] cuối cùng.
+  String? _persistedAttachmentId;
+  final List<String> _sessionAttachmentIds = <String>[];
   List<Wallet> _wallets = const [];
   List<Category> _categories = const [];
   bool _ready = false;
@@ -110,6 +117,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         _date = DateTime(local.year, local.month, local.day);
         _noteController.text = existing.note ?? '';
         _attachmentId = existing.attachmentId;
+        _persistedAttachmentId = existing.attachmentId;
       } else {
         _walletId = wallets.isEmpty ? null : wallets.first.id;
         _categoryId = _defaultCategoryId(categories, _type);
@@ -179,13 +187,38 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               SnackBar(content: Text(message ?? l10n.loadError)),
             );
           case Success(:final value):
-            setState(() => _attachmentId = value.id);
+            setState(() {
+              _attachmentId = value.id;
+              _sessionAttachmentIds.add(value.id);
+            });
         }
     }
   }
 
   void _removeAttachment() {
+    // Chỉ gỡ tham chiếu ở UI; file được xoá trong
+    // [_deleteSupersededAttachments] sau khi lưu — nếu người dùng huỷ form,
+    // giao dịch cũ vẫn còn ảnh hợp lệ.
     setState(() => _attachmentId = null);
+  }
+
+  /// FR-TXN-07 (I10): xoá ảnh bị thay/gỡ sau khi lưu thành công.
+  /// Best-effort: lỗi xoá không làm hỏng luồng đã ghi giao dịch.
+  Future<void> _deleteSupersededAttachments() async {
+    final keep = _attachmentId;
+    final superseded = <String>{
+      ?_persistedAttachmentId,
+      ..._sessionAttachmentIds,
+    }..remove(keep);
+    if (superseded.isEmpty) return;
+    final repo = ref.read(attachmentRepositoryProvider);
+    for (final id in superseded) {
+      try {
+        await repo.delete(id);
+      } catch (_) {
+        // Best-effort — ảnh mồ côi còn sót sẽ do cleanupOrphans dọn sau.
+      }
+    }
   }
 
   Future<void> _save() async {
@@ -265,6 +298,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
+        // Dọn ảnh best-effort chạy nền; context/ref chỉ dùng khi còn mounted.
+        unawaited(_deleteSupersededAttachments());
         ref.read(transactionRevisionProvider.notifier).bump();
         Navigator.of(context).pop(true);
       case Failure(:final message):

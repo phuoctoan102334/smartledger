@@ -136,11 +136,19 @@ class AttachmentRepositoryImpl implements AttachmentRepository {
               .get();
       var removed = 0;
       for (final row in old) {
-        final referenced =
+        // I10: ảnh còn gắn ở BẢN NHÁP hoặc GIAO DỊCH đều không được xoá —
+        // thiếu nhánh transactions sẽ xoá nhầm ảnh mà giao dịch còn tham chiếu.
+        final referencedDraft =
             await (_db.transactionDrafts.select()
-                  ..where((t) => t.attachmentId.equals(row.id)))
+                  ..where((t) => t.attachmentId.equals(row.id))
+                  ..limit(1))
                 .get();
-        if (referenced.isEmpty) {
+        final referencedTxn =
+            await (_db.transactions.select()
+                  ..where((t) => t.attachmentId.equals(row.id))
+                  ..limit(1))
+                .get();
+        if (referencedDraft.isEmpty && referencedTxn.isEmpty) {
           final result = await delete(row.id);
           if (result is Success) removed++;
         }
