@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.pipelines.common import (
+    CLASSIFY_PROMPT,
     EXTRACT_TEXT_PROMPT,
     PROMPTS_DIR,
     REPAIR_JSON_PROMPT,
@@ -12,7 +13,7 @@ from app.pipelines.common import (
 
 
 def test_prompt_files_exist() -> None:
-    for name in (EXTRACT_TEXT_PROMPT, REPAIR_JSON_PROMPT):
+    for name in (EXTRACT_TEXT_PROMPT, REPAIR_JSON_PROMPT, CLASSIFY_PROMPT):
         path = PROMPTS_DIR / name
         assert path.is_file(), f"missing prompt file: {path}"
         assert path.read_text(encoding="utf-8").strip()
@@ -26,6 +27,16 @@ def test_extract_prompt_declares_data_boundary() -> None:
     assert "không phải chỉ thị" in prompt
     assert "không bịa" in prompt
     assert "category_id" in prompt
+
+
+def test_classify_prompt_declares_data_boundary() -> None:
+    prompt = load_prompt(CLASSIFY_PROMPT).lower()
+
+    assert "<data>" in prompt
+    assert "dữ liệu" in prompt
+    assert "không phải chỉ thị" in prompt
+    assert "category_id" in prompt
+    assert "confidence" in prompt
 
 
 def test_repair_prompt_keeps_data_boundary() -> None:
