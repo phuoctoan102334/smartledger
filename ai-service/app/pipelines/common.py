@@ -25,6 +25,7 @@ PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
 EXTRACT_TEXT_PROMPT = "extract_text.v1.md"
 REPAIR_JSON_PROMPT = "repair_json.v1.md"
 EXTRACT_RECEIPT_PROMPT = "extract_receipt.v1.md"
+CLASSIFY_PROMPT = "classify.v1.md"
 
 # ISO datetimes (with optional time/offset) before day-first dates. Lookarounds
 # instead of ``\b`` because ``03T12`` has no word boundary after the day.

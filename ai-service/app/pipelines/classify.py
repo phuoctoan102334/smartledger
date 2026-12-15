@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from typing import Any
 
 from app.config import Settings
 from app.pipelines.common import (
+    CLASSIFY_PROMPT,
     build_pipeline_version,
     compute_prompt_hash,
     escape_prompt_data,
@@ -20,7 +22,7 @@ from app.schemas import (
 )
 from app.services.ollama import OllamaClient, OllamaResponseError, OllamaTimeout, OllamaUnavailable
 
-CLASSIFY_PROMPT = 'classify.v1.md'
+logger = logging.getLogger("ai_service.classify")
 
 CLASSIFY_JSON_SCHEMA: dict[str, Any] = {
     'type': 'object',
@@ -83,15 +85,18 @@ class ClassifyPipeline:
             {'role': 'user', 'content': user},
         ]
 
-    def _normalize(self, request: ClassifyRequest, raw: str) -> list[CategorySuggestion]:
+    def _normalize(
+        self, request: ClassifyRequest, raw: str
+    ) -> tuple[list[CategorySuggestion], bool]:
+        """Return (suggestions, parsed_ok); parsed_ok=False means broken model output."""
         try:
             data = json.loads(raw)
         except ValueError:
-            return []
+            return [], False
         try:
             payload = ClassifyPayload.model_validate(data)
         except Exception:
-            return []
+            return [], False
         allowed = {c.id for c in request.context.categories}
         seen: set[str] = set()
         items: list[CategorySuggestion] = []
@@ -116,13 +121,12 @@ class ClassifyPipeline:
         items.sort(key=lambda x: x.confidence, reverse=True)
         if len(items) >= 2:
             margin = max(0.0, min(1.0, items[0].confidence - items[1].confidence))
-        elif len(items) == 1:
-            margin = max(0.0, min(1.0, items[0].confidence))
         else:
+            # contract §3.4: margin = top1 - top2, 0 when fewer than 2 suggestions
             margin = 0.0
         for item in items:
             item.margin = margin
-        return items[:5]
+        return items[:5], True
 
     async def run(self, request: ClassifyRequest, *, request_id: str = '-') -> ClassifyResponse:
         started = time.perf_counter()
@@ -137,19 +141,26 @@ class ClassifyPipeline:
                 messages=self._messages(request),
                 schema=CLASSIFY_JSON_SCHEMA,
             )
-            suggestions = self._normalize(request, content)
-            # valid JSON parse?
-            try:
-                json.loads(content)
-                first_valid = True
-            except ValueError:
-                first_valid = False
+            suggestions, first_valid = self._normalize(request, content)
             mode = 'llm'
+            if not first_valid:
+                warnings.append('invalid_model_output')
         except (OllamaUnavailable, OllamaTimeout, OllamaResponseError):
-            warnings.append('model_unavailable')
+            warnings.append('llm_unavailable')
             suggestions = []
             mode = 'degraded'
         latency_ms = int((time.perf_counter() - started) * 1000)
+        logger.info(
+            "classify request_id=%s mode=%s attempts=%d first_valid=%s "
+            "items=%d warnings=%d latency_ms=%d",
+            request_id,
+            mode,
+            attempts,
+            first_valid,
+            len(suggestions),
+            len(warnings),
+            latency_ms,
+        )
         return ClassifyResponse(
             suggestions=suggestions,
             pipeline_version=self.pipeline_version,

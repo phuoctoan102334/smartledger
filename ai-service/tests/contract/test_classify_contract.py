@@ -60,4 +60,54 @@ def test_classify_degrades_when_llm_unavailable(llm_client) -> None:
     body = response.json()
     assert body["mode"] == "degraded"
     assert body["suggestions"] == []
-    assert "model_unavailable" in body["warnings"]
+    assert "llm_unavailable" in body["warnings"]
+
+
+def test_classify_single_suggestion_margin_is_zero(llm_client) -> None:
+    """Contract §3.4: margin = top1 - top2, 0 when fewer than 2 suggestions."""
+    llm_payload = {
+        "suggestions": [
+            {"category_id": "cat-food", "confidence": 0.9, "reason": "merchant_note"}
+        ]
+    }
+    client, _ = llm_client([json.dumps(llm_payload)])
+    response = client.post(ENDPOINT, json=_load("classify_request.json"))
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body["suggestions"]) == 1
+    assert body["suggestions"][0]["margin"] == 0.0
+
+
+def test_classify_filters_and_clamps_llm_output(llm_client) -> None:
+    """Unknown ids are dropped, confidence clamps to [0,1], duplicates collapse."""
+    llm_payload = {
+        "suggestions": [
+            {"category_id": "cat-hacked", "confidence": 0.99, "reason": "x"},
+            {"category_id": "cat-food", "confidence": 1.5, "reason": "x"},
+            {"category_id": "cat-food", "confidence": 0.4, "reason": "x"},
+            {"category_id": "cat-transport", "confidence": -3, "reason": "x"},
+        ]
+    }
+    client, _ = llm_client([json.dumps(llm_payload)])
+    response = client.post(ENDPOINT, json=_load("classify_request.json"))
+    assert response.status_code == 200
+    body = response.json()
+    ids = [row["category_id"] for row in body["suggestions"]]
+    assert "cat-hacked" not in ids
+    assert ids.count("cat-food") == 1
+    assert set(ids) <= {"cat-food", "cat-transport", "cat-other"}
+    by_id = {row["category_id"]: row for row in body["suggestions"]}
+    assert by_id["cat-food"]["confidence"] == 1.0
+    assert by_id["cat-transport"]["confidence"] == 0.0
+
+
+def test_classify_warns_on_invalid_model_output(llm_client) -> None:
+    """Broken JSON must be distinguishable from a legitimately empty answer."""
+    client, _ = llm_client(["this is not json"])
+    response = client.post(ENDPOINT, json=_load("classify_request.json"))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mode"] == "llm"
+    assert body["suggestions"] == []
+    assert "invalid_model_output" in body["warnings"]
+    assert body["diagnostics"]["json_valid_first_try"] is False
