@@ -90,8 +90,6 @@ class CategoryResolverImpl implements CategoryResolver {
         samples,
         merchant: merchant,
         note: note,
-        amount: 0,
-        occurredAt: DateTime.now().toUtc(),
         walletId: walletId,
       );
       if (prediction != null) return Success(prediction.categoryId);

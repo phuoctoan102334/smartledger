@@ -51,6 +51,10 @@ class AiQualityCalculator {
     var discarded = 0;
     var editedFields = 0;
     final editedDrafts = <String>{};
+    // I7: chỉ tính bản nháp đã quyết định (confirmed/discarded) trong mẫu số
+    // editRate, để tỷ lệ luôn nằm trong 0..1 dù có bản nháp bị sửa nhưng
+    // chưa quyết định.
+    final decidedDrafts = <String>{};
 
     for (final e in events) {
       switch (e.eventType) {
@@ -58,8 +62,10 @@ class AiQualityCalculator {
           extracted++;
         case 'confirmed':
           confirmed++;
+          decidedDrafts.add(e.draftId);
         case 'discarded':
           discarded++;
+          decidedDrafts.add(e.draftId);
         case 'edited_field':
           editedFields++;
           editedDrafts.add(e.draftId);
@@ -70,7 +76,7 @@ class AiQualityCalculator {
       extractedCount: extracted,
       confirmedCount: confirmed,
       discardedCount: discarded,
-      editedDraftCount: editedDrafts.length,
+      editedDraftCount: editedDrafts.intersection(decidedDrafts).length,
       totalEditedFields: editedFields,
     );
   }

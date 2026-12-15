@@ -39,8 +39,6 @@ void main() {
       history(),
       merchant: 'cà phê sữa',
       note: '',
-      amount: 35000,
-      occurredAt: DateTime.utc(2026, 6, 1, 8),
     );
 
     expect(prediction, isNotNull);
@@ -53,8 +51,6 @@ void main() {
       history(),
       merchant: 'xyz lạ',
       note: '',
-      amount: 10000,
-      occurredAt: DateTime.utc(2026, 6, 1, 8),
     );
     expect(prediction, isNull);
   });
@@ -67,8 +63,6 @@ void main() {
       ],
       merchant: 'cà phê muối',
       note: '',
-      amount: 30000,
-      occurredAt: DateTime.utc(2026, 6, 1, 8),
     );
     expect(prediction, isNull);
   });
@@ -84,8 +78,6 @@ void main() {
       samples,
       merchant: 'chợ abc',
       note: '',
-      amount: 30000,
-      occurredAt: DateTime.utc(2026, 6, 1, 8),
     );
     expect(prediction, isNull);
   });
@@ -97,8 +89,6 @@ void main() {
       ],
       merchant: 'grab bike',
       note: '',
-      amount: 30000,
-      occurredAt: DateTime.utc(2026, 6, 1, 8),
     );
     expect(prediction, isNull);
   });

@@ -6,6 +6,7 @@ import 'package:smartledger/core/attachments/attachment_repository.dart';
 import 'package:smartledger/core/attachments/attachment_repository_impl.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
+import 'package:smartledger/core/settings_keys.dart';
 import 'package:smartledger/features/budget/data/budget_repository_impl.dart';
 import 'package:smartledger/features/budget/domain/budget_repository.dart';
 import 'package:smartledger/features/recurring/data/recurring_repository_impl.dart';
@@ -291,8 +292,7 @@ final themeModeSetterProvider =
 });
 
 /// BR-13: mặc định không giữ ảnh sau khi xác nhận; người dùng có thể bật giữ.
-const kKeepReceiptImageAfterConfirmKey = 'receipt.keep_after_confirm';
-
+/// Key khai báo chung tại `core/settings_keys.dart`.
 final keepReceiptImageAfterConfirmProvider = FutureProvider<bool>((ref) async {
   final db = ref.watch(appDatabaseProvider);
   final rows = await (db.select(db.appSettings)

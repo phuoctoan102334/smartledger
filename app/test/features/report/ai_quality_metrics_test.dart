@@ -31,4 +31,18 @@ void main() {
     expect(m.editRate, closeTo(1 / 3, 0.0001));
     expect(m.confirmRate, closeTo(2 / 3, 0.0001));
   });
+
+  test('FR-RPT-05: editRate chỉ tính bản nháp đã quyết định (<= 1)', () {
+    final m = calc.calculate(const [
+      // d1: sửa nhưng chưa quyết định — không được tính vào mẫu số.
+      AiEventRow(draftId: 'd1', eventType: 'edited_field'),
+      AiEventRow(draftId: 'd2', eventType: 'edited_field'),
+      AiEventRow(draftId: 'd2', eventType: 'discarded'),
+      AiEventRow(draftId: 'd3', eventType: 'confirmed'),
+    ]);
+    expect(m.decidedCount, 2);
+    expect(m.editedDraftCount, 1); // chỉ d2 (đã quyết định + đã sửa)
+    expect(m.editRate, closeTo(0.5, 0.0001));
+    expect(m.editRate, lessThanOrEqualTo(1));
+  });
 }

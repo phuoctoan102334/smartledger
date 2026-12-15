@@ -30,7 +30,7 @@ class CategoryPrediction {
   final double confidence;
 }
 
-/// FR-CAT-04: phân loại danh mục học cục bộ (Naive Bayes unigram + bucket).
+/// FR-CAT-04: phân loại danh mục học cục bộ (Naive Bayes unigram).
 /// Thuần Dart, không IO, không gọi AI service.
 class CategoryClassifier {
   const CategoryClassifier();
@@ -43,8 +43,6 @@ class CategoryClassifier {
     List<CategorySample> samples, {
     required String merchant,
     required String note,
-    required int amount,
-    required DateTime occurredAt,
     String? walletId,
   }) {
     final usable = samples
@@ -55,8 +53,6 @@ class CategoryClassifier {
     final queryTokens = _features(
       merchant: merchant,
       note: note,
-      amount: amount,
-      occurredAt: occurredAt,
       walletId: walletId,
     );
     if (queryTokens.isEmpty) return null;
@@ -66,8 +62,6 @@ class CategoryClassifier {
       final tokens = _featureSet(
         merchant: s.merchant,
         note: s.note,
-        amount: s.amount,
-        occurredAt: s.occurredAt,
         walletId: s.walletId,
       );
       return queryTokens.any(tokens.contains);
@@ -93,8 +87,6 @@ class CategoryClassifier {
       final tokens = _features(
         merchant: s.merchant,
         note: s.note,
-        amount: s.amount,
-        occurredAt: s.occurredAt,
         walletId: s.walletId,
       );
       for (final t in tokens) {
@@ -140,11 +132,12 @@ class CategoryClassifier {
     return CategoryPrediction(categoryId: best.key, confidence: confidence);
   }
 
+  /// Không dùng amount/thời gian làm token: ở bước resolve() chưa có giá
+  /// trị thật (BR-08 chỉ cần merchant/note/wallet), token bịa `amt:`/`tod:`
+  /// sẽ lọt qua cửa relevant và làm lệch dự đoán.
   List<String> _features({
     required String merchant,
     required String note,
-    required int amount,
-    required DateTime occurredAt,
     String? walletId,
   }) {
     final tokens = <String>[];
@@ -156,8 +149,6 @@ class CategoryClassifier {
 
     addText(merchant);
     addText(note);
-    tokens.add('amt:${_amountBucket(amount)}');
-    tokens.add('tod:${_timeBucket(occurredAt)}');
     if (walletId != null && walletId.trim().isNotEmpty) {
       tokens.add('w:${walletId.trim()}');
     }
@@ -167,32 +158,12 @@ class CategoryClassifier {
   Set<String> _featureSet({
     required String merchant,
     required String note,
-    required int amount,
-    required DateTime occurredAt,
     String? walletId,
   }) {
     return _features(
       merchant: merchant,
       note: note,
-      amount: amount,
-      occurredAt: occurredAt,
       walletId: walletId,
     ).toSet();
-  }
-
-  String _amountBucket(int amount) {
-    final abs = amount.abs();
-    if (abs < 50000) return '<50k';
-    if (abs < 200000) return '50k-200k';
-    if (abs < 1000000) return '200k-1tr';
-    return '>1tr';
-  }
-
-  String _timeBucket(DateTime at) {
-    final h = at.toLocal().hour;
-    if (h < 11) return 'morning';
-    if (h < 14) return 'noon';
-    if (h < 18) return 'afternoon';
-    return 'evening';
   }
 }

@@ -6,6 +6,7 @@ import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
+import 'package:smartledger/core/settings_keys.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
 import 'package:smartledger/features/draft/domain/draft_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -162,12 +163,10 @@ class DraftRepositoryImpl implements DraftRepository {
     return _setStatus(id, DraftStatus.discarded, event: 'discarded');
   }
 
-  static const keepReceiptImageAfterConfirmKey = 'receipt.keep_after_confirm';
-
   Future<bool> _keepReceiptImageAfterConfirm() async {
     try {
       final row = await (_db.select(_db.appSettings)
-            ..where((r) => r.key.equals(keepReceiptImageAfterConfirmKey)))
+            ..where((r) => r.key.equals(kKeepReceiptImageAfterConfirmKey)))
           .getSingleOrNull();
       return row?.value == '1';
     } catch (_) {
