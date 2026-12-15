@@ -39,6 +39,12 @@ class AiQualityScreen extends ConsumerWidget {
           if (snapshot.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
+          if (snapshot.hasError) {
+            // Lỗi tải phải hiện lỗi — không được giả là "chưa có dữ liệu".
+            return Center(
+              child: Text(l10n.loadError, key: const Key('aiq-error')),
+            );
+          }
           final m = snapshot.data ?? AiQualityMetrics.empty;
           if (m.extractedCount == 0 && m.decidedCount == 0 && m.totalEditedFields == 0) {
             return Center(child: Text(l10n.aiQualityEmpty));

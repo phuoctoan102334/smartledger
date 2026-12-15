@@ -217,6 +217,15 @@ class _DraftListScreenState extends ConsumerState<DraftListScreen> {
       body: FutureBuilder<List<DraftView>>(
         future: _draftsFuture,
         builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            // Lỗi tải phải hiện lỗi — không được hiển thị thành "rỗng".
+            return Center(
+              child: Text(l10n.loadError, key: const Key('drafts-error')),
+            );
+          }
           final drafts = snapshot.data ?? <DraftView>[];
           if (drafts.isEmpty) {
             return Center(child: Text(l10n.draftsEmpty, key: const Key('drafts-empty')));
