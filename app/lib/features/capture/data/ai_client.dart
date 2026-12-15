@@ -9,7 +9,7 @@ import 'package:smartledger/features/capture/domain/ai_models.dart';
 ///
 /// Không ném exception ra ngoài ranh giới data (§6.4 luật 2), không log body,
 /// ảnh hay token (NFR-14). Mọi kết quả đều là bản nháp (BR-01).
-class AiClient implements AiGateway {
+class AiClient implements AiGateway, AiClassifyGateway {
   AiClient(Dio dio, String baseUrl, [this._token = '']) {
     _dio = dio
       ..options = BaseOptions(
@@ -60,6 +60,15 @@ class AiClient implements AiGateway {
           'context': jsonEncode(request.contextToJson()),
         }),
         parse: (body) => AiExtraction.fromJson(_asMap(body)),
+      );
+
+  @override
+  Future<Result<AiClassifyResult>> classify(AiClassifyRequest request) =>
+      _request<AiClassifyResult>(
+        path: '/v1/classify',
+        method: 'POST',
+        data: request.toJson(),
+        parse: (body) => AiClassifyResult.fromJson(_asMap(body)),
       );
 
   Future<Result<T>> _request<T>({

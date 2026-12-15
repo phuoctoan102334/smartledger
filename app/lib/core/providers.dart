@@ -150,9 +150,22 @@ final bulkConfirmProvider = Provider<BulkConfirm>((ref) {
   );
 });
 
-/// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng.
+/// FR-CAT-04 mode B: seam hẹp cho [categoryResolverProvider] — tái sử dụng
+/// client từ [aiGatewayProvider] (mode A vẫn `null`, không byte nào rời máy).
+final aiClassifyGatewayProvider = Provider<AiClassifyGateway?>((ref) {
+  // Khai báo Object? để flow analysis promote được (AiClassifyGateway không
+  // phải subtype của AiGateway — AiClient implements cả hai).
+  final Object? gateway = ref.watch(aiGatewayProvider);
+  return gateway is AiClassifyGateway ? gateway : null;
+});
+
+/// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng, rồi mô hình
+/// cục bộ; mode B hỏi dịch vụ AI chỉ khi vẫn chưa có kết quả (FR-CAT-04).
 final categoryResolverProvider = Provider<CategoryResolver>((ref) {
-  return CategoryResolverImpl(ref.watch(appDatabaseProvider));
+  return CategoryResolverImpl(
+    ref.watch(appDatabaseProvider),
+    remote: ref.watch(aiClassifyGatewayProvider),
+  );
 });
 
 /// UC-01: chuẩn hoá văn bản → bản nháp. Không ghi `transactions` (BR-01).

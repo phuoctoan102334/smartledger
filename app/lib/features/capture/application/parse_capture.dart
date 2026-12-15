@@ -66,6 +66,8 @@ class ParseCapture {
         merchant: item.merchant ?? '',
         note: item.note ?? '',
         walletId: walletId,
+        amount: item.amount,
+        type: item.type,
       );
       final categoryId = switch (categoryResult) {
         Success(:final value) => value,

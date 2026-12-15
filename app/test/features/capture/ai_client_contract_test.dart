@@ -100,4 +100,68 @@ void main() {
       expect(AiExtraction.fromJson(json).items.single.amount, big);
     });
   });
+
+  group('AiClient contract /v1/classify (FR-CAT-04)', () {
+    test('classify_request.json: toJson khớp hợp đồng từng trường', () {
+      const request = AiClassifyRequest(
+        merchant: 'PHO 24',
+        note: 'pho bo',
+        amount: 45000,
+        type: 'expense',
+        categories: <AiCategoryContext>[
+          AiCategoryContext(id: 'cat-food', name: 'An uong'),
+          AiCategoryContext(id: 'cat-transport', name: 'Di lai'),
+          AiCategoryContext(id: 'cat-other', name: 'Khac'),
+        ],
+        recentMerchants: <String>['PHO 24', 'GRAB'],
+        appVersion: '0.1.0',
+      );
+
+      expect(request.toJson(), fixture('classify_request.json'));
+    });
+
+    test('classify_response.json: suggestions/confidence/margin/diagnostics',
+        () {
+      final result = AiClassifyResult.fromJson(
+        fixture('classify_response.json'),
+      );
+
+      expect(result.schemaVersion, 1);
+      expect(result.suggestions, hasLength(2));
+      expect(result.suggestions.first.categoryId, 'cat-food');
+      expect(result.suggestions.first.confidence, 0.93);
+      expect(result.suggestions.first.margin, 0.71);
+      expect(result.mode, 'llm');
+      expect(result.pipelineVersion, contains('prompt-'));
+      expect(result.latencyMs, 420);
+      expect(result.diagnostics['llm_attempts'], 1);
+      expect(result.diagnostics['json_valid_first_try'], true);
+    });
+
+    test('degraded: suggestions rỗng + warning llm_unavailable', () {
+      final result = AiClassifyResult.fromJson(<String, dynamic>{
+        'schema_version': 1,
+        'suggestions': <dynamic>[],
+        'pipeline_version': 'parser-3.0+qwen+prompt-abcd1234',
+        'mode': 'degraded',
+        'latency_ms': 12,
+        'warnings': <String>['llm_unavailable'],
+        'diagnostics': <String, dynamic>{'llm_attempts': 1},
+      });
+
+      expect(result.mode, 'degraded');
+      expect(result.suggestions, isEmpty);
+      expect(result.warnings, ['llm_unavailable']);
+    });
+
+    test('suggestions không phải list → FormatException', () {
+      final json = fixture('classify_response.json');
+      json['suggestions'] = 'oops';
+
+      expect(
+        () => AiClassifyResult.fromJson(json),
+        throwsA(isA<FormatException>()),
+      );
+    });
+  });
 }

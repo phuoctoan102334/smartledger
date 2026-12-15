@@ -274,3 +274,121 @@ class AiImageRequest {
   Map<String, dynamic> contextToJson() =>
       _contextJson(categories, recentMerchants);
 }
+
+/// Request JSON cho `/v1/classify` (FR-CAT-04, hợp đồng §3.4).
+class AiClassifyRequest {
+  const AiClassifyRequest({
+    required this.merchant,
+    required this.note,
+    required this.amount,
+    required this.type,
+    this.categories = const <AiCategoryContext>[],
+    this.recentMerchants = const <String>[],
+    this.appVersion = '0.4.0',
+    this.platform = 'android',
+    this.locale = 'vi',
+  });
+
+  final String merchant;
+  final String note;
+
+  /// Số nguyên đồng (BR-02); 0 nghĩa là chưa rõ số tiền.
+  final int amount;
+
+  /// `expense` / `income` — transfer không gửi phân loại.
+  final String type;
+
+  final List<AiCategoryContext> categories;
+  final List<String> recentMerchants;
+  final String appVersion;
+  final String platform;
+  final String locale;
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'merchant': merchant,
+    'note': note,
+    'amount': amount,
+    'type': type,
+    'context': _contextJson(categories, recentMerchants),
+    'client': <String, dynamic>{
+      'app_version': appVersion,
+      'platform': platform,
+      'locale': locale,
+    },
+  };
+}
+
+/// Một gợi ý danh mục từ `/v1/classify`.
+class AiClassifySuggestion {
+  const AiClassifySuggestion({
+    required this.categoryId,
+    required this.confidence,
+    required this.margin,
+    this.reason = '',
+  });
+
+  final String categoryId;
+  final double confidence;
+  final double margin;
+  final String reason;
+
+  factory AiClassifySuggestion.fromJson(Map<String, dynamic> json) {
+    final confidence = json['confidence'];
+    final margin = json['margin'];
+    if (confidence is! num || margin is! num) {
+      throw const FormatException('confidence/margin phải là số');
+    }
+    return AiClassifySuggestion(
+      categoryId: _stringOrNull(json['category_id']) ?? '',
+      confidence: confidence.toDouble(),
+      margin: margin.toDouble(),
+      reason: _stringOrNull(json['reason']) ?? '',
+    );
+  }
+}
+
+/// Response của `/v1/classify` (hợp đồng §3.4).
+class AiClassifyResult {
+  const AiClassifyResult({
+    required this.schemaVersion,
+    required this.suggestions,
+    required this.pipelineVersion,
+    required this.mode,
+    required this.latencyMs,
+    this.warnings = const <String>[],
+    this.diagnostics = const <String, dynamic>{},
+  });
+
+  final int schemaVersion;
+  final List<AiClassifySuggestion> suggestions;
+  final String pipelineVersion;
+
+  /// `llm` | `degraded` — degraded có `suggestions` rỗng.
+  final String mode;
+  final int latencyMs;
+  final List<String> warnings;
+  final Map<String, dynamic> diagnostics;
+
+  factory AiClassifyResult.fromJson(Map<String, dynamic> json) {
+    final raw = json['suggestions'];
+    if (raw is! List) {
+      throw const FormatException('suggestions phải là danh sách');
+    }
+    final suggestions = <AiClassifySuggestion>[];
+    for (final row in raw) {
+      if (row is! Map<String, dynamic>) {
+        throw const FormatException('suggestion phải là object JSON');
+      }
+      suggestions.add(AiClassifySuggestion.fromJson(row));
+    }
+    return AiClassifyResult(
+      schemaVersion: _intOr(json['schema_version'], 1),
+      suggestions: suggestions,
+      pipelineVersion: _stringOrNull(json['pipeline_version']) ?? '',
+      mode: _stringOrNull(json['mode']) ?? 'llm',
+      latencyMs: _intOr(json['latency_ms'], 0),
+      warnings: _stringsOrEmpty(json['warnings']),
+      diagnostics: _mapOrEmpty(json['diagnostics']),
+    );
+  }
+}

@@ -1,10 +1,41 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
+import 'package:smartledger/core/result.dart';
+import 'package:smartledger/features/capture/domain/ai_gateway.dart';
+import 'package:smartledger/features/capture/domain/ai_models.dart';
 import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
+import 'package:smartledger/features/transaction/domain/transaction.dart';
 
 import '../../helpers/result_matchers.dart';
+
+/// Ghi lại request và trả kết quả cố định — fake một chiều cho mode B.
+class _FakeClassify implements AiClassifyGateway {
+  _FakeClassify(this.result);
+
+  Result<AiClassifyResult> result;
+  final requests = <AiClassifyRequest>[];
+
+  @override
+  Future<Result<AiClassifyResult>> classify(AiClassifyRequest request) async {
+    requests.add(request);
+    return result;
+  }
+}
+
+Result<AiClassifyResult> _classifyResult(
+  List<AiClassifySuggestion> suggestions, {
+  String mode = 'llm',
+}) => Success(
+  AiClassifyResult(
+    schemaVersion: 1,
+    suggestions: suggestions,
+    pipelineVersion: 'parser-3.0+qwen+prompt-abcd1234',
+    mode: mode,
+    latencyMs: 420,
+  ),
+);
 
 void main() {
   late sql.AppDatabase db;
@@ -256,5 +287,168 @@ void main() {
     await seedRule('rule-grab', 'cà phê', 'contains', catB, priority: 10);
 
     expect(await categoryFor('Cà phê muối'), catB);
+  });
+
+  group('FR-CAT-04 mode B — dịch vụ /v1/classify (chỉ khi vẫn null)', () {
+    AiClassifySuggestion suggestion(
+      String categoryId,
+      double confidence,
+    ) => AiClassifySuggestion(
+      categoryId: categoryId,
+      confidence: confidence,
+      margin: confidence,
+      reason: 'llm',
+    );
+
+    test('nhận gợi ý conf ≥ 0.8 và gửi amount/type/context thật', () async {
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catA, 0.93)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'Quán lạ',
+        note: '',
+        amount: 45000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), catA);
+      final request = remote.requests.single;
+      expect(request.merchant, 'Quán lạ');
+      expect(request.amount, 45000);
+      expect(request.type, 'expense');
+      expect(
+        request.categories.map((c) => c.id),
+        containsAll(<String>[catA, catB]),
+      );
+    });
+
+    test('conf 0.75 dưới ngưỡng 0.8 → null', () async {
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catA, 0.75)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'Quán lạ',
+        note: '',
+        amount: 10000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), isNull);
+    });
+
+    test('id ngoài context.categories → bỏ (không tin server tuyệt đối)',
+        () async {
+      final remote = _FakeClassify(
+        _classifyResult([suggestion('cat-hacked', 0.99)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'Quán lạ',
+        note: '',
+        amount: 10000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), isNull);
+    });
+
+    test('dịch vụ lỗi → null, không ném exception (§6.4 luật 2)', () async {
+      final remote = _FakeClassify(
+        const Failure(FailureCode.aiUnavailable, 'down'),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'Quán lạ',
+        note: '',
+        amount: 10000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), isNull);
+    });
+
+    test('BR-08: rule người dùng thắng, không hỏi remote', () async {
+      await seedRule('rule-pho', 'phở', 'contains', catA);
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catB, 0.99)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'ăn phở 45k',
+        note: '',
+        amount: 45000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), catA);
+      expect(remote.requests, isEmpty);
+    });
+
+    test('BR-08: lịch sử cùng merchant thắng, không hỏi remote', () async {
+      await seedGrabHistory();
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catA, 0.99)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'grab 85k',
+        note: '',
+        amount: 85000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), catB);
+      expect(remote.requests, isEmpty);
+    });
+
+    test('BR-08: classifier cục bộ thắng, không hỏi remote', () async {
+      for (var i = 0; i < 6; i++) {
+        await seedTransaction(
+          'txn-cafe-$i',
+          'Cà phê $i',
+          catA,
+          occurredAt: now - 1000 * (i + 10),
+        );
+      }
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catB, 0.99)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'Cà phê muối',
+        note: '',
+        amount: 25000,
+        type: TxnType.expense,
+      );
+
+      expect(unwrap(result), catA);
+      expect(remote.requests, isEmpty);
+    });
+
+    test('transfer không gửi phân loại', () async {
+      final remote = _FakeClassify(
+        _classifyResult([suggestion(catA, 0.99)]),
+      );
+      final resolver = CategoryResolverImpl(db, remote: remote);
+
+      final result = await resolver.resolve(
+        merchant: 'chuyển tiền',
+        note: '',
+        amount: 100000,
+        type: TxnType.transfer,
+      );
+
+      expect(unwrap(result), isNull);
+      expect(remote.requests, isEmpty);
+    });
   });
 }
