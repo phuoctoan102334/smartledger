@@ -131,6 +131,52 @@ void main() {
     expect(unwrapFailure(res).code, FailureCode.notFound);
   });
 
+  test('FR-WAL-03: tiền để dành mặc định 0; tiền sử dụng = tổng - để dành', () async {
+    final w = unwrap(
+      await repo.create(
+        const WalletInput(
+          name: 'Tiền mặt',
+          type: WalletType.cash,
+          initialBalance: 100000,
+        ),
+      ),
+    );
+    expect(w.reservedAmount, 0);
+    expect(unwrap(await repo.balance(w.id)), 100000);
+    expect(unwrap(await repo.usableBalance(w.id)), 100000);
+
+    final updated = unwrap(
+      await repo.update(
+        w.id,
+        const WalletInput(
+          name: 'Tiền mặt',
+          type: WalletType.cash,
+          initialBalance: 100000,
+          reservedAmount: 30000,
+        ),
+      ),
+    );
+    expect(updated.reservedAmount, 30000);
+    // Tổng tiền không đổi (BR-12), chỉ tiền sử dụng giảm.
+    expect(unwrap(await repo.balance(w.id)), 100000);
+    expect(unwrap(await repo.usableBalance(w.id)), 70000);
+
+    await insertTxn(id: 'in1', walletId: w.id, amount: 50000, type: 'income');
+    expect(unwrap(await repo.balance(w.id)), 150000);
+    expect(unwrap(await repo.usableBalance(w.id)), 120000);
+  });
+
+  test('FR-WAL-03: tiền để dành âm bị từ chối', () async {
+    final res = await repo.create(
+      const WalletInput(
+        name: 'Tiền mặt',
+        type: WalletType.cash,
+        reservedAmount: -1,
+      ),
+    );
+    expect(unwrapFailure(res).code, FailureCode.validation);
+  });
+
   test('sửa số dư ban đầu làm số dư thay đổi (BR-12)', () async {
     final w = unwrap(
       await repo.create(

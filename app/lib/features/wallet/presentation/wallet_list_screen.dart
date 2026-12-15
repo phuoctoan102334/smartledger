@@ -7,10 +7,11 @@ import 'package:smartledger/features/wallet/domain/wallet.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
 
 class _WalletBalance {
-  const _WalletBalance(this.wallet, this.balance);
+  const _WalletBalance(this.wallet, this.balance, this.usable);
 
   final Wallet wallet;
   final int balance;
+  final int usable;
 }
 
 class WalletListScreen extends ConsumerStatefulWidget {
@@ -46,11 +47,23 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
       if (balance case Failure(:final code, :final message, :final cause)) {
         return Failure<List<_WalletBalance>>(code, message, cause);
       }
+      final total = switch (balance) {
+        Success(:final value) => value,
+        Failure() => 0,
+      };
+      final usableResult = await repo.usableBalance(wallet.id);
+      if (usableResult case Failure(:final code, :final message, :final cause)) {
+        return Failure<List<_WalletBalance>>(code, message, cause);
+      }
       out.add(
-        _WalletBalance(wallet, switch (balance) {
-          Success(:final value) => value,
-          Failure() => 0,
-        }),
+        _WalletBalance(
+          wallet,
+          total,
+          switch (usableResult) {
+            Success(:final value) => value,
+            Failure() => total,
+          },
+        ),
       );
     }
     return Success(out);
@@ -66,6 +79,9 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
     final nameController = TextEditingController(text: existing?.name ?? '');
     final balanceController = TextEditingController(
       text: existing == null ? '' : existing.initialBalance.toString(),
+    );
+    final reservedController = TextEditingController(
+      text: existing == null ? '' : existing.reservedAmount.toString(),
     );
     var type = existing?.type ?? WalletType.cash;
 
@@ -115,6 +131,13 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(labelText: l10n.initialBalance),
               ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('wallet-reserved-field'),
+                controller: reservedController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: l10n.walletReserved),
+              ),
             ],
           ),
           actions: [
@@ -137,6 +160,7 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
       name: nameController.text.trim(),
       type: type,
       initialBalance: int.tryParse(digitsOnly(balanceController.text)) ?? 0,
+      reservedAmount: int.tryParse(digitsOnly(reservedController.text)) ?? 0,
       sortOrder: existing?.sortOrder ?? 0,
     );
     final error = input.validate();
@@ -240,12 +264,14 @@ class _WalletListScreenState extends ConsumerState<WalletListScreen> {
     return ListTile(
       leading: const CircleAvatar(child: Icon(Icons.account_balance_wallet)),
       title: Text(wallet.name),
-      subtitle: Text(switch (wallet.type) {
-        WalletType.cash => l10n.walletTypeCash,
-        WalletType.bank => l10n.walletTypeBank,
-        WalletType.ewallet => l10n.walletTypeEwallet,
-        WalletType.other => l10n.walletTypeOther,
-      }),
+      subtitle: Text(
+        '${switch (wallet.type) {
+          WalletType.cash => l10n.walletTypeCash,
+          WalletType.bank => l10n.walletTypeBank,
+          WalletType.ewallet => l10n.walletTypeEwallet,
+          WalletType.other => l10n.walletTypeOther,
+        }} · ${l10n.walletUsable}: ${formatVnd(entry.usable)}',
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

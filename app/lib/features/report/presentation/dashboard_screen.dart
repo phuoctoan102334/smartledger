@@ -8,6 +8,7 @@ import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/category/domain/category.dart';
 import 'package:smartledger/features/report/domain/dashboard_summary.dart';
 import 'package:smartledger/features/report/domain/monthly_category_stats.dart';
+import 'package:smartledger/features/report/domain/monthly_trend.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/wallet/domain/wallet.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
@@ -188,6 +189,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         else
           for (final tx in summary.recentTransactions)
             _transactionTile(context, l10n, tx, categoryNames[tx.categoryId]),
+        _sectionHeader(context, l10n.dashboardTrendTitle),
+        _trendSection(context, l10n, data, now),
+      ],
+    );
+  }
+
+  Widget _trendSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    _DashboardData data,
+    DateTime now,
+  ) {
+    final points = const MonthlyTrend().lastMonths(
+      transactions: data.transactions,
+      year: now.year,
+      month: now.month,
+      months: 6,
+    );
+    final hasData = points.any((p) => p.expense > 0 || p.income > 0);
+    if (!hasData) {
+      return _emptyNote(l10n.dashboardTrendEmpty, const Key('dashboard-empty-trend'));
+    }
+    return Column(
+      children: [
+        for (final p in points)
+          ListTile(
+            key: ValueKey('dashboard-trend-${p.label}'),
+            dense: true,
+            title: Text(p.label),
+            subtitle: Text('${l10n.dashboardTrendIncome}: ${formatVnd(p.income)}'),
+            trailing: Text(
+              '${l10n.dashboardTrendExpense}: ${formatVnd(p.expense)}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
       ],
     );
   }

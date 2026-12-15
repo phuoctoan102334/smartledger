@@ -1,16 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:smartledger/core/attachments/attachment_cleaner.dart';
 import 'package:smartledger/core/attachments/attachment_repository.dart';
 import 'package:smartledger/core/attachments/attachment_repository_impl.dart';
 import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
+import 'package:smartledger/core/settings_keys.dart';
 import 'package:smartledger/features/budget/data/budget_repository_impl.dart';
 import 'package:smartledger/features/budget/domain/budget_repository.dart';
+import 'package:smartledger/features/recurring/data/recurring_repository_impl.dart';
+import 'package:smartledger/features/recurring/domain/recurring_repository.dart';
 import 'package:smartledger/features/category/data/category_repository_impl.dart';
 import 'package:smartledger/features/category/data/category_resolver_impl.dart';
 import 'package:smartledger/features/category/domain/category_repository.dart';
 import 'package:smartledger/features/category/domain/category_resolver.dart';
+import 'package:smartledger/features/draft/application/bulk_confirm.dart';
 import 'package:smartledger/features/draft/data/draft_repository_impl.dart';
 import 'package:smartledger/features/draft/domain/confirm_draft.dart';
 import 'package:smartledger/features/draft/domain/draft_repository.dart';
@@ -121,6 +126,14 @@ final budgetRepositoryProvider = Provider<BudgetRepository>((ref) {
   );
 });
 
+/// FR-TXN-06: giao dịch định kỳ.
+final recurringRepositoryProvider = Provider<RecurringRepository>((ref) {
+  return RecurringRepositoryImpl(
+    ref.watch(appDatabaseProvider),
+    clock: ref.watch(clockProvider),
+  );
+});
+
 /// BR-01: đây là provider duy nhất được phép tạo giao dịch từ bản nháp AI.
 final confirmDraftProvider = Provider<ConfirmDraft>((ref) {
   return ConfirmDraft(
@@ -129,9 +142,30 @@ final confirmDraftProvider = Provider<ConfirmDraft>((ref) {
   );
 });
 
-/// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng.
+/// FR-DRF-03/UC-04: lưu hàng loạt - vẫn đi qua [confirmDraftProvider] (BR-01).
+final bulkConfirmProvider = Provider<BulkConfirm>((ref) {
+  return BulkConfirm(
+    ref.watch(draftRepositoryProvider),
+    ref.watch(confirmDraftProvider),
+  );
+});
+
+/// FR-CAT-04 mode B: seam hẹp cho [categoryResolverProvider] — tái sử dụng
+/// client từ [aiGatewayProvider] (mode A vẫn `null`, không byte nào rời máy).
+final aiClassifyGatewayProvider = Provider<AiClassifyGateway?>((ref) {
+  // Khai báo Object? để flow analysis promote được (AiClassifyGateway không
+  // phải subtype của AiGateway — AiClient implements cả hai).
+  final Object? gateway = ref.watch(aiGatewayProvider);
+  return gateway is AiClassifyGateway ? gateway : null;
+});
+
+/// BR-08: ưu tiên rule người dùng, rồi lịch sử cùng cửa hàng, rồi mô hình
+/// cục bộ; mode B hỏi dịch vụ AI chỉ khi vẫn chưa có kết quả (FR-CAT-04).
 final categoryResolverProvider = Provider<CategoryResolver>((ref) {
-  return CategoryResolverImpl(ref.watch(appDatabaseProvider));
+  return CategoryResolverImpl(
+    ref.watch(appDatabaseProvider),
+    remote: ref.watch(aiClassifyGatewayProvider),
+  );
 });
 
 /// UC-01: chuẩn hoá văn bản → bản nháp. Không ghi `transactions` (BR-01).
@@ -173,8 +207,12 @@ final imageCaptureProvider = Provider<ImageCapture>((ref) {
 });
 
 /// Huy hiệu số bản nháp chờ xác nhận trên tab Hộp bản nháp.
+/// FR-DRF-04: dọn bản nháp hết hạn trước khi đếm để huy hiệu không còn tính
+/// các bản nháp đã bị purge.
 final draftCountProvider = FutureProvider<int>((ref) async {
-  final list = await ref.watch(draftRepositoryProvider).list();
+  final repository = ref.watch(draftRepositoryProvider);
+  await repository.purgeExpired();
+  final list = await repository.list();
   return switch (list) {
     Success(:final value) =>
       value
@@ -233,4 +271,60 @@ final aiHealthProvider = FutureProvider<Result<AiHealth>>((ref) async {
     );
   }
   return gateway.health();
+});
+
+/// FR-SET-01: lựa chọn giao diện được lưu trong bảng `app_settings`.
+/// Mặc định theo hệ thống khi chưa có giá trị.
+final themeModeProvider = FutureProvider<ThemeMode>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final rows = await (db.select(db.appSettings)
+        ..where((t) => t.key.equals('themeMode')))
+      .get();
+  if (rows.isEmpty) return ThemeMode.system;
+  return switch (rows.first.value) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+});
+
+final themeModeSetterProvider =
+    Provider<Future<void> Function(ThemeMode)>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return (mode) async {
+    final value = switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+    await db.into(db.appSettings).insertOnConflictUpdate(
+      AppSettingsCompanion.insert(key: 'themeMode', value: value),
+    );
+    ref.invalidate(themeModeProvider);
+  };
+});
+
+/// BR-13: mặc định không giữ ảnh sau khi xác nhận; người dùng có thể bật giữ.
+/// Key khai báo chung tại `core/settings_keys.dart`.
+final keepReceiptImageAfterConfirmProvider = FutureProvider<bool>((ref) async {
+  final db = ref.watch(appDatabaseProvider);
+  final rows = await (db.select(db.appSettings)
+        ..where((t) => t.key.equals(kKeepReceiptImageAfterConfirmKey)))
+      .get();
+  if (rows.isEmpty) return false;
+  return rows.first.value == '1';
+});
+
+final keepReceiptImageAfterConfirmSetterProvider =
+    Provider<Future<void> Function(bool)>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  return (value) async {
+    await db.into(db.appSettings).insertOnConflictUpdate(
+      AppSettingsCompanion.insert(
+        key: kKeepReceiptImageAfterConfirmKey,
+        value: value ? '1' : '0',
+      ),
+    );
+    ref.invalidate(keepReceiptImageAfterConfirmProvider);
+  };
 });

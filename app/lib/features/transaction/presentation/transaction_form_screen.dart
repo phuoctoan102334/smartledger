@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:smartledger/features/transaction/domain/transaction.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:smartledger/features/transaction/presentation/widgets/amount_field.dart';
 import 'package:smartledger/features/wallet/domain/wallet.dart';
+import 'package:smartledger/features/capture/domain/image_picker_service.dart';
 import 'package:smartledger/l10n/app_localizations.dart';
 
 /// Form thêm/sửa giao dịch (FR-TXN-01/02/03/05) — §10.2-5. Mọi đường lưu đều
@@ -33,6 +36,12 @@ class TransactionFormScreen extends ConsumerStatefulWidget {
 
 class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Transaction? _existing;
+  String? _attachmentId;
+  // FR-TXN-07 (I10): ảnh đang gắn trong DB + các ảnh chọn trong phiên này —
+  // tập này bị xoá best-effort sau khi lưu thành công nếu không còn được
+  // tham chiếu ở [_attachmentId] cuối cùng.
+  String? _persistedAttachmentId;
+  final List<String> _sessionAttachmentIds = <String>[];
   List<Wallet> _wallets = const [];
   List<Category> _categories = const [];
   bool _ready = false;
@@ -107,6 +116,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         final local = existing.occurredAt.toLocal();
         _date = DateTime(local.year, local.month, local.day);
         _noteController.text = existing.note ?? '';
+        _attachmentId = existing.attachmentId;
+        _persistedAttachmentId = existing.attachmentId;
       } else {
         _walletId = wallets.isEmpty ? null : wallets.first.id;
         _categoryId = _defaultCategoryId(categories, _type);
@@ -151,8 +162,68 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     if (picked != null) setState(() => _date = picked);
   }
 
+  Future<void> _pickAttachment() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final picker = ref.read(imagePickerServiceProvider);
+    final picked = await picker.pick(ImagePickSource.gallery);
+    if (picked == null || !mounted) return;
+    switch (picked) {
+      case Failure(:final message):
+        messenger.showSnackBar(
+          SnackBar(content: Text(message ?? l10n.loadError)),
+        );
+        return;
+      case Success(:final value):
+        final saved = await ref.read(attachmentRepositoryProvider).save(
+              bytes: value.bytes,
+              mime: value.mime,
+              filename: value.filename,
+            );
+        if (!mounted) return;
+        switch (saved) {
+          case Failure(:final message):
+            messenger.showSnackBar(
+              SnackBar(content: Text(message ?? l10n.loadError)),
+            );
+          case Success(:final value):
+            setState(() {
+              _attachmentId = value.id;
+              _sessionAttachmentIds.add(value.id);
+            });
+        }
+    }
+  }
+
+  void _removeAttachment() {
+    // Chỉ gỡ tham chiếu ở UI; file được xoá trong
+    // [_deleteSupersededAttachments] sau khi lưu — nếu người dùng huỷ form,
+    // giao dịch cũ vẫn còn ảnh hợp lệ.
+    setState(() => _attachmentId = null);
+  }
+
+  /// FR-TXN-07 (I10): xoá ảnh bị thay/gỡ sau khi lưu thành công.
+  /// Best-effort: lỗi xoá không làm hỏng luồng đã ghi giao dịch.
+  Future<void> _deleteSupersededAttachments() async {
+    final keep = _attachmentId;
+    final superseded = <String>{
+      ?_persistedAttachmentId,
+      ..._sessionAttachmentIds,
+    }..remove(keep);
+    if (superseded.isEmpty) return;
+    final repo = ref.read(attachmentRepositoryProvider);
+    for (final id in superseded) {
+      try {
+        await repo.delete(id);
+      } catch (_) {
+        // Best-effort — ảnh mồ côi còn sót sẽ do cleanupOrphans dọn sau.
+      }
+    }
+  }
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     if (_amount <= 0) {
       ScaffoldMessenger.of(
         context,
@@ -164,6 +235,29 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.noWallet)));
       return;
+    }
+    // BR-04: khoản > 50 triệu bắt xác nhận lần 2 trước khi ghi.
+    if (_amount > 50000000) {
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.br04ConfirmTitle),
+          content: Text(l10n.br04ConfirmBody),
+          actions: [
+            TextButton(
+              key: const Key('br04-cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.draftsCancel),
+            ),
+            FilledButton(
+              key: const Key('br04-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.draftsConfirm),
+            ),
+          ],
+        ),
+      );
+      if (agreed != true) return;
     }
 
     // Ngày lấy theo ô chọn; giờ giữ nguyên của bản ghi (sửa) hoặc 12:00 (thêm)
@@ -189,12 +283,11 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       amount: _amount,
       occurredAt: occurredAt,
       note: note.isEmpty ? null : note,
+      attachmentId: _attachmentId,
     );
     final error = input.validate();
     if (error != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
+      messenger.showSnackBar(SnackBar(content: Text(error)));
       return;
     }
 
@@ -205,6 +298,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     if (!mounted) return;
     switch (result) {
       case Success():
+        // Dọn ảnh best-effort chạy nền; context/ref chỉ dùng khi còn mounted.
+        unawaited(_deleteSupersededAttachments());
         ref.read(transactionRevisionProvider.notifier).bump();
         Navigator.of(context).pop(true);
       case Failure(:final message):
@@ -290,6 +385,32 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               controller: _noteController,
               decoration: InputDecoration(labelText: l10n.note),
               maxLines: 2,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('txn-attach-image'),
+                    onPressed: _pickAttachment,
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(
+                      _attachmentId == null
+                          ? l10n.txnAttachImage
+                          : l10n.txnImageAttached,
+                    ),
+                  ),
+                ),
+                if (_attachmentId != null) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    key: const Key('txn-remove-image'),
+                    tooltip: l10n.txnRemoveImage,
+                    onPressed: _removeAttachment,
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ],
             ),
             const SizedBox(height: 24),
             FilledButton(

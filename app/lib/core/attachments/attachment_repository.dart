@@ -18,6 +18,6 @@ abstract interface class AttachmentRepository {
   /// Xoá cả file lẫn bản ghi. Trả `Success(null)` nếu đã không còn.
   Future<Result<void>> delete(String id);
 
-  /// Dọn ảnh mồ côi cũ hơn [maxAge] (không còn draft nào tham chiếu).
+  /// Dọn ảnh mồ côi cũ hơn [maxAge] (không còn bản nháp/giao dịch nào tham chiếu).
   Future<Result<int>> cleanupOrphans({Duration maxAge = const Duration(days: 30)});
 }

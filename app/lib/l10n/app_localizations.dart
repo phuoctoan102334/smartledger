@@ -130,6 +130,78 @@ abstract class AppLocalizations {
   /// **'Sửa giao dịch'**
   String get editTransaction;
 
+  /// No description provided for @txnSelectMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn nhiều'**
+  String get txnSelectMode;
+
+  /// No description provided for @txnExitSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát chọn'**
+  String get txnExitSelection;
+
+  /// No description provided for @txnBulkCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán danh mục'**
+  String get txnBulkCategory;
+
+  /// Số giao dịch được chọn để gán lại danh mục (FR-CAT-05)
+  ///
+  /// In vi, this message translates to:
+  /// **'Gán lại danh mục cho {count} giao dịch'**
+  String bulkCategoryTitle(int count);
+
+  /// No description provided for @bulkCategoryClear.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ danh mục'**
+  String get bulkCategoryClear;
+
+  /// No description provided for @txnExportCsv.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất CSV'**
+  String get txnExportCsv;
+
+  /// No description provided for @txnImportCsv.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập CSV'**
+  String get txnImportCsv;
+
+  /// No description provided for @csvExportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dữ liệu CSV'**
+  String get csvExportTitle;
+
+  /// No description provided for @csvImportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập dữ liệu CSV'**
+  String get csvImportTitle;
+
+  /// No description provided for @csvImportHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dán nội dung CSV (số tiền là số nguyên đồng)'**
+  String get csvImportHint;
+
+  /// Số giao dịch nhập thành công từ CSV (FR-TXN-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã nhập {count} giao dịch'**
+  String csvImportDone(int count);
+
+  /// Số dòng CSV bị bỏ qua (FR-TXN-08)
+  ///
+  /// In vi, this message translates to:
+  /// **'Có {count} dòng bị bỏ qua'**
+  String csvImportErrors(int count);
+
   /// No description provided for @amount.
   ///
   /// In vi, this message translates to:
@@ -352,6 +424,24 @@ abstract class AppLocalizations {
   /// **'Số dư ban đầu'**
   String get initialBalance;
 
+  /// No description provided for @walletReserved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền để dành'**
+  String get walletReserved;
+
+  /// No description provided for @walletUsable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiền sử dụng'**
+  String get walletUsable;
+
+  /// No description provided for @walletTotal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng tiền'**
+  String get walletTotal;
+
   /// No description provided for @archive.
   ///
   /// In vi, this message translates to:
@@ -411,6 +501,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mặc định'**
   String get defaultBadge;
+
+  /// No description provided for @categoryRulesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy tắc danh mục'**
+  String get categoryRulesTitle;
+
+  /// No description provided for @addRule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm quy tắc'**
+  String get addRule;
+
+  /// No description provided for @rulePattern.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mẫu khớp'**
+  String get rulePattern;
+
+  /// No description provided for @ruleMatchType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cách khớp'**
+  String get ruleMatchType;
+
+  /// No description provided for @ruleMatchExact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính xác'**
+  String get ruleMatchExact;
+
+  /// No description provided for @ruleMatchContains.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chứa'**
+  String get ruleMatchContains;
+
+  /// No description provided for @ruleMatchRegex.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biểu thức chính quy'**
+  String get ruleMatchRegex;
+
+  /// No description provided for @ruleCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh mục áp dụng'**
+  String get ruleCategory;
+
+  /// No description provided for @ruleNeedCategory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hãy tạo danh mục trước khi thêm quy tắc'**
+  String get ruleNeedCategory;
+
+  /// No description provided for @ruleSuggestionsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý quy tắc'**
+  String get ruleSuggestionsTitle;
+
+  /// No description provided for @ruleSuggestionAccept.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng quy tắc này'**
+  String get ruleSuggestionAccept;
+
+  /// Số lần người dùng sửa danh mục cho cùng cửa hàng (BR-14)
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa {count} lần'**
+  String ruleSuggestionCount(int count);
 
   /// No description provided for @deleteCategoryTitle.
   ///
@@ -723,6 +885,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã bỏ'**
   String get draftStatusDiscarded;
+
+  /// No description provided for @draftsSelectMode.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn bản nháp'**
+  String get draftsSelectMode;
+
+  /// No description provided for @draftsExitSelection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thoát chế độ chọn'**
+  String get draftsExitSelection;
+
+  /// No description provided for @draftsSelectAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn tất cả bản nháp chờ xác nhận'**
+  String get draftsSelectAll;
+
+  /// No description provided for @draftsSaveAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu tất cả'**
+  String get draftsSaveAll;
+
+  /// No description provided for @draftsDiscardAll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ tất cả'**
+  String get draftsDiscardAll;
+
+  /// No description provided for @draftsDiscardAllTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ các bản nháp đã chọn?'**
+  String get draftsDiscardAllTitle;
+
+  /// No description provided for @draftsDiscardAllConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ {count} bản nháp đã chọn? Thao tác này không thể hoàn tác.'**
+  String draftsDiscardAllConfirm(int count);
+
+  /// No description provided for @draftsCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Huỷ'**
+  String get draftsCancel;
+
+  /// No description provided for @draftsConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đồng ý'**
+  String get draftsConfirm;
+
+  /// No description provided for @br04ConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận khoản tiền lớn?'**
+  String get br04ConfirmTitle;
+
+  /// No description provided for @br04ConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?'**
+  String get br04ConfirmBody;
+
+  /// No description provided for @draftsSelectedCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã chọn {count}'**
+  String draftsSelectedCount(int count);
+
+  /// No description provided for @draftsBulkSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {saved}, bỏ qua {skipped}, lỗi {failed}'**
+  String draftsBulkSummary(int saved, int skipped, int failed);
+
+  /// No description provided for @draftsBulkDiscarded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ {count} bản nháp'**
+  String draftsBulkDiscarded(int count);
+
+  /// No description provided for @draftsExpiresAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hết hạn vào {date}'**
+  String draftsExpiresAt(String date);
+
+  /// No description provided for @draftsInputTypeText.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản'**
+  String get draftsInputTypeText;
+
+  /// No description provided for @draftsInputTypeVoice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng nói'**
+  String get draftsInputTypeVoice;
+
+  /// No description provided for @draftsInputTypeImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hình ảnh'**
+  String get draftsInputTypeImage;
 
   /// No description provided for @reviewNeedsReviewWarning.
   ///
@@ -1071,6 +1341,216 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'không rõ'**
   String get aiModelUnknown;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao diện'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo hệ thống'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsAi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt AI'**
+  String get settingsAi;
+
+  /// No description provided for @settingsKeepReceiptImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ ảnh hoá đơn sau khi xác nhận'**
+  String get settingsKeepReceiptImage;
+
+  /// No description provided for @settingsKeepReceiptImageSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định xoá ảnh đính kèm sau khi xác nhận hoặc bỏ bản nháp (BR-13)'**
+  String get settingsKeepReceiptImageSubtitle;
+
+  /// No description provided for @settingsAiQuality.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số chất lượng AI'**
+  String get settingsAiQuality;
+
+  /// No description provided for @aiQualityTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ số chất lượng AI'**
+  String get aiQualityTitle;
+
+  /// No description provided for @aiQualityEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu AI'**
+  String get aiQualityEmpty;
+
+  /// No description provided for @aiQualityExtracted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp đã trích xuất'**
+  String get aiQualityExtracted;
+
+  /// No description provided for @aiQualityConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận'**
+  String get aiQualityConfirmed;
+
+  /// No description provided for @aiQualityDiscarded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ'**
+  String get aiQualityDiscarded;
+
+  /// No description provided for @aiQualityEditRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ lệ bản nháp bị sửa'**
+  String get aiQualityEditRate;
+
+  /// No description provided for @aiQualityConfirmRate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỷ lệ xác nhận'**
+  String get aiQualityConfirmRate;
+
+  /// No description provided for @aiQualityEditedDrafts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp có chỉnh sửa'**
+  String get aiQualityEditedDrafts;
+
+  /// No description provided for @aiQualityEditedFields.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số lần sửa trường'**
+  String get aiQualityEditedFields;
+
+  /// No description provided for @dashboardTrendTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xu hướng 6 tháng'**
+  String get dashboardTrendTitle;
+
+  /// No description provided for @dashboardTrendEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu xu hướng'**
+  String get dashboardTrendEmpty;
+
+  /// No description provided for @dashboardTrendIncome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu'**
+  String get dashboardTrendIncome;
+
+  /// No description provided for @dashboardTrendExpense.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi'**
+  String get dashboardTrendExpense;
+
+  /// No description provided for @txnAttachImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đính ảnh'**
+  String get txnAttachImage;
+
+  /// No description provided for @txnRemoveImage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gỡ ảnh'**
+  String get txnRemoveImage;
+
+  /// No description provided for @txnImageAttached.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đính ảnh'**
+  String get txnImageAttached;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao d?ch ??nh k?'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringAdd.
+  ///
+  /// In vi, this message translates to:
+  /// **'Th?m ??nh k?'**
+  String get recurringAdd;
+
+  /// No description provided for @recurringApplyDue.
+  ///
+  /// In vi, this message translates to:
+  /// **'?p d?ng ??n h?n'**
+  String get recurringApplyDue;
+
+  /// No description provided for @recurringEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ch?a c? giao d?ch ??nh k?'**
+  String get recurringEmpty;
+
+  /// No description provided for @recurringApplied.
+  ///
+  /// In vi, this message translates to:
+  /// **'?? t?o {count} giao d?ch ??nh k?'**
+  String recurringApplied(int count);
+
+  /// No description provided for @recurringFrequencyDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng ng?y'**
+  String get recurringFrequencyDaily;
+
+  /// No description provided for @recurringFrequencyWeekly.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng tu?n'**
+  String get recurringFrequencyWeekly;
+
+  /// No description provided for @recurringFrequencyMonthly.
+  ///
+  /// In vi, this message translates to:
+  /// **'H?ng th?ng'**
+  String get recurringFrequencyMonthly;
+
+  /// No description provided for @recurringNextRun.
+  ///
+  /// In vi, this message translates to:
+  /// **'L?n ch?y t?i'**
+  String get recurringNextRun;
+
+  /// No description provided for @recurringInactive.
+  ///
+  /// In vi, this message translates to:
+  /// **'?ang t?t'**
+  String get recurringInactive;
 }
 
 class _AppLocalizationsDelegate

@@ -18,6 +18,9 @@ abstract interface class WalletRepository {
   /// Danh sách ví chưa xoá; mặc định bỏ qua ví đã lưu trữ.
   Future<Result<List<Wallet>>> list({bool includeArchived = false});
 
-  /// Số dư hiện tại = số dư ban đầu ± giao dịch chưa xoá (BR-12).
+  /// Tổng tiền hiện tại = số dư ban đầu ± giao dịch chưa xoá (BR-12).
   Future<Result<int>> balance(String walletId);
+
+  /// FR-WAL-03: tiền sử dụng = tổng tiền − tiền để dành.
+  Future<Result<int>> usableBalance(String walletId);
 }

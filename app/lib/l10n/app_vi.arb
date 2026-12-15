@@ -5,6 +5,42 @@
   "navCategories": "Danh mục",
   "addTransaction": "Thêm giao dịch",
   "editTransaction": "Sửa giao dịch",
+  "txnSelectMode": "Chọn nhiều",
+  "txnExitSelection": "Thoát chọn",
+  "txnBulkCategory": "Gán danh mục",
+  "bulkCategoryTitle": "Gán lại danh mục cho {count} giao dịch",
+  "@bulkCategoryTitle": {
+    "description": "Số giao dịch được chọn để gán lại danh mục (FR-CAT-05)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkCategoryClear": "Bỏ danh mục",
+  "txnExportCsv": "Xuất CSV",
+  "txnImportCsv": "Nhập CSV",
+  "csvExportTitle": "Dữ liệu CSV",
+  "csvImportTitle": "Nhập dữ liệu CSV",
+  "csvImportHint": "Dán nội dung CSV (số tiền là số nguyên đồng)",
+  "csvImportDone": "Đã nhập {count} giao dịch",
+  "@csvImportDone": {
+    "description": "Số giao dịch nhập thành công từ CSV (FR-TXN-08)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvImportErrors": "Có {count} dòng bị bỏ qua",
+  "@csvImportErrors": {
+    "description": "Số dòng CSV bị bỏ qua (FR-TXN-08)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "amount": "Số tiền",
   "amountSuffixThousand": ".000đ",
   "amountThousandModeTooltip": "Đang nhập theo nghìn — bấm để nhập đầy đủ đồng",
@@ -42,6 +78,9 @@
   "walletTypeEwallet": "Ví điện tử",
   "walletTypeOther": "Khác",
   "initialBalance": "Số dư ban đầu",
+  "walletReserved": "Tiền để dành",
+  "walletUsable": "Tiền sử dụng",
+  "walletTotal": "Tổng tiền",
   "archive": "Lưu trữ",
   "unarchive": "Bỏ lưu trữ",
   "archivedSection": "Đã lưu trữ",
@@ -52,6 +91,26 @@
   "kindExpense": "Chi tiêu",
   "kindIncome": "Thu nhập",
   "defaultBadge": "Mặc định",
+  "categoryRulesTitle": "Quy tắc danh mục",
+  "addRule": "Thêm quy tắc",
+  "rulePattern": "Mẫu khớp",
+  "ruleMatchType": "Cách khớp",
+  "ruleMatchExact": "Chính xác",
+  "ruleMatchContains": "Chứa",
+  "ruleMatchRegex": "Biểu thức chính quy",
+  "ruleCategory": "Danh mục áp dụng",
+  "ruleNeedCategory": "Hãy tạo danh mục trước khi thêm quy tắc",
+  "ruleSuggestionsTitle": "Gợi ý quy tắc",
+  "ruleSuggestionAccept": "Dùng quy tắc này",
+  "ruleSuggestionCount": "Đã sửa {count} lần",
+  "@ruleSuggestionCount": {
+    "description": "Số lần người dùng sửa danh mục cho cùng cửa hàng (BR-14)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteCategoryTitle": "Xoá danh mục này?",
   "deletedCategory": "Đã xoá danh mục",
   "emptyCategories": "Không có danh mục",
@@ -104,6 +163,51 @@
   "draftStatusFailed": "Lỗi",
   "draftStatusConfirmed": "Đã lưu",
   "draftStatusDiscarded": "Đã bỏ",
+  "draftsSelectMode": "Chọn bản nháp",
+  "draftsExitSelection": "Thoát chế độ chọn",
+  "draftsSelectAll": "Chọn tất cả bản nháp chờ xác nhận",
+  "draftsSaveAll": "Lưu tất cả",
+  "draftsDiscardAll": "Bỏ tất cả",
+  "draftsDiscardAllTitle": "Bỏ các bản nháp đã chọn?",
+  "draftsDiscardAllConfirm": "Bỏ {count} bản nháp đã chọn? Thao tác này không thể hoàn tác.",
+  "@draftsDiscardAllConfirm": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsCancel": "Huỷ",
+  "draftsConfirm": "Đồng ý",
+  "br04ConfirmTitle": "Xác nhận khoản tiền lớn?",
+  "br04ConfirmBody": "Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?",
+  "draftsSelectedCount": "Đã chọn {count}",
+  "@draftsSelectedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsBulkSummary": "Đã lưu {saved}, bỏ qua {skipped}, lỗi {failed}",
+  "@draftsBulkSummary": {
+    "placeholders": {
+      "saved": {"type": "int"},
+      "skipped": {"type": "int"},
+      "failed": {"type": "int"}
+    }
+  },
+  "draftsBulkDiscarded": "Đã bỏ {count} bản nháp",
+  "@draftsBulkDiscarded": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "draftsExpiresAt": "Hết hạn vào {date}",
+  "@draftsExpiresAt": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "draftsInputTypeText": "Văn bản",
+  "draftsInputTypeVoice": "Giọng nói",
+  "draftsInputTypeImage": "Hình ảnh",
   "reviewNeedsReviewWarning": "Thông tin này chưa chắc đúng — hãy kiểm tra trước khi lưu",
   "navDashboard": "Tổng quan",
   "dashboardTitle": "Tổng quan",
@@ -188,5 +292,41 @@
   "aiLanPlaintextWarning": "HTTP qua mạng LAN truyền dữ liệu dạng rõ (không mã hoá). Nên dùng HTTPS khi không phải máy local.",
   "aiSaveFailed": "Không lưu được cài đặt AI.",
   "aiLoadFailed": "Không tải được cài đặt AI.",
-  "aiModelUnknown": "không rõ"
+  "aiModelUnknown": "không rõ",
+  "settingsTitle": "Cài đặt",
+  "settingsTheme": "Giao diện",
+  "settingsThemeSystem": "Theo hệ thống",
+  "settingsThemeLight": "Sáng",
+  "settingsThemeDark": "Tối",
+  "settingsAi": "Cài đặt AI",
+  "settingsKeepReceiptImage": "Giữ ảnh hoá đơn sau khi xác nhận",
+  "settingsKeepReceiptImageSubtitle": "Mặc định xoá ảnh đính kèm sau khi xác nhận hoặc bỏ bản nháp (BR-13)",
+  "settingsAiQuality": "Chỉ số chất lượng AI",
+  "aiQualityTitle": "Chỉ số chất lượng AI",
+  "aiQualityEmpty": "Chưa có dữ liệu AI",
+  "aiQualityExtracted": "Bản nháp đã trích xuất",
+  "aiQualityConfirmed": "Đã xác nhận",
+  "aiQualityDiscarded": "Đã bỏ",
+  "aiQualityEditRate": "Tỷ lệ bản nháp bị sửa",
+  "aiQualityConfirmRate": "Tỷ lệ xác nhận",
+  "aiQualityEditedDrafts": "Bản nháp có chỉnh sửa",
+  "aiQualityEditedFields": "Số lần sửa trường",
+  "dashboardTrendTitle": "Xu hướng 6 tháng",
+  "dashboardTrendEmpty": "Chưa có dữ liệu xu hướng",
+  "dashboardTrendIncome": "Thu",
+  "dashboardTrendExpense": "Chi",
+  "txnAttachImage": "Đính ảnh",
+  "txnRemoveImage": "Gỡ ảnh",
+  "txnImageAttached": "Đã đính ảnh",
+  "recurringTitle": "Giao d?ch ??nh k?",
+  "recurringAdd": "Th?m ??nh k?",
+  "recurringApplyDue": "?p d?ng ??n h?n",
+  "recurringEmpty": "Ch?a c? giao d?ch ??nh k?",
+  "recurringApplied": "?? t?o {count} giao d?ch ??nh k?",
+  "@recurringApplied": {"placeholders": {"count": {"type": "int"}}},
+  "recurringFrequencyDaily": "H?ng ng?y",
+  "recurringFrequencyWeekly": "H?ng tu?n",
+  "recurringFrequencyMonthly": "H?ng th?ng",
+  "recurringNextRun": "L?n ch?y t?i",
+  "recurringInactive": "?ang t?t"
 }

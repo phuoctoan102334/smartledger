@@ -23,6 +23,7 @@ part 'app_database.g.dart';
     AiEvents,
     AppSettings,
     SyncStates,
+    RecurringRules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,6 +42,16 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(statement);
       }
       await _seedDefaultCategories();
+    },
+    onUpgrade: (m, old, now) async {
+      // FR-WAL-03: cột tiền để dành (mặc định 0 cho ví cũ).
+      if (old < 2) {
+        await m.addColumn(wallets, wallets.reservedAmount);
+      }
+      // FR-TXN-06: bảng giao dịch định kỳ.
+      if (old < 3) {
+        await m.createTable(recurringRules);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -6,6 +6,7 @@ import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
+import 'package:smartledger/core/settings_keys.dart';
 import 'package:smartledger/features/draft/domain/draft.dart';
 import 'package:smartledger/features/draft/domain/draft_repository.dart';
 import 'package:uuid/uuid.dart';
@@ -162,6 +163,17 @@ class DraftRepositoryImpl implements DraftRepository {
     return _setStatus(id, DraftStatus.discarded, event: 'discarded');
   }
 
+  Future<bool> _keepReceiptImageAfterConfirm() async {
+    try {
+      final row = await (_db.select(_db.appSettings)
+            ..where((r) => r.key.equals(kKeepReceiptImageAfterConfirmKey)))
+          .getSingleOrNull();
+      return row?.value == '1';
+    } catch (_) {
+      return false; // BR-13: mặc định không giữ ảnh sau khi xác nhận.
+    }
+  }
+
   @override
   Future<Result<void>> markConfirmed(String id, String transactionId) async {
     final guard = await _guardMutable(id);
@@ -181,7 +193,10 @@ class DraftRepositoryImpl implements DraftRepository {
         return const Failure(FailureCode.notFound, 'Không tìm thấy bản nháp.');
       }
       await _event(id, 'confirmed', after: transactionId);
-      await _cleanAttachment(id);
+      // BR-13: mặc định không giữ ảnh sau khi xác nhận; tuỳ chọn giữ.
+      if (!await _keepReceiptImageAfterConfirm()) {
+        await _cleanAttachment(id);
+      }
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không cập nhật được bản nháp.', e);

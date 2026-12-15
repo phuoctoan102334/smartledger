@@ -58,7 +58,7 @@ void main() {
   }
 
   group('schema v1 (§8)', () {
-    test('tạo đủ 10 bảng', () async {
+    test('tạo đủ bảng nghiệp vụ', () async {
       final rows = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -74,6 +74,7 @@ void main() {
         'budgets',
         'categories',
         'category_rules',
+        'recurring_rules',
         'sync_states',
         'transaction_drafts',
         'transactions',

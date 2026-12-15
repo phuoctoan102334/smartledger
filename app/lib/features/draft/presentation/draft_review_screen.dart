@@ -76,6 +76,30 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
   Future<void> _save({bool again = false}) async {
     final draft = _draft;
     if (draft == null || _saving) return;
+    // BR-04: khoản > 50 triệu bắt xác nhận lần 2 trước khi ghi.
+    if (_editedItem().amount > 50000000) {
+      final l10n = AppLocalizations.of(context);
+      final agreed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l10n.br04ConfirmTitle),
+          content: Text(l10n.br04ConfirmBody),
+          actions: [
+            TextButton(
+              key: const Key('br04-cancel'),
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.draftsCancel),
+            ),
+            FilledButton(
+              key: const Key('br04-confirm'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.draftsConfirm),
+            ),
+          ],
+        ),
+      );
+      if (agreed != true) return;
+    }
     setState(() => _saving = true);
     try {
       final result = await ref
@@ -119,6 +143,48 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
     context.go('/drafts');
   }
 
+  Widget _inputInfo(DraftView draft) {
+    final icon = switch (draft.inputType) {
+      DraftInputType.text => Icons.text_fields,
+      DraftInputType.voice => Icons.mic,
+      DraftInputType.image => Icons.image,
+    };
+    final label = switch (draft.inputType) {
+      DraftInputType.text => AppLocalizations.of(context).draftsInputTypeText,
+      DraftInputType.voice => AppLocalizations.of(context).draftsInputTypeVoice,
+      DraftInputType.image => AppLocalizations.of(context).draftsInputTypeImage,
+    };
+    final inputKey = Key('draft-input-type-${draft.inputType.dbValue}');
+    return Row(
+      children: [
+        Icon(icon, key: inputKey),
+        const SizedBox(width: 8),
+        Text(label),
+      ],
+    );
+  }
+
+  Widget _expiresInfo(DraftView draft) {
+    if (draft.expiresAt == null) return const SizedBox.shrink();
+    final now = ref.read(clockProvider).now().toLocal();
+    final diff = draft.expiresAt!.toLocal().difference(now);
+    if (diff.inDays < 3 && diff.inDays >= 0) {
+      final dateStr = DateFormat('dd/MM/yyyy', 'vi').format(draft.expiresAt!.toLocal());
+      return Row(
+        children: [
+          Icon(Icons.warning_amber, size: 14, color: Colors.orange),
+          const SizedBox(width: 4),
+          Text(
+            AppLocalizations.of(context).draftsExpiresAt(dateStr),
+            key: const Key('draft-expiry'),
+            style: TextStyle(color: Colors.orange),
+          ),
+        ],
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   Widget _confidence(AppLocalizations l10n, String? value) {
     final score = value == null ? 0.0 : (double.tryParse(value) ?? 0.0);
     final low = score < 0.9;
@@ -140,7 +206,16 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.reviewTitle)),
+      appBar: AppBar(
+        leading: IconButton(
+          key: const Key('draft-review-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.back,
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/drafts'),
+        ),
+        title: Text(l10n.reviewTitle),
+      ),
       body: FutureBuilder<Result<DraftView>>(
         future: _draftFuture,
         builder: (context, snapshot) {
@@ -192,6 +267,11 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [_inputInfo(draft), _expiresInfo(draft)],
+            ),
             Text(draft.rawText, style: Theme.of(context).textTheme.bodySmall),
             if (attachmentFuture != null) ...[
               const SizedBox(height: 12),
@@ -283,6 +363,7 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
               ),
             ),
             DropdownButtonFormField<String?>(
+              key: const Key('draft-category-field'),
               initialValue: _categoryId,
               decoration: InputDecoration(labelText: l10n.reviewCategoryAuto),
               items: [
@@ -292,8 +373,24 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
                 ),
                 for (final c in categories)
                   DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+                if (_categoryId != null &&
+                    !categories.any((c) => c.id == _categoryId))
+                  DropdownMenuItem<String?>(
+                    value: _categoryId,
+                    child: Text(l10n.reviewCategoryAuto),
+                  ),
               ],
-              onChanged: (v) => setState(() => _categoryId = v),
+              onChanged: (v) {
+                final before = _categoryId;
+                setState(() => _categoryId = v);
+                // BR-14: ghi nhật ký sửa danh mục để đề xuất quy tắc. Chỉ là
+                // telemetry — best-effort, không chặn Lưu và không đụng transactions (BR-01).
+                if (before != v) {
+                  ref
+                      .read(draftRepositoryProvider)
+                      .recordEdit(widget.draftId, 'categoryId', before, v);
+                }
+              },
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
@@ -302,6 +399,12 @@ class _DraftReviewScreenState extends ConsumerState<DraftReviewScreen> {
               items: [
                 for (final w in wallets)
                   DropdownMenuItem<String?>(value: w.id, child: Text(w.name)),
+                if (_walletId != null &&
+                    !wallets.any((w) => w.id == _walletId))
+                  DropdownMenuItem<String?>(
+                    value: _walletId,
+                    child: Text(l10n.reviewWallet),
+                  ),
               ],
               onChanged: (v) => setState(() => _walletId = v),
             ),

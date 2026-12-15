@@ -3,6 +3,7 @@ import 'package:smartledger/core/clock.dart';
 import 'package:smartledger/core/database/app_database.dart' as sql;
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/transaction/domain/transaction.dart';
+import 'package:smartledger/features/transaction/domain/transaction_csv.dart';
 import 'package:smartledger/features/transaction/domain/transaction_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -43,6 +44,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
               draftId: Value(input.draftId),
               aiConfidence: Value(input.aiConfidence),
               editedAfterAi: Value(input.editedAfterAi),
+              attachmentId: Value(input.attachmentId),
             ),
           );
       final row = await (_db.select(
@@ -77,6 +79,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
               note: Value(input.note),
               aiConfidence: Value(input.aiConfidence),
               editedAfterAi: Value(input.editedAfterAi),
+              attachmentId: Value(input.attachmentId),
               updatedAt: Value(nowMs),
             ),
           );
@@ -89,6 +92,35 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return Success(_toEntity(row));
     } catch (e) {
       return Failure(FailureCode.db, 'Không sửa được giao dịch.', e);
+    }
+  }
+
+  @override
+  Future<Result<int>> updateCategory(
+    List<String> ids,
+    String? categoryId,
+  ) async {
+    if (ids.isEmpty) return const Success(0);
+    try {
+      final nowMs = _clock.now().toUtc().millisecondsSinceEpoch;
+      // Một câu UPDATE cho toàn bộ selection: không đụng amount/wallet/date
+      // (FR-CAT-05), không đụng dòng đã xoá mềm (BR-06).
+      return Success(
+        await (_db.update(
+          _db.transactions,
+        )..where((t) => t.id.isIn(ids) & t.deletedAt.isNull())).write(
+          sql.TransactionsCompanion(
+            categoryId: Value(categoryId),
+            updatedAt: Value(nowMs),
+          ),
+        ),
+      );
+    } catch (e) {
+      return Failure(
+        FailureCode.db,
+        'Không gán lại được danh mục cho các giao dịch.',
+        e,
+      );
     }
   }
 
@@ -145,6 +177,26 @@ class TransactionRepositoryImpl implements TransactionRepository {
       return const Success(null);
     } catch (e) {
       return Failure(FailureCode.db, 'Không hoàn tác được giao dịch.', e);
+    }
+  }
+
+  @override
+  Future<Result<int>> purgeSoftDeleted({
+    Duration olderThan = const Duration(days: 90),
+  }) async {
+    try {
+      final cutoff = _clock
+          .now()
+          .toUtc()
+          .subtract(olderThan)
+          .millisecondsSinceEpoch;
+      final deleted = await (_db.delete(
+        _db.transactions,
+      )..where((t) => t.deletedAt.isNotNull() & t.deletedAt.isSmallerThanValue(cutoff)))
+          .go();
+      return Success(deleted);
+    } catch (e) {
+      return Failure(FailureCode.db, 'Không dọn được giao dịch đã xoá mềm.', e);
     }
   }
 
@@ -268,6 +320,51 @@ class TransactionRepositoryImpl implements TransactionRepository {
     final unit = m.group(2)!;
     final isThousand = unit == 'k' || unit == 'nghìn' || unit == 'nghin';
     return isThousand ? value * 1000 : value * 1000000;
+  }
+
+  @override
+  Future<Result<String>> exportCsv() async {
+    final listed = await list();
+    if (listed case Failure(:final code, :final message)) {
+      return Failure(code, message);
+    }
+    final txns = (listed as Success<List<Transaction>>).value;
+    return Success(exportTransactionsCsv(txns));
+  }
+
+  @override
+  Future<Result<CsvImportReport>> importCsv(
+    String csv, {
+    required Set<String> allowedWalletIds,
+  }) async {
+    final parsed = parseTransactionsCsv(csv);
+    final errors = List<String>.from(parsed.errors);
+    var imported = 0;
+    for (final row in parsed.rows) {
+      if (!allowedWalletIds.contains(row.walletId)) {
+        errors.add('Ví "${row.walletId}" không tồn tại — bỏ qua dòng.');
+        continue;
+      }
+      final created = await create(
+        TransactionInput(
+          walletId: row.walletId,
+          type: row.type,
+          amount: row.amount,
+          occurredAt: row.occurredAt,
+          categoryId: row.categoryId,
+          transferWalletId: row.transferWalletId,
+          merchant: row.merchant,
+          note: row.note,
+          source: 'csv_import',
+        ),
+      );
+      if (created case Failure(:final message)) {
+        errors.add(message ?? 'Không nhập được dòng.');
+      } else {
+        imported++;
+      }
+    }
+    return Success(CsvImportReport(imported, errors));
   }
 
   Transaction _toEntity(sql.Transaction row) => Transaction(

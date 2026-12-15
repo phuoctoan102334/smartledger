@@ -274,5 +274,40 @@ void main() {
       expect(logs.join('\n'), isNot(contains('super-secret-token')));
       expect(logs.join('\n'), isNot(contains('ăn phở 45k')));
     });
+
+    test('classify: POST /v1/classify với body đúng hợp đồng (FR-CAT-04)',
+        () async {
+      final adapter = RecordingHttpAdapter(
+        body: _fixture('classify_response.json'),
+      );
+      final client = _client(adapter);
+
+      expect(client, isA<AiClassifyGateway>());
+      final result = await client.classify(
+        const AiClassifyRequest(
+          merchant: 'PHO 24',
+          note: 'pho bo',
+          amount: 45000,
+          type: 'expense',
+        ),
+      );
+
+      final parsed = unwrap(result);
+      expect(parsed.mode, 'llm');
+      expect(parsed.suggestions.first.categoryId, 'cat-food');
+
+      final request = adapter.lastRequest;
+      expect(request.method, 'POST');
+      expect(request.url, endsWith('/v1/classify'));
+      final data = request.data as Map<String, dynamic>;
+      expect(data['merchant'], 'PHO 24');
+      expect(data['amount'], 45000);
+      expect(data['amount'], isA<int>());
+      expect(data['type'], 'expense');
+      expect(
+        (data['context'] as Map<String, dynamic>)['recent_merchants'],
+        isEmpty,
+      );
+    });
   });
 }

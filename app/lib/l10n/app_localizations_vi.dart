@@ -27,6 +27,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String get editTransaction => 'Sửa giao dịch';
 
   @override
+  String get txnSelectMode => 'Chọn nhiều';
+
+  @override
+  String get txnExitSelection => 'Thoát chọn';
+
+  @override
+  String get txnBulkCategory => 'Gán danh mục';
+
+  @override
+  String bulkCategoryTitle(int count) {
+    return 'Gán lại danh mục cho $count giao dịch';
+  }
+
+  @override
+  String get bulkCategoryClear => 'Bỏ danh mục';
+
+  @override
+  String get txnExportCsv => 'Xuất CSV';
+
+  @override
+  String get txnImportCsv => 'Nhập CSV';
+
+  @override
+  String get csvExportTitle => 'Dữ liệu CSV';
+
+  @override
+  String get csvImportTitle => 'Nhập dữ liệu CSV';
+
+  @override
+  String get csvImportHint => 'Dán nội dung CSV (số tiền là số nguyên đồng)';
+
+  @override
+  String csvImportDone(int count) {
+    return 'Đã nhập $count giao dịch';
+  }
+
+  @override
+  String csvImportErrors(int count) {
+    return 'Có $count dòng bị bỏ qua';
+  }
+
+  @override
   String get amount => 'Số tiền';
 
   @override
@@ -141,6 +183,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get initialBalance => 'Số dư ban đầu';
 
   @override
+  String get walletReserved => 'Tiền để dành';
+
+  @override
+  String get walletUsable => 'Tiền sử dụng';
+
+  @override
+  String get walletTotal => 'Tổng tiền';
+
+  @override
   String get archive => 'Lưu trữ';
 
   @override
@@ -169,6 +220,44 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get defaultBadge => 'Mặc định';
+
+  @override
+  String get categoryRulesTitle => 'Quy tắc danh mục';
+
+  @override
+  String get addRule => 'Thêm quy tắc';
+
+  @override
+  String get rulePattern => 'Mẫu khớp';
+
+  @override
+  String get ruleMatchType => 'Cách khớp';
+
+  @override
+  String get ruleMatchExact => 'Chính xác';
+
+  @override
+  String get ruleMatchContains => 'Chứa';
+
+  @override
+  String get ruleMatchRegex => 'Biểu thức chính quy';
+
+  @override
+  String get ruleCategory => 'Danh mục áp dụng';
+
+  @override
+  String get ruleNeedCategory => 'Hãy tạo danh mục trước khi thêm quy tắc';
+
+  @override
+  String get ruleSuggestionsTitle => 'Gợi ý quy tắc';
+
+  @override
+  String get ruleSuggestionAccept => 'Dùng quy tắc này';
+
+  @override
+  String ruleSuggestionCount(int count) {
+    return 'Đã sửa $count lần';
+  }
 
   @override
   String get deleteCategoryTitle => 'Xoá danh mục này?';
@@ -327,6 +416,71 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get draftStatusDiscarded => 'Đã bỏ';
+
+  @override
+  String get draftsSelectMode => 'Chọn bản nháp';
+
+  @override
+  String get draftsExitSelection => 'Thoát chế độ chọn';
+
+  @override
+  String get draftsSelectAll => 'Chọn tất cả bản nháp chờ xác nhận';
+
+  @override
+  String get draftsSaveAll => 'Lưu tất cả';
+
+  @override
+  String get draftsDiscardAll => 'Bỏ tất cả';
+
+  @override
+  String get draftsDiscardAllTitle => 'Bỏ các bản nháp đã chọn?';
+
+  @override
+  String draftsDiscardAllConfirm(int count) {
+    return 'Bỏ $count bản nháp đã chọn? Thao tác này không thể hoàn tác.';
+  }
+
+  @override
+  String get draftsCancel => 'Huỷ';
+
+  @override
+  String get draftsConfirm => 'Đồng ý';
+
+  @override
+  String get br04ConfirmTitle => 'Xác nhận khoản tiền lớn?';
+
+  @override
+  String get br04ConfirmBody =>
+      'Khoản này vượt ngưỡng 50 triệu đồng. Bạn có chắc số tiền là đúng không?';
+
+  @override
+  String draftsSelectedCount(int count) {
+    return 'Đã chọn $count';
+  }
+
+  @override
+  String draftsBulkSummary(int saved, int skipped, int failed) {
+    return 'Đã lưu $saved, bỏ qua $skipped, lỗi $failed';
+  }
+
+  @override
+  String draftsBulkDiscarded(int count) {
+    return 'Đã bỏ $count bản nháp';
+  }
+
+  @override
+  String draftsExpiresAt(String date) {
+    return 'Hết hạn vào $date';
+  }
+
+  @override
+  String get draftsInputTypeText => 'Văn bản';
+
+  @override
+  String get draftsInputTypeVoice => 'Giọng nói';
+
+  @override
+  String get draftsInputTypeImage => 'Hình ảnh';
 
   @override
   String get reviewNeedsReviewWarning =>
@@ -511,4 +665,112 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get aiModelUnknown => 'không rõ';
+
+  @override
+  String get settingsTitle => 'Cài đặt';
+
+  @override
+  String get settingsTheme => 'Giao diện';
+
+  @override
+  String get settingsThemeSystem => 'Theo hệ thống';
+
+  @override
+  String get settingsThemeLight => 'Sáng';
+
+  @override
+  String get settingsThemeDark => 'Tối';
+
+  @override
+  String get settingsAi => 'Cài đặt AI';
+
+  @override
+  String get settingsKeepReceiptImage => 'Giữ ảnh hoá đơn sau khi xác nhận';
+
+  @override
+  String get settingsKeepReceiptImageSubtitle =>
+      'Mặc định xoá ảnh đính kèm sau khi xác nhận hoặc bỏ bản nháp (BR-13)';
+
+  @override
+  String get settingsAiQuality => 'Chỉ số chất lượng AI';
+
+  @override
+  String get aiQualityTitle => 'Chỉ số chất lượng AI';
+
+  @override
+  String get aiQualityEmpty => 'Chưa có dữ liệu AI';
+
+  @override
+  String get aiQualityExtracted => 'Bản nháp đã trích xuất';
+
+  @override
+  String get aiQualityConfirmed => 'Đã xác nhận';
+
+  @override
+  String get aiQualityDiscarded => 'Đã bỏ';
+
+  @override
+  String get aiQualityEditRate => 'Tỷ lệ bản nháp bị sửa';
+
+  @override
+  String get aiQualityConfirmRate => 'Tỷ lệ xác nhận';
+
+  @override
+  String get aiQualityEditedDrafts => 'Bản nháp có chỉnh sửa';
+
+  @override
+  String get aiQualityEditedFields => 'Số lần sửa trường';
+
+  @override
+  String get dashboardTrendTitle => 'Xu hướng 6 tháng';
+
+  @override
+  String get dashboardTrendEmpty => 'Chưa có dữ liệu xu hướng';
+
+  @override
+  String get dashboardTrendIncome => 'Thu';
+
+  @override
+  String get dashboardTrendExpense => 'Chi';
+
+  @override
+  String get txnAttachImage => 'Đính ảnh';
+
+  @override
+  String get txnRemoveImage => 'Gỡ ảnh';
+
+  @override
+  String get txnImageAttached => 'Đã đính ảnh';
+
+  @override
+  String get recurringTitle => 'Giao d?ch ??nh k?';
+
+  @override
+  String get recurringAdd => 'Th?m ??nh k?';
+
+  @override
+  String get recurringApplyDue => '?p d?ng ??n h?n';
+
+  @override
+  String get recurringEmpty => 'Ch?a c? giao d?ch ??nh k?';
+
+  @override
+  String recurringApplied(int count) {
+    return '?? t?o $count giao d?ch ??nh k?';
+  }
+
+  @override
+  String get recurringFrequencyDaily => 'H?ng ng?y';
+
+  @override
+  String get recurringFrequencyWeekly => 'H?ng tu?n';
+
+  @override
+  String get recurringFrequencyMonthly => 'H?ng th?ng';
+
+  @override
+  String get recurringNextRun => 'L?n ch?y t?i';
+
+  @override
+  String get recurringInactive => '?ang t?t';
 }

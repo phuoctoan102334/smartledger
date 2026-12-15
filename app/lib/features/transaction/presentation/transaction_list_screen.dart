@@ -55,6 +55,10 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
   String? _categoryId;
   DateTimeRange? _range;
 
+  /// FR-CAT-05: chế độ chọn nhiều để gán lại danh mục hàng loạt.
+  final Set<String> _selected = {};
+  bool _selectionMode = false;
+
   late Future<Result<List<Transaction>>> _txnFuture;
   late Future<Result<List<Wallet>>> _walletFuture;
   late Future<Result<List<Category>>> _categoryFuture;
@@ -186,6 +190,185 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
     if (mounted) _reloadSync();
   }
 
+  void _toggleSelection(String id) {
+    setState(() {
+      if (!_selected.remove(id)) _selected.add(id);
+    });
+  }
+
+  void _exitSelection() {
+    setState(() {
+      _selected.clear();
+      _selectionMode = false;
+    });
+  }
+
+  /// FR-CAT-05: chọn danh mục đích rồi gán cho toàn bộ giao dịch đã chọn bằng
+  /// một lần ghi duy nhất ở repository. Không đụng các trường tiền/ví/ngày.
+  Future<void> _showBulkCategoryDialog() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final categoryResult = await ref
+        .read(categoryRepositoryProvider)
+        .list(includeHidden: true);
+    if (!mounted) return;
+    if (categoryResult case Failure(:final message)) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(message ?? l10n.loadError)),
+      );
+      return;
+    }
+    final categories = (categoryResult as Success<List<Category>>).value;
+    final ids = _selected.toList();
+
+    String? chosen;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(l10n.bulkCategoryTitle(ids.length)),
+          content: DropdownButtonFormField<String?>(
+            key: const Key('bulk-category-field'),
+            initialValue: null,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l10n.category),
+            items: [
+              DropdownMenuItem<String?>(
+                value: null,
+                child: Text(l10n.bulkCategoryClear, overflow: TextOverflow.ellipsis),
+              ),
+              for (final category in categories)
+                DropdownMenuItem<String?>(
+                  value: category.id,
+                  child: Text(category.name, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: (value) => setDialogState(() => chosen = value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('bulk-category-save'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true || !mounted) return;
+
+    final result = await ref
+        .read(transactionRepositoryProvider)
+        .updateCategory(ids, chosen);
+    if (!mounted) return;
+    if (result case Failure(:final message)) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(message ?? l10n.loadError)),
+      );
+      return;
+    }
+    _exitSelection();
+    ref.read(transactionRevisionProvider.notifier).bump();
+  }
+
+  /// FR-TXN-08: xuất CSV để sao lưu/chuyển máy — tiền là số nguyên đồng.
+  Future<void> _showExportCsvDialog() async {
+    final l10n = AppLocalizations.of(context);
+    final result = await ref.read(transactionRepositoryProvider).exportCsv();
+    if (!mounted) return;
+    if (result case Failure(:final message)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message ?? l10n.loadError)),
+      );
+      return;
+    }
+    final csv = (result as Success<String>).value;
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.csvExportTitle),
+        content: SingleChildScrollView(
+          child: SelectableText(key: const Key('csv-export-field'), csv),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// FR-TXN-08: nhập CSV — người dùng dán nội dung, app tạo các giao dịch
+  /// `csv_import`. Không có AI, không ghi bản nháp (BR-01).
+  Future<void> _showImportCsvDialog() async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.csvImportTitle),
+        content: TextField(
+          key: const Key('csv-import-field'),
+          controller: controller,
+          maxLines: 8,
+          decoration: InputDecoration(hintText: l10n.csvImportHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('csv-import-save'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    if (saved != true) return;
+
+    final wallets = await ref.read(walletRepositoryProvider).list();
+    if (!mounted) return;
+    if (wallets case Failure(:final message)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message ?? l10n.loadError)),
+      );
+      return;
+    }
+    final allowed = (wallets as Success<List<Wallet>>).value
+        .map((wallet) => wallet.id)
+        .toSet();
+    final result = await ref
+        .read(transactionRepositoryProvider)
+        .importCsv(controller.text, allowedWalletIds: allowed);
+    if (!mounted) return;
+    if (result case Failure(:final message)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message ?? l10n.loadError)),
+      );
+      return;
+    }
+    final report = (result as Success).value;
+    final message = StringBuffer(l10n.csvImportDone(report.imported));
+    if (report.errors.isNotEmpty) {
+      message.write(' — ${l10n.csvImportErrors(report.errors.length)}');
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message.toString())),
+    );
+    if (report.imported > 0) {
+      ref.read(transactionRevisionProvider.notifier).bump();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(transactionRevisionProvider, (previous, next) {
@@ -194,26 +377,43 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          key: const Key('txn-search'),
-          controller: _searchController,
-          decoration: InputDecoration(
-            hintText: l10n.searchHint,
-            prefixIcon: const Icon(Icons.search),
-            isDense: true,
-          ),
-          onChanged: (_) => _reloadSync(),
-        ),
+        title: _selectionMode
+            ? Text(l10n.txnSelectMode)
+            : TextField(
+                key: const Key('txn-search'),
+                controller: _searchController,
+                decoration: InputDecoration(
+                  hintText: l10n.searchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  isDense: true,
+                ),
+                onChanged: (_) => _reloadSync(),
+              ),
         actions: [
-          IconButton(
-            key: const Key('filter-date-range'),
-            tooltip: l10n.filterDateRange,
-            color: _range == null
-                ? null
-                : Theme.of(context).colorScheme.primary,
-            icon: const Icon(Icons.date_range),
-            onPressed: _pickRange,
-          ),
+          if (_selectionMode)
+            IconButton(
+              key: const Key('txn-exit-selection'),
+              tooltip: l10n.txnExitSelection,
+              icon: const Icon(Icons.close),
+              onPressed: _exitSelection,
+            ),
+          if (_selected.isNotEmpty)
+            IconButton(
+              key: const Key('txn-bulk-category'),
+              tooltip: l10n.txnBulkCategory,
+              icon: const Icon(Icons.category_outlined),
+              onPressed: _showBulkCategoryDialog,
+            ),
+          if (!_selectionMode)
+            IconButton(
+              key: const Key('filter-date-range'),
+              tooltip: l10n.filterDateRange,
+              color: _range == null
+                  ? null
+                  : Theme.of(context).colorScheme.primary,
+              icon: const Icon(Icons.date_range),
+              onPressed: _pickRange,
+            ),
         ],
       ),
       body: Column(
@@ -250,6 +450,27 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
                   },
                 ),
                 SizedBox(width: 120, child: _walletFilter(l10n)),
+                if (!_selectionMode)
+                  IconButton(
+                    key: const Key('txn-select-mode'),
+                    tooltip: l10n.txnSelectMode,
+                    icon: const Icon(Icons.checklist),
+                    onPressed: () => setState(() => _selectionMode = true),
+                  ),
+                if (!_selectionMode)
+                  IconButton(
+                    key: const Key('txn-export-csv'),
+                    tooltip: l10n.txnExportCsv,
+                    icon: const Icon(Icons.file_download_outlined),
+                    onPressed: _showExportCsvDialog,
+                  ),
+                if (!_selectionMode)
+                  IconButton(
+                    key: const Key('txn-import-csv'),
+                    tooltip: l10n.txnImportCsv,
+                    icon: const Icon(Icons.file_upload_outlined),
+                    onPressed: _showImportCsvDialog,
+                  ),
               ],
             ),
           ),
@@ -423,7 +644,9 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
 
     return Dismissible(
       key: ValueKey(tx.id),
-      direction: DismissDirection.endToStart,
+      direction: _selectionMode
+          ? DismissDirection.none
+          : DismissDirection.endToStart,
       background: Container(
         color: colorScheme.errorContainer,
         alignment: Alignment.centerRight,
@@ -433,7 +656,14 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
       confirmDismiss: (_) => _confirmDelete(),
       onDismissed: (_) => _performDelete(tx),
       child: ListTile(
-        leading: CircleAvatar(
+        selected: _selected.contains(tx.id),
+        leading: _selectionMode
+            ? Checkbox(
+                key: ValueKey('txn-checkbox-${tx.id}'),
+                value: _selected.contains(tx.id),
+                onChanged: (_) => _toggleSelection(tx.id),
+              )
+            : CircleAvatar(
           backgroundColor: amountColor.withValues(alpha: 0.12),
           child: Text(
             (categoryName ?? title).isEmpty ? '?' : (categoryName ?? title)[0],
@@ -456,6 +686,7 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
                   formatVnd(tx.amount),
               style: TextStyle(color: amountColor, fontWeight: FontWeight.w600),
             ),
+            if (!_selectionMode)
             PopupMenuButton<String>(
               key: ValueKey('txn-menu-${tx.id}'),
               icon: const Icon(Icons.more_vert),
@@ -473,7 +704,8 @@ class _TransactionListScreenState extends ConsumerState<TransactionListScreen> {
             ),
           ],
         ),
-        onTap: () => _edit(tx),
+        onTap: () =>
+            _selectionMode ? _toggleSelection(tx.id) : _edit(tx),
       ),
     );
   }

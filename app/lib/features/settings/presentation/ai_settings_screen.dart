@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:smartledger/core/providers.dart';
 import 'package:smartledger/core/result.dart';
 import 'package:smartledger/features/capture/domain/ai_models.dart';
@@ -218,7 +219,16 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(aiSettingsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiSettingsTitle)),
+      appBar: AppBar(
+        leading: IconButton(
+          key: const Key('ai-settings-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l10n.back,
+          onPressed: () =>
+              context.canPop() ? context.pop() : context.go('/settings'),
+        ),
+        title: Text(l10n.aiSettingsTitle),
+      ),
       body: switch (state) {
         AsyncData(:final value) => _form(context, l10n, value),
         AsyncLoading() => const Center(child: CircularProgressIndicator()),
